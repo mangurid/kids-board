@@ -386,6 +386,12 @@
   .pts-cell input{flex:none;width:4.2em;text-align:right;font-family:inherit;font-weight:800;font-size:clamp(11px,.88vw,15px);padding:3px 6px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink)}
   .pts-cell input:focus{outline:3px solid #F2C66B;outline-offset:1px}
   .note.over{color:var(--red-ink);font-weight:800}
+  .pts-goal .who{flex:0 0 auto}
+  .pts-goal input{flex:0 1 7em;text-align:right}
+  .pts-goal i{font-style:normal;font-weight:800;color:var(--ink-faint)}
+  .pts-acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+  .pts-acts .mini{padding:6px 14px}
+  .pts-acts .pts-save{background:#E53935;border-color:#E53935;color:#FFFFFF;font-weight:800}
   @media (max-width:520px){ .pts-editor{grid-template-columns:minmax(0,1fr)} }
   /* 아이별 관리 박스 — 위줄 이름·누적 리셋, 아랬줄 ±포인트를 한 줄에 */
   .sheet-row.kid-admin{flex-direction:column;align-items:stretch;gap:6px}
@@ -865,6 +871,7 @@
     font-variant-numeric:tabular-nums;color:#B3261E;pointer-events:none;
   }
   .pomo-big-card.done .pomo-big-time{color:var(--mint-ink);animation:pomoDone .5s ease}
+  .pomo-big .pomo-track{stroke-width:5}
   .pomo-big-card.running .pomo-arc{fill:#E53935}
   .pomo-big-card.done .pomo-arc{fill:#C9E7D6;stroke:#8FCFAE}
   .pomo-big-chips{display:flex;gap:clamp(6px,1vmin,12px);flex:none;padding:4px;border-radius:999px;background:#EEF2F7;border:1px solid #E3E9F1}
@@ -1414,7 +1421,7 @@
   <div class="sheet-card">
     <button class="mini sheet-close" type="button" id="settings-close" aria-label="닫기">✕</button>
     <h2 id="settings-title">⚙️ 관리 · 부모님용</h2>
-    <p class="note">아이들이 잘못 눌러도 포인트가 사라지지 않게, 초기화는 여기에만 모아 두었어요.</p>
+    <p class="note">아이들이 잘못 눌러도 포인트가 사라지지 않게, 누적 리셋은 여기에만 모아 두었어요.</p>
     <div class="sheet-row title-row">
       <span class="who">✏️ 알림판 이름</span>
       <input id="title-input" type="text" maxlength="20" autocomplete="off" aria-label="알림판 이름" placeholder="후추 알림판">
@@ -1455,13 +1462,16 @@
     </div>
     <p class="note">🔔 07:50 · 20:00 · 20:20 · 21:00 · 21:20 · 21:30 에 띵동 하고 알려줘요. 소리가 꺼져 있거나 터치 전이면 화면 배너만 15초 떠요.</p>
 
-    <div class="sheet-row">
+    <div class="sheet-row pts-goal">
       <span class="who">🎯 주간 목표 포인트</span>
       <input id="points-goal" type="text" inputmode="numeric" maxlength="5" autocomplete="off" aria-label="주간 최대 목표 포인트" placeholder="2500">
-      <button class="mini" type="button" id="points-reset">기본값 되둘리기</button>
-      <button class="mini" type="button" id="points-save">배점 저장</button>
+      <i>P</i>
     </div>
     <p class="note" id="points-left">주간 목표 2,500P 중 현재 배정 2,320P · 남은 값 +180P</p>
+    <div class="pts-acts">
+      <button class="mini" type="button" id="points-reset">기본값 되돌리기</button>
+      <button class="mini pts-save" type="button" id="points-save">배점 저장</button>
+    </div>
     <div class="pts-editor" id="points-editor" role="group" aria-label="항목별 포인트 배점">
       <div class="pts-sec">☀️ 아침 (주 7일 · 출발 보너스는 평일 5회)</div>
       <label class="pts-cell"><span class="who">📞 06:40 모닝콜 영어</span><input id="pt-m1" data-pt-id="m1" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="06:40 모닝콜 영어 포인트"><i>P</i></label>
@@ -1610,7 +1620,7 @@
     <p class="pomo-big-note" id="pomo-big-note">5분·10분·15분을 누르면 바로 시작해요 · 같은 칸을 다시 누르면 잠깐 멈춰요</p>
     <div class="pomo-big-viz" data-pomo-big-viz>
       <svg class="pomo-dial" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-        <circle class="pomo-track" cx="50" cy="50" r="43.5"></circle>
+        <circle class="pomo-track" cx="50" cy="50" r="44.5"></circle>
         <path class="pomo-arc" data-pomo-big-arc fill-rule="evenodd" d=""></path>
       </svg>
       <span class="pomo-big-time" data-pomo-big-time>05:00</span>
@@ -4044,20 +4054,22 @@
   /* 남은 시간 비율만큼 12시에서 시계방향으로 채우는 빨간 부채꼴 (Time Timer 모양)
      링 두께 = 바깥 47 − 안쪽 40 = 7 (viewBox 100 기준). 얇게 해서 가운데 숫자 여백을 넓힌다. */
   var POMO_R_OUT = 47, POMO_R_IN = 40;
-  function pomoSector(f){
+  function pomoSector(f, rOut, rIn){
+    rOut = rOut || POMO_R_OUT;
+    rIn = rIn || POMO_R_IN;
     f = Math.max(0, Math.min(1, f));
     if(f <= 0.0005) return '';
     if(f >= 0.9995){
-      return 'M50,' + (50 - POMO_R_OUT) + ' A' + POMO_R_OUT + ',' + POMO_R_OUT + ' 0 1 1 49.99,' + (50 - POMO_R_OUT) +
-             ' Z M50,' + (50 - POMO_R_IN) + ' A' + POMO_R_IN + ',' + POMO_R_IN + ' 0 1 0 50.01,' + (50 - POMO_R_IN) + ' Z';
+      return 'M50,' + (50 - rOut) + ' A' + rOut + ',' + rOut + ' 0 1 1 49.99,' + (50 - rOut) +
+             ' Z M50,' + (50 - rIn) + ' A' + rIn + ',' + rIn + ' 0 1 0 50.01,' + (50 - rIn) + ' Z';
     }
     var ang = f * Math.PI * 2;
-    var ox = 50 + POMO_R_OUT * Math.sin(ang), oy = 50 - POMO_R_OUT * Math.cos(ang);
-    var ix = 50 + POMO_R_IN * Math.sin(ang), iy = 50 - POMO_R_IN * Math.cos(ang);
+    var ox = 50 + rOut * Math.sin(ang), oy = 50 - rOut * Math.cos(ang);
+    var ix = 50 + rIn * Math.sin(ang), iy = 50 - rIn * Math.cos(ang);
     var large = (f > 0.5) ? 1 : 0;
-    return 'M50,' + (50 - POMO_R_OUT) + ' A' + POMO_R_OUT + ',' + POMO_R_OUT + ' 0 ' + large + ' 1 ' + ox.toFixed(2) + ',' + oy.toFixed(2) +
+    return 'M50,' + (50 - rOut) + ' A' + rOut + ',' + rOut + ' 0 ' + large + ' 1 ' + ox.toFixed(2) + ',' + oy.toFixed(2) +
            ' L' + ix.toFixed(2) + ',' + iy.toFixed(2) +
-           ' A' + POMO_R_IN + ',' + POMO_R_IN + ' 0 ' + large + ' 0 50,' + (50 - POMO_R_IN) + ' Z';
+           ' A' + rIn + ',' + rIn + ' 0 ' + large + ' 0 50,' + (50 - rIn) + ' Z';
   }
   /* 크게 보기 창 — 한 번에 한 아이 타이머만 (작은 시계와 1초마다 같이 움직인다) */
   var pomoBigEl = document.getElementById('pomo-modal');
@@ -4069,7 +4081,7 @@
     var t = pomoBigEl.querySelector('[data-pomo-big-time]');
     if(t) t.textContent = pad(Math.floor(st.left / 60)) + ':' + pad(st.left % 60);
     var arc = pomoBigEl.querySelector('[data-pomo-big-arc]');
-    if(arc) arc.setAttribute('d', pomoSector(st.total > 0 ? (st.left / st.total) : 0));
+    if(arc) arc.setAttribute('d', pomoSector(st.total > 0 ? (st.left / st.total) : 0, 47, 42));
     var tg = pomoBigEl.querySelector('[data-pomo-big-toggle]');
     if(tg){
       var paused = (st.left < st.total && st.left > 0);
