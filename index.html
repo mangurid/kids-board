@@ -345,7 +345,8 @@
   .gear-btn{opacity:.9}
   .sheet{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:4vmin;background:rgba(23,30,42,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
   .sheet-card{
-    position:relative;width:min(94vw,600px);display:flex;flex-direction:column;gap:10px;
+    position:relative;width:min(94vw,600px);max-height:92dvh;overflow:auto;
+    display:flex;flex-direction:column;gap:10px;
     background:var(--card);color:var(--ink);border-radius:18px;
     box-shadow:0 30px 60px -24px rgba(0,0,0,.6);padding:clamp(16px,1.4vw,26px);
   }
@@ -959,6 +960,7 @@
   .rd-item .rd-del:active{transform:scale(.95)}
   .rd-item .rd-del:focus-visible{outline:3px solid #F2C66B;outline-offset:2px}
   .rd-empty{margin:0;font-size:clamp(11px,.85vw,14px);font-weight:600;color:var(--ink-faint)}
+  #rs-add{flex:none;align-self:flex-start}
 
   /* 쿠폰 구매 취소(포인트 환불) 버튼 */
   .cp .cp-cancel{
@@ -1363,7 +1365,7 @@
       <button class="mini" type="button" id="sync-now">지금 동기화</button>
     </div>
     <p class="note" id="sync-note">🔄 켜져 있어요</p>
-    <p class="note">패드에서 체크한 것이 TV 새로고침(또는 10초마다)에 따라 나타나요 · 방 코드를 비우고 저장하면 동기화를 꼬요. 이름·전화번호 같은 개인정보는 올리지 않고, 연결이 안 되면 이 기기 기록(localStorage)만으로 그대로 동작해요.</p>
+    <p class="note">패드에서 체크한 것이 TV 새로고침(또는 10초마다)에 따라 나타나요 · 방 코드를 비우고 저장하면 동기화를 꺼요. 이름·전화번호 같은 개인정보는 올리지 않고, 연결이 안 되면 이 기기 기록(localStorage)만으로 그대로 동작해요.</p>
 
     <div class="sheet-row">
       <span class="who">💾 백업 · 되살리기</span>
