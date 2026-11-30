@@ -1343,6 +1343,7 @@
       <input id="sync-room" type="text" maxlength="40" autocomplete="off" aria-label="가족 방 코드" placeholder="가족 방 코드">
       <button class="mini" type="button" id="sync-save">방 코드 저장</button>
       <button class="mini" type="button" id="sync-now">지금 동기화</button>
+      <button class="mini" type="button" id="sync-diag">연결 진단</button>
     </div>
     <p class="note" id="sync-note">🔄 켜져 있어요</p>
     <p class="note">패드에서 체크한 것이 TV 새로고침(또는 10초마다)에 따라 나타나요 · 방 코드를 비우고 저장하면 동기화를 꼬요. 이름·전화번호 같은 개인정보는 올리지 않고, 연결이 안 되면 이 기기 기록(localStorage)만으로 그대로 동작해요.</p>
@@ -4029,6 +4030,39 @@
     });
   });
   paintSyncState();
+
+  /* 임시 진단(개발용): 무료 저장소 후보에 GET/PUT/POST 가 브라우저에서 되는지 확인 */
+  var diagBtn = document.getElementById('sync-diag');
+  function syncDiag(){
+    var out = [];
+    function log(x){ out.push(x); if(syncNote) syncNote.textContent = out.join(' · '); }
+    var probe = { app: 'hoochu-board', probe: 'diag', n: (new Date()).getTime() };
+    try{
+      fetch('https://jsonblob.com/api/jsonBlob', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(probe) })
+        .then(function(res){
+          var loc = '';
+          try{ loc = res.headers.get('Location') || ''; }catch(e){}
+          log('jbPOST ' + res.status + (loc ? '' : '·noLoc'));
+          if(!res.ok || !loc) return;
+          fetch(loc, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ put: 1 }) })
+            .then(function(r2){
+              log('jbPUT ' + r2.status);
+              fetch(loc, { method: 'GET' })
+                .then(function(r3){ return r3.text(); })
+                .then(function(t){ log('jbGET ' + (String(t).indexOf('put') >= 0 ? 'ok' : 'bad')); })
+                ['catch'](function(){ log('jbGET err'); });
+            })
+            ['catch'](function(){ log('jbPUT err'); });
+        })
+        ['catch'](function(){ log('jbPOST err'); });
+    }catch(e){ log('jb throw'); }
+    try{
+      fetch('https://ntfy.sh/hoochu-diag-' + probe.n, { method: 'POST', body: JSON.stringify(probe) })
+        .then(function(r){ log('ntfy ' + r.status); })
+        ['catch'](function(){ log('ntfy err'); });
+    }catch(e){ log('ntfy throw'); }
+  }
+  if(diagBtn) diagBtn.addEventListener('click', syncDiag);
 
   /* ---------- 시작 ---------- */
   paintCountdown();
