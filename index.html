@@ -4188,18 +4188,38 @@
   setInterval(syncPoll, SYNC_POLL_MS);
   setInterval(syncHeartbeat, SYNC_HEART_MS);
 
+  /* 날짜가 바뀌면(자정이 지나거나 태블릿을 다시 켜면) 오늘 체크·보너스·오늘 포인트만 새로 시작.
+     누적 포인트·쿠폰함·독서장은 그대로 둔다. */
+  function rolloverIfNeeded(){
+    var d = kstNow();
+    if(dateKey(d) === TODAY) return false;
+    TODAY = dateKey(d);
+    paintDate(d);
+    states.hong = load('hong');      /* load() 가 날짜가 다르면 오늘 것만 비우고 total 은 살린다 */
+    states.seul = load('seul');
+    prevDone = { hong: 0, seul: 0 };
+    pendingReadingKid = null;
+    paintAll();
+    paintShop();
+    toast('🌅 날짜가 바뀌어 오늘 할 일을 새로 시작해요 · 누적 포인트는 그대로!');
+    return true;
+  }
+  /* 화면을 다시 켰을 때(포커스·탭 복귀)도 바로 확인한다 */
+  function onWake(){ rolloverIfNeeded(); }
+  if(document.addEventListener){
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden) onWake(); });
+  }
+  try{
+    if(window && window.addEventListener){
+      window.addEventListener('focus', onWake);
+      window.addEventListener('pageshow', onWake);
+    }
+  }catch(e){}
+
   /* 1분마다: 날짜가 바뀌면 새로, 수동 전환이 없으면 모드 자동 */
   setInterval(function(){
     var d = kstNow();
-    if(dateKey(d) !== TODAY){
-      TODAY = dateKey(d);
-      paintDate(d);
-      states.hong = load('hong');
-      states.seul = load('seul');
-      prevDone = { hong: 0, seul: 0 };
-      paintAll();
-      paintShop();
-    }
+    rolloverIfNeeded();
     if(!manual){
       var m = autoMode(d);
       if(m !== currentMode) setMode(m);
