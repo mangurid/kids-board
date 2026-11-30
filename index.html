@@ -757,6 +757,40 @@
     .mcard .mc-back{font-size:clamp(26px,9vw,40px)}
   }
 
+  /* ---------- ⏱️ 아침 전용 포모도로 (아이별 독립) ---------- */
+  .pomo{display:none;flex:none;flex-direction:column;gap:clamp(3px,.35vh,6px);margin-top:1px}
+  body.morning .pomo{display:flex}
+  body.evening .pomo{display:none}
+  .pomo-top{display:flex;align-items:center;gap:clamp(5px,.55vw,12px);min-width:0}
+  .pomo-chips{display:flex;gap:2px;flex:none;padding:2px;border-radius:999px;background:#EEF2F7;border:1px solid #E3E9F1}
+  .pomo-chip{
+    appearance:none;font-family:inherit;cursor:pointer;border:0;background:transparent;
+    color:var(--ink-soft);font-weight:800;letter-spacing:-.02em;
+    font-size:clamp(10px,.78vw,13.5px);padding:clamp(3px,.3vh,5px) clamp(7px,.6vw,12px);
+    border-radius:999px;transition:background .15s ease, color .15s ease;
+  }
+  .pomo-chip.on{background:#FFFFFF;color:var(--ink);box-shadow:0 1px 2px rgba(15,23,42,.14)}
+  .pomo-chip:active{transform:scale(.97)}
+  .pomo-chip:focus-visible,.pomo-btn:focus-visible{outline:3px solid #F2C66B;outline-offset:1px}
+  .pomo-time{
+    margin-left:auto;font-size:clamp(19px,1.75vw,31px);font-weight:900;line-height:1;
+    letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap;
+  }
+  .pomo.running .pomo-time{color:var(--kid)}
+  .pomo-btns{display:flex;gap:clamp(3px,.3vw,6px);flex:none}
+  .pomo-btn{
+    appearance:none;font-family:inherit;cursor:pointer;white-space:nowrap;
+    border:1px solid var(--line);border-radius:clamp(8px,.7vw,11px);background:#FFFFFF;
+    color:var(--ink);font-weight:800;letter-spacing:-.02em;
+    font-size:clamp(10px,.8vw,13.5px);padding:clamp(4px,.4vh,7px) clamp(8px,.7vw,13px);
+    transition:transform .15s ease, background .15s ease;
+  }
+  .pomo-btn:active{transform:scale(.97);background:#F1F5F9}
+  .pomo-bar{height:clamp(3px,.35vh,5px);border-radius:999px;background:#E6EBF1;overflow:hidden}
+  .pomo-fill{height:100%;width:0;border-radius:999px;background:var(--kid);transition:width .35s linear}
+  .pomo.done .pomo-time{color:var(--mint-ink);animation:pomoDone .5s ease}
+  @keyframes pomoDone{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
+
   /* ---------- 보기 전환 ---------- */
   .board[data-view="hong"] .kid-seul,
   .board[data-view="seul"] .kid-hong{display:none}
@@ -933,6 +967,23 @@
         </div>
       </div>
 
+      <!-- ⏱️ 아침 전용 포모도로 (홍박사 · 저녁에는 숨김) -->
+      <div class="pomo" data-pomo="hong" aria-label="홍박사 포모도로 타이머">
+        <div class="pomo-top">
+          <div class="pomo-chips" role="group" aria-label="몇 분 동안">
+            <button class="pomo-chip on" type="button" data-min="5">5분</button>
+            <button class="pomo-chip" type="button" data-min="10">10분</button>
+            <button class="pomo-chip" type="button" data-min="15">15분</button>
+          </div>
+          <span class="pomo-time" data-pomo-time>05:00</span>
+          <div class="pomo-btns">
+            <button class="pomo-btn" type="button" data-pomo-start aria-label="시작">▶ 시작</button>
+            <button class="pomo-btn" type="button" data-pomo-reset aria-label="처음으로">↺</button>
+          </div>
+        </div>
+        <div class="pomo-bar" role="progressbar" aria-label="홍박사 포모도로 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="pomo-fill"></div></div>
+      </div>
+
       <div class="rt-wrap">
         <div class="rt-head">
           <h3 data-rt-title>아침 준비 체크</h3>
@@ -977,6 +1028,23 @@
           <div class="stars" data-stars aria-label="별 스탬프"></div>
           <span class="cnt" data-cnt>0 / 6</span>
         </div>
+      </div>
+
+      <!-- ⏱️ 아침 전용 포모도로 (슬 · 저녁에는 숨김) -->
+      <div class="pomo" data-pomo="seul" aria-label="슬 포모도로 타이머">
+        <div class="pomo-top">
+          <div class="pomo-chips" role="group" aria-label="몇 분 동안">
+            <button class="pomo-chip on" type="button" data-min="5">5분</button>
+            <button class="pomo-chip" type="button" data-min="10">10분</button>
+            <button class="pomo-chip" type="button" data-min="15">15분</button>
+          </div>
+          <span class="pomo-time" data-pomo-time>05:00</span>
+          <div class="pomo-btns">
+            <button class="pomo-btn" type="button" data-pomo-start aria-label="시작">▶ 시작</button>
+            <button class="pomo-btn" type="button" data-pomo-reset aria-label="처음으로">↺</button>
+          </div>
+        </div>
+        <div class="pomo-bar" role="progressbar" aria-label="슬 포모도로 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="pomo-fill"></div></div>
       </div>
 
       <div class="rt-wrap">
@@ -1631,7 +1699,8 @@
     var mchip = kid.querySelector('[data-mystery]');
     if(mchip){
       var mrec = mysteryFor(key, currentMode);
-      mchip.hidden = !(buttons.length > 0 && done === buttons.length && !!mrec && !mrec.picked);
+      mchip.hidden = !(currentMode === 'evening' && buttons.length > 0 && done === buttons.length &&
+                       !!mrec && !mrec.picked);
     }
 
     var todayEl2 = kid.querySelector('[data-today]');
@@ -2203,7 +2272,8 @@
           burst(btn);
           carryCoin(kid, btn, earnedBonus > 0, pts);   /* 저금통으로 쏙 + 도착하면 통통 */
           playCoin();
-          if(earnedBonus > 0) playFanfare(0.17);   /* 동전 소리 뒤에 팡파레가 이어지게 */
+          /* 3초 팡파레는 저녁 완주에만 — 아침은 가벼운 동전 소리만 */
+          if(earnedBonus > 0 && mode === 'evening') playFanfare(0.17);
         } else {
           bump(kid);
         }
@@ -2835,6 +2905,7 @@
 
   /* 6/6을 채운 순간: 오늘 그 시간대에 아직 안 뽑았으면 카드 6장을 보여 준다 */
   function maybeOpenMystery(kid, mode){
+    if(mode !== 'evening') return;           /* ✨ 신비한 카드는 저녁 완주에만 */
     if(screenLocked) return;                 /* 잠긴 화면에서는 팝업 없음 */
     var rec = mysteryFor(kid, mode);
     if(rec && rec.picked) return;            /* 이미 뽑은 시간대는 다시 안 뜸 */
@@ -2842,6 +2913,7 @@
   }
 
   function openMystery(kid, mode){
+    if(mode !== 'evening') return;           /* 아침에는 열지 않는다 */
     if(screenLocked) return;
     var el = mysteryEls();
     if(!el.modal) return;
@@ -2971,6 +3043,96 @@
     });
   });
 
+  /* ---------- ⏱️ 아침 전용 포모도로 (홍·슬 각자 독립) ---------- */
+  var POMO_DEFAULT = 5;
+  var POMO = {
+    hong: { min: POMO_DEFAULT, left: POMO_DEFAULT * 60, total: POMO_DEFAULT * 60, running: false },
+    seul: { min: POMO_DEFAULT, left: POMO_DEFAULT * 60, total: POMO_DEFAULT * 60, running: false }
+  };
+  function pomoBox(k){ return document.querySelector('[data-pomo="' + k + '"]'); }
+  function paintPomo(k){
+    var box = pomoBox(k), st = POMO[k];
+    if(!box || !st) return;
+    var t = box.querySelector('[data-pomo-time]');
+    if(t) t.textContent = pad(Math.floor(st.left / 60)) + ':' + pad(st.left % 60);
+    var pct = st.total > 0 ? Math.round((1 - st.left / st.total) * 100) : 0;
+    var fill = box.querySelector('.pomo-fill');
+    if(fill) fill.style.width = pct + '%';
+    var bar = box.querySelector('.pomo-bar');
+    if(bar) bar.setAttribute('aria-valuenow', pct);
+    var btn = box.querySelector('[data-pomo-start]');
+    if(btn){
+      btn.textContent = st.running ? '⏸ 멈춤' : '▶ 시작';
+      btn.setAttribute('aria-label', st.running ? '멈춤' : '시작');
+    }
+    box.classList.toggle('running', st.running);
+    Array.prototype.slice.call(box.querySelectorAll('.pomo-chip')).forEach(function(c){
+      c.classList.toggle('on', String(c.dataset.min) === String(st.min));
+    });
+  }
+  function setPomo(k, min, run){
+    POMO[k] = { min: min, left: min * 60, total: min * 60, running: !!run };
+    var box = pomoBox(k);
+    if(box) box.classList.remove('done');
+    paintPomo(k);
+  }
+  /* 00:00 — 부드러운 띵동 */
+  function playPomoDing(){
+    if(!soundOn) return false;
+    var c = audioReady();
+    if(!c) return false;
+    var t0 = c.currentTime + 0.02;
+    tone(c, t0, 987.77, 0.34, { type: 'triangle', gain: 0.18 });
+    tone(c, t0 + 0.34, 659.25, 0.55, { type: 'triangle', gain: 0.16 });
+    tone(c, t0 + 0.34, 1318.51, 0.32, { type: 'sine', gain: 0.05 });
+    return true;
+  }
+  function pomoTick(){
+    ['hong', 'seul'].forEach(function(k){
+      var st = POMO[k];
+      if(!st || !st.running) return;
+      st.left = Math.max(0, st.left - 1);
+      if(st.left === 0){
+        st.running = false;
+        playPomoDing();
+        toast('⏱️ ' + kidName(k) + ' ' + st.min + '분 끝! 정말 잘했어요 🎉');
+        var box = pomoBox(k);
+        if(box){ box.classList.remove('done'); void box.offsetWidth; box.classList.add('done'); }
+      }
+      paintPomo(k);
+    });
+  }
+  ['hong', 'seul'].forEach(function(k){
+    var box = pomoBox(k);
+    if(!box) return;
+    Array.prototype.slice.call(box.querySelectorAll('.pomo-chip')).forEach(function(b){
+      b.addEventListener('click', function(){
+        if(screenLocked) return;                 /* 잠긴 화면에서는 타이머 조작도 막는다 */
+        setPomo(k, parseInt(b.dataset.min, 10) || POMO_DEFAULT, false);
+      });
+    });
+    var startBtn = box.querySelector('[data-pomo-start]');
+    if(startBtn) startBtn.addEventListener('click', function(){
+      if(screenLocked) return;
+      var st = POMO[k];
+      if(st.running){ st.running = false; }
+      else {
+        if(st.left <= 0) st.left = st.total;   /* 0이 된 뒤 다시 시작하면 처음부터 */
+        st.running = true;
+        playToggle();
+      }
+      var bx = pomoBox(k);
+      if(bx) bx.classList.remove('done');
+      paintPomo(k);
+    });
+    var resetBtn = box.querySelector('[data-pomo-reset]');
+    if(resetBtn) resetBtn.addEventListener('click', function(){
+      if(screenLocked) return;
+      setPomo(k, POMO[k].min, false);
+    });
+    paintPomo(k);
+  });
+
   /* 리모컨/키보드로 할 일 사이 이동 */
   document.addEventListener('keydown', function(e){
     var k = e.key;
@@ -2998,7 +3160,7 @@
 
   /* ---------- 시작 ---------- */
   paintCountdown();
-  setInterval(function(){ paintCountdown(); checkAlarms(); }, 1000);
+  setInterval(function(){ paintCountdown(); checkAlarms(); pomoTick(); }, 1000);
   setMode(autoMode(kstNow()));
   paintShop();
   checkAlarms();        /* 열자마자 정시(또는 2분 안)면 바로 알려준다 */
