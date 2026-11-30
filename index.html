@@ -779,10 +779,10 @@
     position:absolute;inset:0;display:grid;place-items:center;
     font-size:clamp(15px,1.35vw,24px);font-weight:900;line-height:1;
     letter-spacing:-.03em;font-variant-numeric:tabular-nums;
-    color:#FFFFFF;text-shadow:0 1px 3px rgba(120,25,15,.5);
+    color:#B3261E;
     pointer-events:none;
   }
-  .pomo.done .pomo-time{color:var(--mint-ink);text-shadow:none;animation:pomoDone .5s ease}
+  .pomo.done .pomo-time{color:var(--mint-ink);animation:pomoDone .5s ease}
   .pomo-side{display:flex;flex-direction:column;gap:clamp(3px,.4vh,7px);min-width:0}
   .pomo-chips{display:flex;gap:3px;flex:none;padding:3px;border-radius:999px;background:#EEF2F7;border:1px solid #E3E9F1}
   .pomo-chip{
@@ -1057,7 +1057,7 @@
         <div class="pomo-viz">
           <svg class="pomo-dial" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
             <circle class="pomo-track" cx="50" cy="50" r="47"></circle>
-            <path class="pomo-arc" data-pomo-arc="hong" d=""></path>
+            <path class="pomo-arc" data-pomo-arc="hong" fill-rule="evenodd" d=""></path>
           </svg>
           <span class="pomo-time" data-pomo-time>05:00</span>
         </div>
@@ -1126,7 +1126,7 @@
         <div class="pomo-viz">
           <svg class="pomo-dial" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
             <circle class="pomo-track" cx="50" cy="50" r="47"></circle>
-            <path class="pomo-arc" data-pomo-arc="seul" d=""></path>
+            <path class="pomo-arc" data-pomo-arc="seul" fill-rule="evenodd" d=""></path>
           </svg>
           <span class="pomo-time" data-pomo-time>05:00</span>
         </div>
@@ -3717,12 +3717,16 @@
   function pomoSector(f){
     f = Math.max(0, Math.min(1, f));
     if(f <= 0.0005) return '';
-    if(f >= 0.9995) return 'M50,50 m-47,0 a47,47 0 1,0 94,0 a47,47 0 1,0 -94,0 Z';
+    if(f >= 0.9995){
+      return 'M50,3 A47,47 0 1 1 49.99,3 Z M50,21 A29,29 0 1 0 50.01,21 Z';
+    }
     var ang = f * Math.PI * 2;
-    var x = 50 + 47 * Math.sin(ang);
-    var y = 50 - 47 * Math.cos(ang);
+    var ox = 50 + 47 * Math.sin(ang), oy = 50 - 47 * Math.cos(ang);
+    var ix = 50 + 29 * Math.sin(ang), iy = 50 - 29 * Math.cos(ang);
     var large = (f > 0.5) ? 1 : 0;
-    return 'M50,50 L50,3 A47,47 0 ' + large + ' 1 ' + x.toFixed(2) + ',' + y.toFixed(2) + ' Z';
+    return 'M50,3 A47,47 0 ' + large + ' 1 ' + ox.toFixed(2) + ',' + oy.toFixed(2) +
+           ' L' + ix.toFixed(2) + ',' + iy.toFixed(2) +
+           ' A29,29 0 ' + large + ' 0 50,21 Z';
   }
   function paintPomo(k){
     var box = pomoBox(k), st = POMO[k];
