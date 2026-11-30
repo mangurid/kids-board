@@ -296,7 +296,7 @@
   .rt.done .s{opacity:1;transform:scale(1)}
   /* 완료 체크는 카드 배경과 겹치지 않게 민트 원 + 흰 체크 */
   .rt.done .s{background:var(--mint);color:#FFFFFF}
-  .rt.done .l{color:#5B6F63;font-weight:600}
+  .rt.done .l{color:#5B6F63;font-weight:600;text-decoration:line-through;text-decoration-color:rgba(91,111,99,.75);text-decoration-thickness:clamp(1.5px,.12vw,3px)}
   .rt.done .e{opacity:.8}
   .rt.done .pts{color:var(--ink-faint);font-weight:600}
   /* ⑥ 책 2권 보기 = 유일한 골드 포인트 배지 */
@@ -481,24 +481,24 @@
   .bank.pop{animation:bankpop .5s cubic-bezier(.3,1.6,.5,1)}
   @keyframes bankpop{0%{transform:scale(1)}40%{transform:scale(1.05)}100%{transform:scale(1)}}
 
-  .rewards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap);flex:1 1 auto;min-width:0;grid-auto-rows:minmax(0,1fr);max-height:clamp(190px,34vh,330px)}
+  .rewards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap);flex:4 1 0;min-width:0;grid-auto-rows:minmax(0,1fr);max-height:none;min-height:0}
   .reward{
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(2px,.25vw,6px);min-width:0;
     background:var(--card);border:1px solid var(--line);border-radius:var(--r);
     box-shadow:var(--shadow);padding:clamp(8px,.6vw,16px) clamp(6px,.5vw,12px);
-    text-align:center;position:relative;min-height:clamp(120px,15vh,200px);
+    text-align:center;position:relative;min-height:0;
   }
-  .reward .rw-e{font-size:clamp(34px,3.4vw,66px);line-height:1}
-  .reward .rw-t{margin:0;font-size:clamp(13px,1.12vw,21px);font-weight:700;letter-spacing:-.02em;line-height:1.2;color:var(--ink)}
-  .reward .rw-d{margin:0;font-size:clamp(9px,.7vw,12.5px);font-weight:500;color:var(--ink-faint);letter-spacing:-.01em;line-height:1.25}
-  .reward .rw-c{font-size:clamp(13px,1.05vw,20px);font-weight:700;color:var(--amber-ink);font-variant-numeric:tabular-nums;line-height:1.15}
+  .reward .rw-e{font-size:clamp(40px,4.2vw,80px);line-height:1}
+  .reward .rw-t{margin:0;font-size:clamp(17px,1.6vw,30px);font-weight:700;letter-spacing:-.02em;line-height:1.2;color:var(--ink)}
+  .reward .rw-d{margin:0;font-size:clamp(11px,.85vw,15px);font-weight:500;color:var(--ink-faint);letter-spacing:-.01em;line-height:1.25}
+  .reward .rw-c{font-size:clamp(16px,1.45vw,27px);font-weight:700;color:var(--amber-ink);font-variant-numeric:tabular-nums;line-height:1.15}
   .reward .rw-c b{font-size:1.12em;font-weight:800}
   .rw-btns{display:flex;gap:clamp(3px,.3vw,7px);flex-wrap:wrap;justify-content:center;margin-top:clamp(4px,.45vw,10px)}
   .rw-btn{
     appearance:none;font-family:inherit;cursor:pointer;white-space:nowrap;
     border:1px solid var(--line);background:var(--card-2);color:var(--ink-soft);
-    font-size:clamp(9.5px,.75vw,13.5px);font-weight:600;letter-spacing:-.01em;
-    padding:clamp(4px,.32vw,7px) clamp(7px,.55vw,12px);border-radius:999px;
+    font-size:clamp(11px,.88vw,16px);font-weight:700;letter-spacing:-.01em;
+    padding:clamp(4px,.34vw,8px) clamp(8px,.62vw,13px);border-radius:999px;
     transition:transform .15s ease, opacity .2s ease, background .2s ease;
   }
   .rw-btn[data-kid="seul"]{border-color:#EBDFE5}
@@ -506,7 +506,7 @@
   .rw-btn:active{transform:scale(.97)}
 
   .coupon-box{
-    flex:1 1 auto;min-height:clamp(110px,14vh,170px);max-height:clamp(170px,42vh,400px);
+    flex:2 1 0;min-height:clamp(90px,11vh,150px);max-height:none;
     display:flex;flex-direction:column;gap:clamp(4px,.35vw,8px);
     background:var(--card);border:1px solid var(--line);border-radius:var(--r);
     box-shadow:var(--shadow);padding:clamp(8px,.65vw,15px);min-width:0;
@@ -542,14 +542,18 @@
     padding:clamp(10px,1.4vw,20px) clamp(14px,2vw,28px);border:1px dashed var(--line);border-radius:12px;background:#FCFDFE}
   .coupon-tip{margin:auto 0 0;flex:none;font-size:clamp(9.5px,.72vw,12.5px);font-weight:500;color:var(--ink-faint);letter-spacing:-.01em;line-height:1.45}
   @media (max-width:900px){
-    .rewards{grid-template-columns:repeat(2,minmax(0,1fr));max-height:none}
+    .rewards{grid-template-columns:repeat(2,minmax(0,1fr));flex:1 1 auto;max-height:none}
+    .coupon-box{flex:1 1 auto;min-height:clamp(120px,20vh,240px)}
+  }
+  @media (max-width:520px){
+    .rewards{grid-template-columns:minmax(0,1fr)}
   }
   @media (min-width:1600px){
     .shop-title{font-size:min(1.4vw,2.4vh)}
     .shop-note{font-size:min(.78vw,1.3vh)}
-    .reward .rw-t{font-size:min(1.02vw,1.75vh)}
-    .reward .rw-d{font-size:min(.74vw,1.25vh)}
-    .reward .rw-c{font-size:min(1.1vw,1.9vh)}
+    .reward .rw-t{font-size:min(1.55vw,2.7vh)}
+    .reward .rw-d{font-size:min(.9vw,1.55vh)}
+    .reward .rw-c{font-size:min(1.4vw,2.4vh)}
     .rw-btn{font-size:min(.76vw,1.3vh)}
     .coupon-head h3{font-size:min(1.05vw,1.8vh)}
     .coupon-head .cp-hint{font-size:min(.74vw,1.25vh)}
@@ -805,6 +809,16 @@
     </div>
 
     <div class="rewards" id="rewards">
+      <article class="reward" data-reward="screen" data-cost="200">
+        <span class="rw-e" aria-hidden="true">🎮</span>
+        <h3 class="rw-t">영상·게임 10분</h3>
+        <p class="rw-d">주말에 잠깐</p>
+        <span class="rw-c"><b>200</b>P</span>
+        <div class="rw-btns">
+          <button class="rw-btn" type="button" data-buy="screen" data-kid="hong">🐶 홍박사 교환</button>
+          <button class="rw-btn" type="button" data-buy="screen" data-kid="seul">🐱 슬 교환</button>
+        </div>
+      </article>
       <article class="reward" data-reward="icecream" data-cost="300">
         <span class="rw-e" aria-hidden="true">🍦</span>
         <h3 class="rw-t">아이스크림</h3>
@@ -815,14 +829,24 @@
           <button class="rw-btn" type="button" data-buy="icecream" data-kid="seul">🐱 슬 교환</button>
         </div>
       </article>
-      <article class="reward" data-reward="screen" data-cost="400">
-        <span class="rw-e" aria-hidden="true">📺</span>
-        <h3 class="rw-t">주말 영상/게임 30분</h3>
-        <p class="rw-d">주말에 한 번</p>
-        <span class="rw-c"><b>400</b>P</span>
+      <article class="reward" data-reward="family" data-cost="300">
+        <span class="rw-e" aria-hidden="true">👨‍👩‍👧‍👦</span>
+        <h3 class="rw-t">가족 보드게임·놀이권</h3>
+        <p class="rw-d">엄마·아빠와 다 같이</p>
+        <span class="rw-c"><b>300</b>P</span>
         <div class="rw-btns">
-          <button class="rw-btn" type="button" data-buy="screen" data-kid="hong">🐶 홍박사 교환</button>
-          <button class="rw-btn" type="button" data-buy="screen" data-kid="seul">🐱 슬 교환</button>
+          <button class="rw-btn" type="button" data-buy="family" data-kid="hong">🐶 홍박사 교환</button>
+          <button class="rw-btn" type="button" data-buy="family" data-kid="seul">🐱 슬 교환</button>
+        </div>
+      </article>
+      <article class="reward" data-reward="dinner" data-cost="300">
+        <span class="rw-e" aria-hidden="true">🍜</span>
+        <h3 class="rw-t">저녁 메뉴 선택권</h3>
+        <p class="rw-d">오늘 저녁은 내가 고른다</p>
+        <span class="rw-c"><b>300</b>P</span>
+        <div class="rw-btns">
+          <button class="rw-btn" type="button" data-buy="dinner" data-kid="hong">🐶 홍박사 교환</button>
+          <button class="rw-btn" type="button" data-buy="dinner" data-kid="seul">🐱 슬 교환</button>
         </div>
       </article>
       <article class="reward" data-reward="mart" data-cost="500">
@@ -1978,8 +2002,10 @@
   /* ---------- 🎁 포인트 상점 · 🎟️ 쿠폰함 ---------- */
   var SHOP_KEY = 'hoochu-coupons-v1';
   var REWARDS = {
+    screen:   { name: '🎮 영상·게임 10분', cost: 200 },
     icecream: { name: '🍦 아이스크림', cost: 300 },
-    screen:   { name: '📺 주말 영상/게임 30분', cost: 400 },
+    family:   { name: '👨‍👩‍👧‍👦 가족 보드게임·놀이권', cost: 300 },
+    dinner:   { name: '🍜 저녁 메뉴 선택권', cost: 300 },
     mart:     { name: '🏪 편의점 1,000원 간식', cost: 500 },
     gift:     { name: '🎁 2,000원 특별 보상', cost: 1000 }
   };
