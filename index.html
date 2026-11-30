@@ -221,7 +221,7 @@
     flex:1 1 auto;min-height:0;
     display:grid;gap:clamp(7px,.7vw,14px);
     grid-template-columns:repeat(3,minmax(0,1fr));
-    grid-auto-rows:auto;align-content:center;
+    grid-auto-rows:minmax(0,1fr);
     list-style:none;margin:0;padding:0;
   }
   .rt-list > li{min-width:0;min-height:0;display:flex;position:relative}
@@ -231,8 +231,7 @@
     display:flex;flex-direction:column;align-items:center;justify-content:center;
     gap:clamp(2px,.32vh,6px);
     text-align:center;
-    aspect-ratio:1 / 0.92;
-    max-height:100%;
+    height:100%;
     padding:clamp(9px,.75vw,17px);
     background:#FFFFFF;
     border:1px solid transparent;
