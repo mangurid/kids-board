@@ -648,7 +648,11 @@
   .mcard .mc-back i{font-style:normal;font-size:.62em;font-weight:900;opacity:.92}
   .mcard .mc-face{display:none;flex-direction:column;align-items:center;gap:.25em;text-align:center;padding:.3em;color:#3F2C6B}
   .mcard .mc-e{font-size:clamp(28px,4.4vw,52px);line-height:1}
-  .mcard .mc-n{font-size:clamp(10px,.8vw,14px);font-weight:800;letter-spacing:-.02em;line-height:1.25;word-break:keep-all}
+  .mcard .mc-n{font-size:clamp(9.5px,.74vw,13px);font-weight:800;letter-spacing:-.02em;line-height:1.22;word-break:keep-all}
+  /* 뒷면이 반짝반짝 */
+  .mcard::after{content:'✨';position:absolute;top:7%;right:9%;font-size:clamp(12px,1.1vw,20px);line-height:1;opacity:.8;animation:cardTwinkle 1.5s ease-in-out infinite}
+  .mcard.picked::after{display:none}
+  @keyframes cardTwinkle{0%,100%{opacity:.25;transform:scale(.8) rotate(-8deg)}50%{opacity:1;transform:scale(1.12) rotate(6deg)}}
   .mcard:active{transform:scale(.97)}
   .mcard:hover{transform:translateY(-4px)}
   .mcard:focus-visible{outline:3px solid #F2C66B;outline-offset:3px}
