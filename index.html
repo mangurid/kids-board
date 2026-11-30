@@ -221,20 +221,19 @@
     flex:1 1 auto;min-height:0;
     display:grid;gap:clamp(7px,.7vw,14px);
     grid-template-columns:repeat(3,minmax(0,1fr));
-    grid-auto-rows:minmax(0,1fr);
+    grid-auto-rows:auto;align-content:center;
     list-style:none;margin:0;padding:0;
   }
   .rt-list > li{min-width:0;min-height:0;display:flex;position:relative}
   .rt{
     appearance:none;font-family:inherit;cursor:pointer;
-    width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;
-    display:grid;
-    grid-template-columns:auto auto minmax(0,1fr) auto;
-    grid-template-rows:auto auto;
-    align-content:center;align-items:center;
-    column-gap:clamp(6px,.6vw,14px);row-gap:clamp(1px,.15vw,4px);
-    text-align:left;
-    padding:clamp(10px,.85vw,20px) clamp(11px,.95vw,24px);
+    width:100%;min-width:0;min-height:0;overflow:hidden;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:clamp(2px,.32vh,6px);
+    text-align:center;
+    aspect-ratio:1 / 0.92;
+    max-height:100%;
+    padding:clamp(9px,.75vw,17px);
     background:#FFFFFF;
     border:1px solid transparent;
     border-radius:14px;
@@ -243,37 +242,36 @@
     position:relative;
   }
   .rt:active{transform:scale(.995)}
-  /* 작은 순서 숫자 — 타일 안에서 글씨·아이콘 자리를 비켜 준다 */
+  /* 왼쪽 위 작은 번호 배지 */
   .rt .n{
-    grid-column:1;grid-row:1 / span 2;
+    position:absolute;left:clamp(7px,.6vw,12px);top:clamp(6px,.5vw,10px);
     display:grid;place-items:center;
     width:clamp(18px,1.35vw,26px);height:clamp(18px,1.35vw,26px);
-    font-size:clamp(11px,.85vw,15px);font-weight:700;line-height:1;
+    border-radius:8px;background:#EEF2F7;
+    font-size:clamp(10px,.8vw,14px);font-weight:800;line-height:1;
     color:var(--ink-faint);font-variant-numeric:tabular-nums;
     transition:opacity .2s ease;
   }
-  /* 이모지 아이콘 — 타일에서 가장 크게 */
+  /* 이모지 아이콘 — 타일 한가운데 가장 크게 */
   .rt .e{
-    grid-column:2;grid-row:1 / span 2;
-    font-size:clamp(30px,min(3.15vw,6.1vh),62px);line-height:1;
+    font-size:clamp(28px,min(3vw,7vh),60px);line-height:1;
     transition:opacity .2s ease;
   }
-  /* 할 일 이름 — 큼직하고 시원하게 */
+  /* 할 일 이름 — 짧고 굵게, 가운데 정렬 */
   .rt .l{
-    grid-column:3;grid-row:1;align-self:end;min-width:0;
-    font-size:clamp(18px,min(1.95vw,3.9vh),33px);font-weight:800;
-    letter-spacing:-.025em;line-height:1.15;color:var(--ink);
-    word-break:keep-all;overflow-wrap:break-word;
+    min-width:0;max-width:100%;
+    font-size:clamp(14px,min(1.5vw,3.1vh),27px);font-weight:800;
+    letter-spacing:-.025em;line-height:1.2;color:var(--ink);
+    word-break:keep-all;overflow-wrap:break-word;text-align:center;
   }
   .rt .lt{
-    grid-column:3;grid-row:2;align-self:start;min-width:0;
-    font-size:clamp(11.5px,.9vw,16px);font-weight:600;color:var(--ink-faint);
+    min-width:0;max-width:100%;
+    font-size:clamp(10px,.82vw,15px);font-weight:600;color:var(--ink-faint);
     letter-spacing:-.01em;line-height:1.2;white-space:nowrap;
     overflow:hidden;text-overflow:ellipsis;
   }
   .rt .pts{
-    grid-column:4;grid-row:1 / span 2;justify-self:end;align-self:center;
-    font-size:clamp(15px,1.25vw,23px);font-weight:800;color:var(--amber-ink);
+    font-size:clamp(12px,.98vw,19px);font-weight:800;color:var(--amber-ink);
     font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.01em;
     transition:color .2s ease;
   }
@@ -282,9 +280,9 @@
     position:absolute;width:1px;height:1px;overflow:hidden;
     clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;
   }
-  /* 완료 표시: 차분한 민트 체크 (순서 숫자 자리에) */
+  /* 완료 표시: 오른쪽 위 차분한 회색 체크 */
   .rt .s{
-    grid-column:1;grid-row:1 / span 2;
+    position:absolute;right:clamp(7px,.6vw,12px);top:clamp(6px,.5vw,10px);
     display:grid;place-items:center;
     width:clamp(19px,1.4vw,27px);height:clamp(19px,1.4vw,27px);
     border-radius:50%;background:#EEF1F4;color:#7C8794;
@@ -304,10 +302,9 @@
   /* ⑥ 책 2권 보기 = 유일한 골드 포인트 배지 */
   .rt.rt-big{border-color:var(--amber-line);background:#FFFCF4}
   .rt-big .lt{
-    grid-column:4;grid-row:1 / span 2;justify-self:end;align-self:center;
-    font-size:clamp(12px,.95vw,17px);font-weight:800;color:var(--amber-ink);
+    font-size:clamp(11px,.9vw,16px);font-weight:800;color:var(--amber-ink);
     background:var(--amber-soft);border:1px solid var(--amber-line);
-    border-radius:999px;padding:2px 11px;white-space:nowrap;line-height:1.4;
+    border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.4;
   }
   .rt.rt-big.done{background:#E6EAEF;border-color:#D5DCE4}
   .rt.rt-big.done .lt{background:#FFFFFF;border-color:#D5DCE4;color:#8A949F}
@@ -766,39 +763,44 @@
   .board[data-view="seul"] .kid-hong{display:none}
   .board[data-view="shop"]{display:none}
 
-  /* ---------- 보드: 홍박사 패널 위 / 슬 패널 아래 (각자 한 줄 전체 폭) ---------- */
+  /* ---------- 보드: 왼쪽 🐶 홍박사 / 오른쪽 🦊 슬 (좌우 2열) ---------- */
   .board{grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(0,1fr)}
+  @media (min-width:760px){
+    .board{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  /* 세로 모바일(<=759px)에서는 위아래 1열로 접힌다 */
   /* 단독 보기: 한 아이만 — 같은 3×2 그리드에 글씨는 더 크게 */
   @media (min-width:1024px){
-    .board[data-view="hong"] .rt-list,
-    .board[data-view="seul"] .rt-list{grid-template-columns:repeat(3,minmax(0,1fr))}
     .board[data-view="hong"] .rt .e,
-    .board[data-view="seul"] .rt .e{font-size:clamp(38px,min(4.4vw,8.6vh),84px)}
+    .board[data-view="seul"] .rt .e{font-size:clamp(34px,min(4vw,8vh),76px)}
     .board[data-view="hong"] .rt .l,
-    .board[data-view="seul"] .rt .l{font-size:clamp(23px,min(2.7vw,5.4vh),44px)}
+    .board[data-view="seul"] .rt .l{font-size:clamp(20px,min(2.3vw,4.6vh),38px)}
     .board[data-view="hong"] .rt-head h3,
     .board[data-view="seul"] .rt-head h3{font-size:clamp(14px,1.1vw,20px)}
   }
-  /* 좁은 화면: 타일이 자연스럽게 접힌다 — 2열, 아주 좁으면 1열 */
+  /* 좁은 화면: 타일은 3열 유지, 아주 좁으면 2열 → 1열 */
   @media (max-width:640px){
-    .rt-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-    .rt{padding:10px 9px;column-gap:6px}
-    .rt .e{font-size:clamp(22px,6.2vw,30px)}
-    .rt .l{font-size:clamp(14px,3.9vw,19px)}
-    .rt .pts{font-size:clamp(12px,3.4vw,16px)}
+    .rt-list{gap:8px}
+    .rt{padding:8px 7px}
+    .rt .e{font-size:clamp(24px,7vw,34px)}
+    .rt .l{font-size:clamp(13px,3.6vw,18px)}
+    .rt .pts{font-size:clamp(11px,3.2vw,15px)}
     .rt .lt{display:none}
   }
-  @media (max-width:420px){
+  @media (max-width:480px){
+    .rt-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width:380px){
     .rt-list{grid-template-columns:minmax(0,1fr)}
   }
   /* 대형 TV(1600px 이상): 멀리서도 보이게 크게 */
   @media (min-width:1600px){
-    .rt{padding:clamp(12px,.85vw,22px) clamp(14px,1.05vw,26px)}
-    .rt .l{font-size:min(1.85vw,3.6vh)}
-    .rt .e{font-size:min(3vw,5.8vh)}
-    .rt .lt{font-size:min(.92vw,1.65vh)}
-    .rt .pts{font-size:min(1.2vw,2.2vh)}
-    .rt-big .lt{font-size:min(1.1vw,2vh)}
+    .rt{padding:clamp(10px,.7vw,18px)}
+    .rt .l{font-size:min(1.55vw,3.2vh)}
+    .rt .e{font-size:min(2.6vw,5.2vh)}
+    .rt .lt{font-size:min(.9vw,1.6vh)}
+    .rt .pts{font-size:min(1.1vw,2vh)}
+    .rt-big .lt{font-size:min(1vw,1.85vh)}
     .rt-head h3{font-size:min(1.05vw,1.85vh)}
     .kid-id h2{font-size:min(1.5vw,2.55vh)}
     .pt b{font-size:min(1.62vw,2.85vh)}
@@ -822,11 +824,19 @@
     .rt{padding:12px 13px}
     .cd-main{white-space:normal;line-height:1.35}
   }
-  /* 세로 태블릿처럼 좁은데 높은 화면: 타일이 세로로 길어지니 글씨도 키운다 */
-  @media (min-width:700px) and (max-width:900px) and (min-height:560px){
-    .rt .e{font-size:clamp(30px,min(4.8vw,5.2vh),64px)}
-    .rt .l{font-size:clamp(17px,min(2.45vw,3.2vh),33px)}
-    .rt .pts{font-size:clamp(15px,min(1.7vw,2.2vh),24px)}
+  /* 760~900px: 보드가 2열이라 패널이 좁다 — 타일 글씨를 조금 줄여 넘치지 않게 */
+  @media (min-width:760px) and (max-width:900px){
+    .rt .e{font-size:clamp(20px,2.7vw,30px)}
+    .rt .l{font-size:clamp(12px,1.5vw,17px)}
+    .rt .pts{font-size:clamp(10px,1.15vw,14px)}
+    .rt .n{width:16px;height:16px;font-size:10px}
+    .kid-points .pt > span{display:none}
+  }
+  /* 2열 보드에서는 패널이 좁아 머리줄이 넘칠 수 있다 — 자연스럽게 접기 */
+  @media (max-width:1200px){
+    .kid-head{flex-wrap:wrap;row-gap:4px}
+    .kid-points{margin-left:auto}
+    .mystery-chip{font-size:clamp(9.5px,.72vw,12.5px);padding:4px 8px}
   }
   @media (max-width:760px){
     .bar-tools{margin-left:0}
