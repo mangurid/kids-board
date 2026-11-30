@@ -665,7 +665,7 @@
     .cp .cp-meta{font-size:min(.7vw,1.2vh)}
   }
 
-  /* ---------- ✨ 100% 완료 신비한 보물카드 (50종 · 카드 3장 중 1장) ---------- */
+  /* ---------- ✨ 100% 완료 신비한 보물카드 (50종 · 카드 6장 중 1장) ---------- */
   .mystery{
     position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:4vmin;
     background:rgba(23,30,42,.74);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
@@ -685,10 +685,10 @@
     letter-spacing:-.03em;line-height:1.25;color:#4B3A78;
   }
   .mystery-sub{margin:0;text-align:center;font-size:clamp(11px,.88vw,15px);font-weight:600;color:var(--ink-soft);letter-spacing:-.01em}
-  .mystery-cards{display:flex;justify-content:center;align-items:stretch;gap:clamp(8px,1.2vw,20px);flex-wrap:wrap}
+  .mystery-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(7px,.9vw,14px);width:100%;max-width:min(96%,600px)}
   .mcard{
     appearance:none;font-family:inherit;cursor:pointer;position:relative;flex:none;
-    width:clamp(94px,15vw,164px);aspect-ratio:5/7;
+    width:100%;aspect-ratio:5/6;
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2em;
     border:0;border-radius:clamp(12px,1.1vw,20px);
     background:linear-gradient(155deg,#8A7BE0 0%,#B59BE8 55%,#E7B7D6 100%);
@@ -757,7 +757,7 @@
   @keyframes chipGlow{0%,100%{box-shadow:0 6px 14px -10px rgba(90,60,140,.8)}50%{box-shadow:0 6px 18px -6px rgba(150,110,220,.75)}}
   @media (max-width:640px){
     .mystery-card{max-height:94dvh}
-    .mcard{width:clamp(76px,26vw,120px)}
+    .mystery-cards{grid-template-columns:repeat(2,minmax(0,1fr));max-width:420px}
     .mcard .mc-back{font-size:clamp(26px,9vw,40px)}
   }
 
@@ -1195,15 +1195,18 @@
   </div>
 </div>
 
-<!-- ✨ 100% 완료 신비한 보물카드 (50종 중 랜덤 · 카드 3장 중 1장) -->
+<!-- ✨ 100% 완료 신비한 보물카드 (50종 중 랜덤 · 카드 6장 중 1장) -->
 <div class="mystery" id="mystery-modal" role="dialog" aria-modal="true" aria-labelledby="mystery-title" hidden>
   <div class="mystery-card">
     <h2 class="mystery-title" id="mystery-title">✨ 신비한 카드를 골라 보세요!</h2>
-    <p class="mystery-sub" id="mystery-sub">오늘 할 일 6개를 모두 끝냈어요! 카드 3장 중 1장을 톡 눌러요</p>
+    <p class="mystery-sub" id="mystery-sub">오늘 할 일 6개를 모두 끝냈어요! 카드 6장 중 1장을 톡 눌러요</p>
     <div class="mystery-cards" id="mystery-cards">
       <button class="mcard" type="button" data-pick="0" aria-pressed="false" aria-label="1번째 신비한 카드"><span class="mc-back" aria-hidden="true">🎴<i>?</i></span><span class="mc-face"><b class="mc-e" aria-hidden="true"></b><span class="mc-n"></span></span></button>
       <button class="mcard" type="button" data-pick="1" aria-pressed="false" aria-label="2번째 신비한 카드"><span class="mc-back" aria-hidden="true">🎴<i>?</i></span><span class="mc-face"><b class="mc-e" aria-hidden="true"></b><span class="mc-n"></span></span></button>
       <button class="mcard" type="button" data-pick="2" aria-pressed="false" aria-label="3번째 신비한 카드"><span class="mc-back" aria-hidden="true">🎴<i>?</i></span><span class="mc-face"><b class="mc-e" aria-hidden="true"></b><span class="mc-n"></span></span></button>
+      <button class="mcard" type="button" data-pick="3" aria-pressed="false" aria-label="4번째 신비한 카드"><span class="mc-back" aria-hidden="true">🎴<i>?</i></span><span class="mc-face"><b class="mc-e" aria-hidden="true"></b><span class="mc-n"></span></span></button>
+      <button class="mcard" type="button" data-pick="4" aria-pressed="false" aria-label="5번째 신비한 카드"><span class="mc-back" aria-hidden="true">🎴<i>?</i></span><span class="mc-face"><b class="mc-e" aria-hidden="true"></b><span class="mc-n"></span></span></button>
+      <button class="mcard" type="button" data-pick="5" aria-pressed="false" aria-label="6번째 신비한 카드"><span class="mc-back" aria-hidden="true">🎴<i>?</i></span><span class="mc-face"><b class="mc-e" aria-hidden="true"></b><span class="mc-n"></span></span></button>
     </div>
     <button class="mr-skip" type="button" id="mystery-skip">나중에 뽑을래요</button>
     <div class="mystery-result" id="mystery-result" hidden>
@@ -2684,7 +2687,7 @@
     });
   }
 
-  /* ---------- ✨ 100% 완료 신비한 보물카드 (50종 · 카드 3장 중 1장) ---------- */
+  /* ---------- ✨ 100% 완료 신비한 보물카드 (50종 · 카드 6장 중 1장) ---------- */
   var MYSTERY_KEY = 'hoochu-mystery-v1';
   var MYSTERY_COUPON = '✨ [신비한 카드] ';
   /* 엄마·아빠가 돈·준비물 없이 1분 안에 바로 해 줄 수 있는 다정한 보상 50가지.
@@ -2798,7 +2801,7 @@
   }
   function mysterySlots(kid){
     var pool = mysteryPool(kid), out = [];
-    while(out.length < 3 && pool.length){
+    while(out.length < 6 && pool.length){
       out.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
     }
     return out;
@@ -2817,7 +2820,7 @@
     };
   }
 
-  /* 6/6을 채운 순간: 오늘 그 시간대에 아직 안 뽑았으면 카드 3장을 보여 준다 */
+  /* 6/6을 채운 순간: 오늘 그 시간대에 아직 안 뽑았으면 카드 6장을 보여 준다 */
   function maybeOpenMystery(kid, mode){
     if(screenLocked) return;                 /* 잠긴 화면에서는 팝업 없음 */
     var rec = mysteryFor(kid, mode);
@@ -2839,7 +2842,7 @@
     activeMystery = { kid: kid, mode: mode, slots: mysterySlots(kid), done: false };
     if(el.title) el.title.textContent = '✨ ' + kidName(kid) + ' 100% 완료! 신비한 카드를 골라 보세요!';
     if(el.sub) el.sub.textContent = (mode === 'morning' ? '아침' : '저녁') +
-      ' 할 일 6개를 모두 끝냈어요! 카드 3장 중 1장을 톡 눌러요';
+      ' 할 일 6개를 모두 끝냈어요! 카드 6장 중 1장을 톡 눌러요';
     var cards = Array.prototype.slice.call(el.cards);
     cards.forEach(function(c){
       c.classList.remove('picked', 'dim');
@@ -2893,6 +2896,7 @@
     if(el.rn) el.rn.textContent = card.n;
     if(el.result) el.result.hidden = false;
     if(el.skip) el.skip.hidden = true;
+    if(el.result && el.result.scrollIntoView){ try{ el.result.scrollIntoView({ block: 'nearest' }); }catch(e){} }
 
     var d = kstNow();
     var rec = mysteryFor(kid, mode);
