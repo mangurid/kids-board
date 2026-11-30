@@ -3832,6 +3832,7 @@
   var SYNC_DEFAULT_ROOM = 'ff808181a2289a8e01a22e8f3c50363a';
   var SYNC_POLL_MS = 10000;
   var syncBusy = false, syncTimer = 0, syncLastPoll = 0, syncErr = '';
+  var syncPushErr = '';            /* 올리기 실패 이유(상태코드) — 화면에 보여 준다 */
 
   function syncUrlCode(){
     try{
@@ -3894,7 +3895,7 @@
     syncReq('PUT', SYNC_API + syncRoom, { id: syncRoom, name: 'hoochu-family', data: payload },
       function(ok, status, data){
         if(ok){
-          syncBusy = false; syncErr = '';
+          syncBusy = false; syncErr = ''; syncPushErr = '';
           saveSyncSeen(payload.updatedAt);
           paintSyncState();
           if(cb) cb(true);
@@ -3922,6 +3923,7 @@
         }
         syncBusy = false;
         syncErr = '지금은 연결이 안 돼요';
+        syncPushErr = status ? ('올리기 실패 ' + status) : '올리기 실패';
         paintSyncState();
         if(cb) cb(false);
       });
@@ -3988,7 +3990,8 @@
         seen = ' · 마지막 맞춤 ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
       }
       syncNote.textContent = !syncOn ? '🔄 꺼져 있어요 · 방 코드를 넣고 저장하면 켜져요'
-        : (syncErr ? ('🔄 ' + syncErr + ' · 기록은 이 기기에 그대로 있어요')
+        : (syncPushErr ? ('🔄 ' + syncPushErr + ' · 이 기기 기록은 그대로예요')
+          : syncErr ? ('🔄 ' + syncErr + ' · 기록은 이 기기에 그대로 있어요')
                    : ('🔄 켜져 있어요 · 방 ' + syncRoom + seen));
     }
   }
@@ -4018,9 +4021,12 @@
     saveSyncSeen(0);
     paintSyncState();
     toast('🔄 방 코드를 저장했어요 · 기록을 맞추는 중…');
-    syncPush(function(){ syncPull(function(ok, applied){
-      toast(applied ? '🔄 방 기록을 받아 왔어요' : '🔄 방에 기록을 올렸어요');
-    }); });
+    syncPush(function(okPush){
+      if(!okPush){ toast('🔄 방에 올리지 못했어요 (' + (syncPushErr || '연결 실패') + ') · 이 기기 기록은 그대로'); return; }
+      syncPull(function(ok, applied){
+        toast(applied ? '🔄 방 기록을 받아 왔어요' : '🔄 방에 기록을 올렸어요');
+      });
+    });
   });
   paintSyncState();
 
