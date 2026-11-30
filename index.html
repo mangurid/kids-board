@@ -369,6 +369,40 @@
   .shake{animation:shake .4s ease}
   @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
 
+  /* ---------- 🔒 전체 화면 잠금 (아기 손 막기) ----------
+     화면은 한 톨도 가리지 않는다(투명). 이 오버레이가 모든 터치를 먹고,
+     위쪽 작은 배지만 누를 수 있다. 배지를 누르면 부모님 구구단 확인이 뜬다. */
+  .lockgate{
+    position:fixed;inset:0;z-index:90;
+    display:flex;justify-content:center;align-items:flex-start;
+    padding-top:calc(4px + env(safe-area-inset-top,0px));
+    background:transparent;
+    touch-action:none;-webkit-user-select:none;user-select:none;
+  }
+  .lockgate-pill{
+    appearance:none;font-family:inherit;cursor:pointer;
+    display:inline-flex;align-items:center;gap:.45em;white-space:nowrap;
+    margin-top:clamp(4px,.8vh,10px);
+    border:1px solid rgba(30,41,59,.16);border-radius:999px;
+    background:rgba(255,255,255,.94);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    color:var(--ink);font-weight:800;letter-spacing:-.02em;
+    font-size:clamp(12px,.92vw,17px);line-height:1.1;
+    padding:clamp(7px,.55vw,11px) clamp(12px,.95vw,20px);
+    box-shadow:0 12px 28px -16px rgba(15,23,42,.65);
+    animation:lockPillIn .4s cubic-bezier(.2,1.4,.4,1) both;
+    transition:transform .15s ease;
+  }
+  .lockgate-pill .lg-ic{font-size:1.1em;line-height:1}
+  .lockgate-pill:active{transform:scale(.98)}
+  .lockgate-pill:focus-visible{outline:3px solid #F2C66B;outline-offset:2px}
+  @keyframes lockPillIn{from{opacity:0;transform:translateY(-9px)}to{opacity:1;transform:translateY(0)}}
+  /* 잠긴 동안 보드·탭·카드·도구 버튼은 손가락을 받지 않는다 */
+  body.screen-locked .app{pointer-events:none}
+  /* 잠금을 풀 때 뜨는 부모님 확인 창에는 구구단 상자만 보인다 */
+  #settings.unlock-only > .sheet-card > .sheet-row,
+  #settings.unlock-only > .sheet-card > .note{display:none}
+
   /* ---------- 📋 숙제 버튼 · 알림장 팝업 ---------- */
   .hw-btn{
     appearance:none;font-family:inherit;cursor:pointer;flex:none;
@@ -672,6 +706,7 @@
       </div>
       <button class="icon-btn sound-btn on" type="button" id="sound-toggle" aria-pressed="true" aria-label="효과음 끄기" title="효과음 끄기"><span class="ic snd-ic" aria-hidden="true">🔊</span><span class="tx snd-tx">효과음</span></button>
       <button class="icon-btn fs-btn" type="button" id="fs-toggle" aria-pressed="false" aria-label="전체화면" title="전체화면"><span class="ic fs-ic" aria-hidden="true">⛶</span><span class="tx fs-tx">전체화면</span></button>
+      <button class="icon-btn lock-btn" type="button" id="lock-toggle" aria-pressed="false" aria-label="화면 잠금" title="화면 잠금 (아기 손 막기)"><span class="ic lock-ic" aria-hidden="true">🔒</span><span class="tx">잠금</span></button>
       <button class="icon-btn gear-btn" type="button" id="gear-toggle" aria-haspopup="dialog" aria-label="관리 (부모님용)" title="관리 (부모님용)"><span class="ic" aria-hidden="true">⚙️</span><span class="tx">관리</span></button>
     </div>
   </header>
@@ -890,6 +925,11 @@
   </section>
 </div>
 
+<!-- 🔒 전체 화면 잠금: 보드는 그대로 보이고, 이 배지 말고는 아무것도 눌리지 않는다 -->
+<div class="lockgate" id="lock-gate" hidden>
+  <button class="lockgate-pill" type="button" id="lock-gate-btn" aria-label="화면 잠금 풀기 (부모님 구구단 확인)"><span class="lg-ic" aria-hidden="true">🔒</span><span class="lg-tx">화면 잠금 중 · 풀려면 누르세요</span></button>
+</div>
+
 <div class="sheet" id="settings" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
   <div class="sheet-card">
     <button class="mini sheet-close" type="button" id="settings-close" aria-label="닫기">✕</button>
@@ -1027,6 +1067,7 @@
 
   modeBtns.forEach(function(b){
     b.addEventListener('click', function(){
+      if(screenLocked) return;            /* 잠긴 화면에서는 아침/저녁 전환도 막는다 */
       manual = true;
       setMode(b.dataset.mode);
     });
@@ -1044,6 +1085,7 @@
   var currentView = 'all';
 
   function setView(v, save){
+    if(screenLocked) return;              /* 잠긴 화면에서는 보기 전환도 막는다 */
     if(v !== 'hong' && v !== 'seul' && v !== 'shop') v = 'all';
     currentView = v;
     if(boardEl) boardEl.dataset.view = v;
@@ -1549,6 +1591,7 @@
   }
   if(sndBtn){
     sndBtn.addEventListener('click', function(){
+      if(screenLocked) return;
       soundOn = !soundOn;
       try{ localStorage.setItem(SND_KEY, soundOn ? 'on' : 'off'); }catch(e){}
       paintSound();
@@ -1705,6 +1748,7 @@
   }
   if(fsBtn){
     fsBtn.addEventListener('click', function(){
+      if(screenLocked) return;
       if(fsActive()) exitFs(); else enterFs();
       paintFs();
     });
@@ -1813,6 +1857,7 @@
 
     kid.querySelectorAll('.rt-list .rt').forEach(function(btn){
       btn.addEventListener('click', function(){
+        if(screenLocked) return;          /* 잠긴 화면에서는 할 일 카드가 눌리지 않는다 */
         var st = kidState(key);          /* 이 아이의 상태만 (홍박사·슬 섮임 방지) */
         if(!st) return;
         var mode = currentMode;
@@ -1883,14 +1928,22 @@
     if(lockErr) lockErr.textContent = '';
     lockJob = null;
   }
+  function sheetTitleNormal(){
+    var t = document.getElementById('settings-title');
+    if(t && t.dataset.prev){ t.textContent = t.dataset.prev; delete t.dataset.prev; }
+  }
   function openSheet(){
     if(!sheet) return;
     closeLock();
+    sheet.classList.remove('unlock-only');
+    sheetTitleNormal();
     sheet.hidden = false;
   }
   function closeSheet(){
     if(!sheet) return;
     closeLock();
+    sheet.classList.remove('unlock-only');
+    sheetTitleNormal();
     sheet.hidden = true;
   }
   /* 부모님 잠금: 곱셉 문제의 답을 넣어야 리셋·쿠폰 사용 완료가 된다 */
@@ -1925,13 +1978,18 @@
   }
 
   if(gearBtn) gearBtn.addEventListener('click', function(){
+    if(screenLocked) return;             /* 잠긴 화면에서는 관리 버튼도 막는다 */
     if(sheet && !sheet.hidden) closeSheet(); else openSheet();
   });
   if(sheetClose) sheetClose.addEventListener('click', closeSheet);
   if(sheet) sheet.addEventListener('click', function(e){
     if(e.target === sheet) closeSheet();
   });
-  if(lockCancel) lockCancel.addEventListener('click', closeLock);
+  if(lockCancel) lockCancel.addEventListener('click', function(){
+    /* 잠금 풀기 창에서 '취소' → 창을 닫고, 화면은 잠긴 채로 둔다 */
+    if(lockJob && lockJob.type === 'unlock') closeSheet();
+    else closeLock();
+  });
 
   document.querySelectorAll('[data-reset]').forEach(function(btn){
     btn.addEventListener('click', function(){
@@ -1954,6 +2012,10 @@
     if(lockJob && v === String(lockAnswer)){
       var job = lockJob;
       closeSheet();
+      if(job.type === 'unlock'){
+        unlockScreen();                 /* 구구단 정답 → 그때만 잠금이 풀린다 */
+        return;
+      }
       if(job.type === 'coupon'){
         useCoupon(job.id);
       } else {
@@ -1972,6 +2034,58 @@
     if(e.key === 'Enter'){ e.preventDefault(); tryLock(); }
   });
 
+  /* ---------- 🔒 전체 화면 잠금 (아기 손 막기) ---------- */
+  var LOCK_KEY = 'hoochu-lock-v1';
+  var lockBtn = document.getElementById('lock-toggle');
+  var lockGate = document.getElementById('lock-gate');
+  var lockGateBtn = document.getElementById('lock-gate-btn');
+  var lockIco = lockBtn ? lockBtn.querySelector('.lock-ic') : null;
+  var screenLocked = false;
+
+  function loadLock(){
+    try{ return localStorage.getItem(LOCK_KEY) === '1'; }catch(e){ return false; }
+  }
+  function paintLock(){
+    if(lockGate) lockGate.hidden = !screenLocked;
+    body.classList.toggle('screen-locked', screenLocked);
+    if(lockBtn){
+      lockBtn.classList.toggle('on', screenLocked);
+      lockBtn.setAttribute('aria-pressed', screenLocked ? 'true' : 'false');
+      lockBtn.setAttribute('aria-label', screenLocked ? '화면 잠금 풀기' : '화면 잠금');
+      lockBtn.setAttribute('title', screenLocked ? '화면 잠금 풀기' : '화면 잠금 (아기 손 막기)');
+    }
+    if(lockIco) lockIco.textContent = screenLocked ? '🔓' : '🔒';
+  }
+  function setScreenLock(on, save){
+    screenLocked = !!on;
+    paintLock();
+    if(save){ try{ localStorage.setItem(LOCK_KEY, screenLocked ? '1' : '0'); }catch(e){} }
+  }
+  function lockScreen(){
+    closeSheet();
+    closeHw();
+    setScreenLock(true, true);
+  }
+  function unlockScreen(){
+    setScreenLock(false, true);
+    toast('🔓 화면 잠금을 풀었어요');
+  }
+  /* 잠금 배지를 누르면 부모님 구구단 확인 창이 뜬다 (오답이면 절대 안 풀림) */
+  function askUnlock(){
+    openSheet();
+    if(sheet) sheet.classList.add('unlock-only');
+    var t = document.getElementById('settings-title');
+    if(t){ t.dataset.prev = t.textContent; t.textContent = '🔓 화면 잠금 풀기 · 부모님 확인'; }
+    askLock({ type: 'unlock' },
+            '화면 잠금을 풀려면 계산한 답을 넣어 주세요. (아이가 마구 눌러도 풀리지 않아요)');
+  }
+  if(lockBtn) lockBtn.addEventListener('click', function(){
+    if(screenLocked) return;            /* 잠긴 뒤엔 이 버튼이 배지 아래라 눌리지 않는다 */
+    lockScreen();
+  });
+  if(lockGateBtn) lockGateBtn.addEventListener('click', askUnlock);
+  setScreenLock(loadLock(), false);     /* 새로고침해도 잠금 상태를 그대로 기억 */
+
 
   /* ---------- 📋 숙제 · 준비물 팝업 ---------- */
   var hwSheet = document.getElementById('hw-sheet');
@@ -1980,6 +2094,7 @@
   var hwClose = document.getElementById('hw-close');
 
   function openHw(key){
+    if(screenLocked) return;             /* 잠긴 화면에서는 숙제 팝업도 안 열린다 */
     if(!hwSheet) return;
     if(hwTitle) hwTitle.textContent = '📋 ' + kidName(key) + ' 숙제 · 준비물';
     var lists = hwSheet.querySelectorAll('[data-hw-list]');
@@ -2123,6 +2238,7 @@
 
   /* 교환: 포인트가 모자라면 얼마나 더 필요한지 알려 준다 */
   function buyReward(key, kid){
+    if(screenLocked) return;             /* 잠긴 화면에서는 상점 교환도 막는다 */
     var r = REWARDS[key], st = states[kid];
     if(!r || !st) return;
     if(st.total < r.cost){
@@ -2152,6 +2268,7 @@
 
   /* 엄마가 실제로 사 준 뒤: 부모님 구구단 확인을 거쳐 사용 완료 */
   function askCouponUse(id){
+    if(screenLocked) return;             /* 잠긴 화면에서는 쿠폰함도 막는다 */
     var c = null;
     for(var i = 0; i < coupons.length; i++) if(coupons[i].id === id) c = coupons[i];
     if(!c || c.used) return;
@@ -2184,6 +2301,7 @@
   var notifyBtn = document.getElementById('coupon-notify');
   if(notifyBtn){
     notifyBtn.addEventListener('click', function(){
+      if(screenLocked) return;
       var lines = [];
       for(var i = 0; i < coupons.length; i++){
         var c = coupons[i];
@@ -2204,6 +2322,7 @@
     var k = e.key;
     if(k === 'Escape' && hwSheet && !hwSheet.hidden){ closeHw(); return; }
     if(k === 'Escape' && sheet && !sheet.hidden){ closeSheet(); return; }
+    if(screenLocked) return;              /* 잠긴 화면에서는 방향키로도 카드를 옮기지 않는다 */
     if(k !== 'ArrowLeft' && k !== 'ArrowRight' && k !== 'ArrowUp' && k !== 'ArrowDown') return;
     var active = document.activeElement;
     if(!active || !active.classList || !active.classList.contains('rt')) return;
