@@ -143,8 +143,9 @@
   }
   /* 아이 구분은 위쪽 얇은 포인트 선 하나로만 */
   .kid:before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--kid)}
-  .kid-hong{--kid:var(--kid-hong)}
-  .kid-seul{--kid:var(--kid-seul)}
+  /* 아이별로 아주 은은한 바탕 틴트 — 안의 할 일 카드는 순백 */
+  .kid-hong{--kid:var(--kid-hong);background:#F2F7FD}
+  .kid-seul{--kid:var(--kid-seul);background:#FFF5F0}
 
   .kid-head{display:flex;align-items:center;gap:clamp(7px,.6vw,14px);flex:none;min-width:0}
 
@@ -234,7 +235,7 @@
     column-gap:clamp(6px,.6vw,14px);row-gap:clamp(1px,.15vw,4px);
     text-align:left;
     padding:clamp(10px,.85vw,20px) clamp(11px,.95vw,24px);
-    background:#F8FAFC;
+    background:#FFFFFF;
     border:1px solid transparent;
     border-radius:14px;
     color:var(--ink);
@@ -516,7 +517,7 @@
   .bank .bk-l b{font-size:clamp(11px,.8vw,14px);color:var(--on-dark);font-weight:700;white-space:nowrap}
   .bank .bk-l span{display:none}
   .bank .bk-n{margin-left:6px;display:inline-flex;align-items:baseline;gap:1px;color:var(--on-dark);font-weight:800}
-  .bank .bk-n b{font-size:clamp(15px,1.2vw,21px);font-variant-numeric:tabular-nums;line-height:1}
+  .bank .bk-n b{font-size:clamp(16px,1.28vw,22px);font-variant-numeric:tabular-nums;line-height:1}
   .bank .bk-n i{font-style:normal;font-size:clamp(10px,.72vw,12.5px);color:var(--on-dark-soft);font-weight:600}
   .bank.pop{animation:bankpop .5s cubic-bezier(.3,1.6,.5,1)}
   @keyframes bankpop{0%{transform:scale(1)}40%{transform:scale(1.05)}100%{transform:scale(1)}}
@@ -524,20 +525,19 @@
   /* 보상 카드 — 흰 바탕에 얇은 선 하나, 아이콘·이름·가격만 또렷하게 */
   .rewards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap);flex:4 1 0;min-width:0;grid-auto-rows:minmax(0,1fr);max-height:none;min-height:0}
   .reward{
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(5px,.5vw,11px);min-width:0;
     background:var(--card);border:1px solid #EEF2F7;border-radius:var(--r);
     box-shadow:0 1px 2px rgba(15,23,42,.03);
     padding:clamp(10px,.8vw,18px) clamp(8px,.6vw,14px);
     text-align:center;position:relative;min-height:0;
   }
-  .reward .rw-e{font-size:clamp(28px,2.5vw,42px);line-height:1;margin-bottom:clamp(1px,.2vw,4px)}
-  .reward .rw-t{margin:0;font-size:clamp(15px,1.28vw,22px);font-weight:700;letter-spacing:-.02em;line-height:1.3;color:var(--ink)}
-  .reward .rw-d{margin:0;font-size:clamp(10px,.78vw,13.5px);font-weight:500;color:var(--ink-faint);letter-spacing:-.01em;line-height:1.3}
+  .reward .rw-e{font-size:clamp(34px,3vw,54px);line-height:1;margin-bottom:clamp(1px,.25vw,5px)}
+  .reward .rw-t{margin:0;font-size:clamp(16px,1.45vw,25px);font-weight:700;letter-spacing:-.02em;line-height:1.28;color:var(--ink)}
   .reward .rw-c{
     margin-top:clamp(4px,.4vw,8px);
     display:inline-flex;align-items:baseline;gap:1px;line-height:1.3;
-    font-size:clamp(11.5px,.9vw,15px);font-weight:700;color:var(--amber-ink);
-    background:var(--amber-soft);border-radius:999px;padding:2px 10px;
+    font-size:clamp(13px,1vw,17px);font-weight:700;color:var(--amber-ink);
+    background:var(--amber-soft);border-radius:999px;padding:3px 12px;
     font-variant-numeric:tabular-nums;
   }
   .reward .rw-c b{font-weight:800}
@@ -545,13 +545,13 @@
   .rw-btn{
     appearance:none;font-family:inherit;cursor:pointer;white-space:nowrap;
     flex:1 1 0;min-width:0;
-    border:0;background:#F1F5FA;color:#41556B;
-    font-size:clamp(10.5px,.82vw,14px);font-weight:700;letter-spacing:-.01em;
-    padding:clamp(6px,.5vw,10px) 6px;border-radius:10px;
+    border:0;background:#EFF4FA;color:#3F5468;
+    font-size:clamp(11.5px,.86vw,15px);font-weight:700;letter-spacing:-.01em;
+    padding:clamp(7px,.55vw,11px) 6px;border-radius:10px;
     transition:transform .15s ease, opacity .2s ease, background .2s ease;
   }
   .rw-btn[data-kid="seul"]{background:#FBF0F3;color:#8A5A6E}
-  .rw-btn.no{opacity:.45}
+  .rw-btn.no{opacity:.55}
   .rw-btn:active{transform:scale(.98)}
 
   /* 쿠폰함 — 내용만큼만 차지하고, 빈 안내도 한 줄로 */
@@ -590,7 +590,6 @@
   .cp.used .cp-name{color:var(--mint-ink)}
   .cp .cp-usedb{flex:none;font-size:clamp(9px,.72vw,12.5px);font-weight:700;color:var(--mint-ink);white-space:nowrap}
   .coupon-empty{margin:0;font-size:clamp(11px,.85vw,14.5px);font-weight:500;color:var(--ink-faint);text-align:left;letter-spacing:-.01em;padding:2px 0 0}
-  .coupon-tip{margin:0;flex:none;font-size:clamp(9px,.7vw,12px);font-weight:500;color:var(--ink-faint);letter-spacing:-.01em;line-height:1.45}
   @media (max-width:900px){
     .rewards{grid-template-columns:repeat(2,minmax(0,1fr));flex:1 1 auto;max-height:none}
     .coupon-box{flex:1 1 auto;min-height:0}
@@ -603,7 +602,6 @@
     .shop-note{font-size:min(.78vw,1.3vh)}
     .reward .rw-e{font-size:min(2.6vw,4.6vh)}
     .reward .rw-t{font-size:min(1.3vw,2.3vh)}
-    .reward .rw-d{font-size:min(.82vw,1.4vh)}
     .reward .rw-c{font-size:min(.95vw,1.7vh)}
     .rw-btn{font-size:min(.8vw,1.35vh)}
     .coupon-head h3{font-size:min(1.02vw,1.75vh)}
@@ -851,7 +849,7 @@
   <section class="shop" id="shop-view" aria-labelledby="shop-title" hidden>
     <div class="shop-top">
       <h2 class="shop-title" id="shop-title">🎁 포인트 상점</h2>
-      <p class="shop-note">모은 별로 선물 받기! 카드 아래 <b>내 이름 버튼</b>을 눌러요 · 500P = 1,000원</p>
+      <p class="shop-note">카드에서 <b>내 이름</b>을 눌러 교환해요</p>
       <div class="banks">
         <div class="bank" data-bank="hong" data-kid="hong" aria-label="홍박사 보유 포인트">
           <span class="bk-ic" aria-hidden="true">🐶</span>
@@ -870,61 +868,55 @@
       <article class="reward" data-reward="screen" data-cost="200">
         <span class="rw-e" aria-hidden="true">🎮</span>
         <h3 class="rw-t">영상·게임 15분</h3>
-        <p class="rw-d">주말에 잠깐</p>
         <span class="rw-c"><b>200</b>P</span>
         <div class="rw-btns">
-          <button class="rw-btn" type="button" data-buy="screen" data-kid="hong">🐶 홍박사 교환</button>
-          <button class="rw-btn" type="button" data-buy="screen" data-kid="seul">🦊 슬 교환</button>
+          <button class="rw-btn" type="button" data-buy="screen" data-kid="hong" aria-label="홍박사 교환">🐶 홍박사</button>
+          <button class="rw-btn" type="button" data-buy="screen" data-kid="seul" aria-label="슬 교환">🦊 슬</button>
         </div>
       </article>
       <article class="reward" data-reward="icecream" data-cost="300">
         <span class="rw-e" aria-hidden="true">🍦</span>
         <h3 class="rw-t">아이스크림</h3>
-        <p class="rw-d">소소한 간식</p>
         <span class="rw-c"><b>300</b>P</span>
         <div class="rw-btns">
-          <button class="rw-btn" type="button" data-buy="icecream" data-kid="hong">🐶 홍박사 교환</button>
-          <button class="rw-btn" type="button" data-buy="icecream" data-kid="seul">🦊 슬 교환</button>
+          <button class="rw-btn" type="button" data-buy="icecream" data-kid="hong" aria-label="홍박사 교환">🐶 홍박사</button>
+          <button class="rw-btn" type="button" data-buy="icecream" data-kid="seul" aria-label="슬 교환">🦊 슬</button>
         </div>
       </article>
       <article class="reward" data-reward="family" data-cost="300">
         <span class="rw-e" aria-hidden="true">👨‍👩‍👧‍👦</span>
         <h3 class="rw-t">가족 보드게임·놀이권</h3>
-        <p class="rw-d">엄마·아빠와 다 같이</p>
         <span class="rw-c"><b>300</b>P</span>
         <div class="rw-btns">
-          <button class="rw-btn" type="button" data-buy="family" data-kid="hong">🐶 홍박사 교환</button>
-          <button class="rw-btn" type="button" data-buy="family" data-kid="seul">🦊 슬 교환</button>
+          <button class="rw-btn" type="button" data-buy="family" data-kid="hong" aria-label="홍박사 교환">🐶 홍박사</button>
+          <button class="rw-btn" type="button" data-buy="family" data-kid="seul" aria-label="슬 교환">🦊 슬</button>
         </div>
       </article>
       <article class="reward" data-reward="dinner" data-cost="300">
         <span class="rw-e" aria-hidden="true">🍜</span>
         <h3 class="rw-t">저녁 메뉴 선택권</h3>
-        <p class="rw-d">오늘 저녁은 내가 고른다</p>
         <span class="rw-c"><b>300</b>P</span>
         <div class="rw-btns">
-          <button class="rw-btn" type="button" data-buy="dinner" data-kid="hong">🐶 홍박사 교환</button>
-          <button class="rw-btn" type="button" data-buy="dinner" data-kid="seul">🦊 슬 교환</button>
+          <button class="rw-btn" type="button" data-buy="dinner" data-kid="hong" aria-label="홍박사 교환">🐶 홍박사</button>
+          <button class="rw-btn" type="button" data-buy="dinner" data-kid="seul" aria-label="슬 교환">🦊 슬</button>
         </div>
       </article>
       <article class="reward" data-reward="mart" data-cost="500">
         <span class="rw-e" aria-hidden="true">🏪</span>
         <h3 class="rw-t">편의점 1,000원 간식</h3>
-        <p class="rw-d">직접 골라서</p>
         <span class="rw-c"><b>500</b>P</span>
         <div class="rw-btns">
-          <button class="rw-btn" type="button" data-buy="mart" data-kid="hong">🐶 홍박사 교환</button>
-          <button class="rw-btn" type="button" data-buy="mart" data-kid="seul">🦊 슬 교환</button>
+          <button class="rw-btn" type="button" data-buy="mart" data-kid="hong" aria-label="홍박사 교환">🐶 홍박사</button>
+          <button class="rw-btn" type="button" data-buy="mart" data-kid="seul" aria-label="슬 교환">🦊 슬</button>
         </div>
       </article>
       <article class="reward" data-reward="gift" data-cost="1000">
         <span class="rw-e" aria-hidden="true">🎁</span>
         <h3 class="rw-t">2,000원 특별 보상</h3>
-        <p class="rw-d">일주일 완주 목표!</p>
         <span class="rw-c"><b>1,000</b>P</span>
         <div class="rw-btns">
-          <button class="rw-btn" type="button" data-buy="gift" data-kid="hong">🐶 홍박사 교환</button>
-          <button class="rw-btn" type="button" data-buy="gift" data-kid="seul">🦊 슬 교환</button>
+          <button class="rw-btn" type="button" data-buy="gift" data-kid="hong" aria-label="홍박사 교환">🐶 홍박사</button>
+          <button class="rw-btn" type="button" data-buy="gift" data-kid="seul" aria-label="슬 교환">🦊 슬</button>
         </div>
       </article>
     </div>
@@ -932,12 +924,11 @@
     <div class="coupon-box" aria-label="교환한 쿠폰함">
       <div class="coupon-head">
         <h3>🎟️ 교환한 쿠폰함</h3>
-        <span class="cp-hint">엄마가 사 준 뒤에 <b>사용 완료</b>를 눌러요 (부모님 확인)</span>
+        <span class="cp-hint">엄마가 사 주면 <b>사용 완료</b> (부모님 확인)</span>
         <button class="mini" type="button" id="coupon-notify" hidden>📱 엄마에게 알리기</button>
       </div>
       <ul class="coupons" id="coupons"></ul>
       <p class="coupon-empty" id="coupon-empty">아직 교환한 쿠폰이 없어요 · 별 모아서 첫 쿠폰에 도전!</p>
-      <p class="coupon-tip">💡 아침 6개 · 저녁 6개(책 2권 +30P)를 다 하면 하루 180~190P · 일주일이면 1,000P를 넘어요!</p>
     </div>
   </section>
 </div>
