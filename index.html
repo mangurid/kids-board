@@ -1262,7 +1262,8 @@
     <div class="coupon-box" aria-label="교환한 쿠폰함">
       <div class="coupon-head">
         <h3>🎟️ 교환한 쿠폰함</h3>
-        <span class="cp-hint">엄마가 사 주면 <b>사용 완료</b> (부모님 확인)</span>
+        <span class="cp-hint">엄마가 사 주면 <b>사용 완료</b> · 신비한 카드는 <b>엄마 확인</b></span>
+        <button class="mini" type="button" id="coupon-undo" hidden>↩️ 되돌리기</button>
         <button class="mini" type="button" id="coupon-notify" hidden>📱 엄마에게 알리기</button>
       </div>
       <ul class="coupons" id="coupons"></ul>
@@ -1319,11 +1320,28 @@
       <button class="mini btn-warn" type="button" data-reset="today" data-kid="hong">오늘 초기화</button>
       <button class="mini btn-danger" type="button" data-reset="total" data-kid="hong">누적 리셋</button>
     </div>
+    <div class="sheet-row pts-row">
+      <span class="who">🐶 홍박사 포인트</span>
+      <button class="mini" type="button" data-pts="10" data-kid="hong">+10P</button>
+      <button class="mini" type="button" data-pts="50" data-kid="hong">+50P</button>
+      <button class="mini" type="button" data-pts="100" data-kid="hong">+100P</button>
+      <button class="mini" type="button" data-pts="-10" data-kid="hong">-10P</button>
+      <button class="mini" type="button" data-pts="-50" data-kid="hong">-50P</button>
+    </div>
     <div class="sheet-row">
       <span class="who">🦊 슬</span>
       <button class="mini btn-warn" type="button" data-reset="today" data-kid="seul">오늘 초기화</button>
       <button class="mini btn-danger" type="button" data-reset="total" data-kid="seul">누적 리셋</button>
     </div>
+    <div class="sheet-row pts-row">
+      <span class="who">🦊 슬 포인트</span>
+      <button class="mini" type="button" data-pts="10" data-kid="seul">+10P</button>
+      <button class="mini" type="button" data-pts="50" data-kid="seul">+50P</button>
+      <button class="mini" type="button" data-pts="100" data-kid="seul">+100P</button>
+      <button class="mini" type="button" data-pts="-10" data-kid="seul">-10P</button>
+      <button class="mini" type="button" data-pts="-50" data-kid="seul">-50P</button>
+    </div>
+    <p class="note">칭찬·벌칙은 여기서 바로 조정해요 · 오른쪽 위 누적 숫자와 상점 잔액이 함께 바뀝니다.</p>
 
     <div class="sheet-row">
       <span class="who">🔔 정시 알람</span>
@@ -2602,6 +2620,31 @@
     else closeLock();
   });
 
+  /* ➕➖ 부모님이 포인트를 직접 조정 (+10/+50/+100/-10/-50) */
+  function adjustPoints(kid, delta){
+    if(kid !== 'hong' && kid !== 'seul') return;
+    delta = parseInt(delta, 10) || 0;
+    if(!delta) return;
+    var st = kidState(kid);
+    if(!st) return;
+    if(delta < 0 && (st.total || 0) + delta < 0){
+      toast((kid === 'seul' ? '🦊 ' : '🐶 ') + kidName(kid) + ' 포인트가 모자라요 (지금 ' + (st.total || 0) + 'P)');
+      return;
+    }
+    st.total = Math.max(0, (st.total || 0) + delta);
+    st.date = TODAY;
+    save(kid, st);
+    paintAll();
+    paintShop();
+    toast((delta > 0 ? '➕ ' : '➖ ') + kidName(kid) + ' ' + (delta > 0 ? '+' : '') + delta + 'P · 누적 ' + st.total + 'P');
+  }
+  document.querySelectorAll('[data-pts]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      if(screenLocked) return;
+      adjustPoints(btn.dataset.kid, btn.dataset.pts);
+    });
+  });
+
   document.querySelectorAll('[data-reset]').forEach(function(btn){
     btn.addEventListener('click', function(){
       var key = btn.dataset.kid;
@@ -3067,6 +3110,22 @@
   var couponSeq = 0;
   var coupons = loadCoupons();
 
+  /* ↩️ 쿠폰함 되돌리기 — 최근 '사용 완료' · '구매 취소' 를 한 번에 되살린다 */
+  var COUPON_UNDO_KEY = 'hoochu-coupon-undo-v1';
+  var couponUndo = (function(){
+    try{
+      var v = JSON.parse(localStorage.getItem(COUPON_UNDO_KEY) || '[]');
+      return (v && typeof v.length === 'number') ? v.slice(-20) : [];
+    }catch(e){ return []; }
+  })();
+  function saveUndo(){ try{ localStorage.setItem(COUPON_UNDO_KEY, JSON.stringify(couponUndo)); }catch(e){} }
+  function pushUndo(act){
+    couponUndo.push(act);
+    if(couponUndo.length > 20) couponUndo = couponUndo.slice(couponUndo.length - 20);
+    saveUndo();
+    paintCoupons();
+  }
+
   function loadCoupons(){
     try{
       var v = JSON.parse(localStorage.getItem(SHOP_KEY) || '[]');
@@ -3082,6 +3141,7 @@
           cost: (typeof c.cost === 'number' && c.cost > 0) ? Math.floor(c.cost) : 0,
           date: (typeof c.date === 'string') ? c.date : '',
           at: (typeof c.at === 'string') ? c.at : '',
+          kind: (c.kind === 'mystery' || c.kind === 'point') ? c.kind : 'buy',
           used: !!c.used,
           usedAt: (typeof c.usedAt === 'string') ? c.usedAt : ''
         });
@@ -3147,16 +3207,17 @@
       main.appendChild(mt);
       li.appendChild(main);
 
+      var isMystery = (c.kind === 'mystery' || c.kind === 'point');
       if(c.used){
         var done = document.createElement('span');
         done.className = 'cp-usedb';
-        done.textContent = '✅ 사용 완료';
+        done.textContent = isMystery ? '✅ 엄마 확인' : '✅ 사용 완료';
         li.appendChild(done);
       } else {
         var btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'cp-done';
-        btn.textContent = '사용 완료';
+        btn.className = 'cp-done' + (isMystery ? ' cp-confirm' : '');
+        btn.textContent = isMystery ? '엄마 확인' : '사용 완료';
         btn.setAttribute('data-use', c.id);
         (function(id){
           btn.addEventListener('click', function(){ askCouponUse(id); });
@@ -3182,6 +3243,12 @@
     if(emptyEl) emptyEl.hidden = coupons.length > 0;
     var notify = document.getElementById('coupon-notify');
     if(notify) notify.hidden = openCouponCount() <= 0;
+    var undoBtn = document.getElementById('coupon-undo');
+    if(undoBtn){
+      undoBtn.hidden = couponUndo.length === 0;
+      var last = couponUndo[couponUndo.length - 1];
+      undoBtn.setAttribute('title', last ? ('직전: ' + (last.type === 'use' ? '사용 완료' : '구매 취소') + ' · ' + last.coupon.name) : '');
+    }
   }
 
   /* 교환: 포인트가 모자라면 얼마나 더 필요한지 알려 준다 */
@@ -3229,11 +3296,13 @@
     for(var i = coupons.length - 1; i >= 0; i--){
       if(coupons[i].id === id && !coupons[i].used){
         var d = kstNow();
+        var snap = JSON.parse(JSON.stringify(coupons[i]));
         coupons[i].used = true;
         coupons[i].usedAt = dateKey(d) + ' ' + hhmmShort(d);
         saveCoupons();
         paintShop();
-        toast('🎟️ ' + kidName(coupons[i].kid) + ' ' + coupons[i].name + ' 쿠폰을 사용 완료로 했어요');
+        pushUndo({ type: 'use', coupon: snap });
+        toast('🎟️ ' + kidName(coupons[i].kid) + ' ' + coupons[i].name + ' 쿠폰을 사용 완료로 했어요 · 실수면 ↩️ 되돌리기');
         return;
       }
     }
@@ -3262,15 +3331,63 @@
         st.date = TODAY;
         save(c.kid, st);
       }
+      var snap2 = JSON.parse(JSON.stringify(c));
       coupons.splice(i, 1);
       saveCoupons();
       paintAll();
       paintShop();
-      toast('↩️ ' + kidName(c.kid) + ' ' + c.name + ' 쿠폰을 취소하고 ' + c.cost + 'P를 돌려줬어요');
+      pushUndo({ type: 'cancel', coupon: snap2 });
+      toast('↩️ ' + kidName(c.kid) + ' ' + c.name + ' 쿠폰을 취소하고 ' + c.cost + 'P를 돌려줬어요 · 실수면 ↩️ 되돌리기');
       return true;
     }
     return false;
   }
+
+  function undoCoupon(){
+    if(screenLocked) return;
+    var act = couponUndo[couponUndo.length - 1];
+    if(!act){ toast('↩️ 되돌릴 것이 없어요'); paintCoupons(); return; }
+    if(act.type === 'use'){
+      for(var i = 0; i < coupons.length; i++){
+        if(coupons[i].id === act.coupon.id){
+          couponUndo.pop();
+          coupons[i].used = false;
+          coupons[i].usedAt = '';
+          saveCoupons();
+          saveUndo();
+          paintAll();
+          paintShop();
+          toast('↩️ ' + kidName(coupons[i].kid) + ' ' + coupons[i].name + ' 을(를) 다시 사용 가능으로 돌렸어요');
+          return;
+        }
+      }
+      couponUndo.pop(); saveUndo(); paintCoupons();
+      toast('↩️ 그 쿠폰이 이미 없어서 되돌리지 못했어요');
+      return;
+    }
+    if(act.type === 'cancel'){
+      var c = act.coupon, st = kidState(c.kid);
+      if(!st){ couponUndo.pop(); saveUndo(); paintCoupons(); return; }
+      if((st.total || 0) < (c.cost || 0)){
+        toast('↩️ ' + kidName(c.kid) + ' 포인트가 모자라 되돌리지 못했어요 (지금 ' + (st.total || 0) + 'P)');
+        return;
+      }
+      couponUndo.pop();
+      st.total = Math.max(0, (st.total || 0) - (c.cost || 0));
+      st.date = TODAY;
+      save(c.kid, st);
+      coupons.push(c);
+      saveCoupons();
+      saveUndo();
+      paintAll();
+      paintShop();
+      toast('↩️ ' + kidName(c.kid) + ' ' + c.name + ' 쿠폰을 되살리고 ' + c.cost + 'P를 다시 냈어요');
+      return;
+    }
+    couponUndo.pop(); saveUndo(); paintCoupons();
+  }
+  var couponUndoBtn = document.getElementById('coupon-undo');
+  if(couponUndoBtn) couponUndoBtn.addEventListener('click', undoCoupon);
 
   if(shopEl){
     shopEl.querySelectorAll('[data-buy]').forEach(function(b){
@@ -3535,13 +3652,20 @@
       st.total = Math.max(0, (st.total || 0) + card.coin); /* 누적(상점 잔액)에도 */
       st.date = TODAY;
       save(kid, st);
-      if(el.note) el.note.textContent = '🪙 ' + card.coin + 'P를 오늘·누적 포인트에 바로 넣었어요!';
+      coupons.push({
+        id: 'c' + d.getTime().toString(36) + '-' + (++couponSeq) + 'p',
+        kid: kid, name: '🪙 포인트 당첨 · ' + card.n, cost: 0, kind: 'point',
+        date: dateKey(d), at: hhmmShort(d), used: false, usedAt: ''
+      });
+      if(coupons.length > 80) coupons = coupons.slice(coupons.length - 80);
+      saveCoupons();
+      if(el.note) el.note.textContent = '🪙 ' + card.coin + 'P를 바로 넣고, 쿠폰함에 [엄마 확인] 으로 남겼어요!';
       playSparkle();
       playCoin();
     } else {
       coupons.push({
         id: 'c' + d.getTime().toString(36) + '-' + (++couponSeq) + 'm',
-        kid: kid, name: MYSTERY_COUPON + card.n, cost: 0,
+        kid: kid, name: MYSTERY_COUPON + card.n, cost: 0, kind: 'mystery',
         date: dateKey(d), at: hhmmShort(d), used: false, usedAt: ''
       });
       if(coupons.length > 80) coupons = coupons.slice(coupons.length - 80);
