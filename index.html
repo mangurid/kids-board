@@ -607,8 +607,8 @@
     .tab,.mode-btn,.icon-btn{font-size:min(.84vw,1.4vh)}
   }
 
-  /* ---------- 가로 화면: 한 화면에 꽉 ---------- */
-  @media (min-width:900px) and (min-height:560px){
+  /* ---------- 가로·세로 태블릿: 한 화면에 꽉 ---------- */
+  @media (min-width:700px) and (min-height:560px){
     html,body{height:100%}
     .app{height:100dvh;max-height:100dvh;overflow:hidden}
     .status-main .cd-row{flex-wrap:nowrap}
@@ -621,6 +621,12 @@
   @media (max-width:900px){
     .rt{padding:12px 13px}
     .cd-main{white-space:normal;line-height:1.35}
+  }
+  /* 세로 태블릿처럼 좁은데 높은 화면: 타일이 세로로 길어지니 글씨도 키운다 */
+  @media (min-width:700px) and (max-width:900px) and (min-height:560px){
+    .rt .e{font-size:clamp(30px,min(4.8vw,5.2vh),64px)}
+    .rt .l{font-size:clamp(17px,min(2.45vw,3.2vh),33px)}
+    .rt .pts{font-size:clamp(15px,min(1.7vw,2.2vh),24px)}
   }
   @media (max-width:760px){
     .bar-tools{margin-left:0}
@@ -731,7 +737,7 @@
           <li><button class="rt" type="button" aria-pressed="false" aria-label="6번 학교 가방·겉옷 챙기기" data-id="m6" data-pts="10"><span class="n" aria-hidden="true">6</span><span class="e" aria-hidden="true">🎒</span><span class="l">학교 가방·겉옷 챙기기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
         </ul>
         <ul class="rt-list" data-mode="evening" hidden>
-          <li><button class="rt" type="button" aria-pressed="false" aria-label="1번 집 오면 가방·옷 정리" data-id="ev1" data-pts="10"><span class="n" aria-hidden="true">1</span><span class="e" aria-hidden="true">🎒</span><span class="l">집 오면 가방·옷 정리</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="1번 가방·옷·방 정리 · 매일 방 정리" data-id="ev1" data-pts="10"><span class="n" aria-hidden="true">1</span><span class="e" aria-hidden="true">🎒</span><span class="l">가방·옷·방 정리</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
           <li><button class="rt" type="button" aria-pressed="false" aria-label="2번 숙제하기 · 그림일기 1편 쓰기 내일(12/1)까지 · 쓰담 걷기 12/2까지 · 받아쓰기 7~9급 20개 골라 쓰기 · 10칸 쓰기 공책 확인" data-id="ev2" data-pts="10"><span class="n" aria-hidden="true">2</span><span class="e" aria-hidden="true">✏️</span><span class="l">숙제하기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
           <li><button class="rt" type="button" aria-pressed="false" aria-label="3번 슈퍼팟" data-id="ev3" data-pts="10"><span class="n" aria-hidden="true">3</span><span class="e" aria-hidden="true">📱</span><span class="l">슈퍼팟</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
           <li><button class="rt" type="button" aria-pressed="false" aria-label="4번 스마트올" data-id="ev4" data-pts="10"><span class="n" aria-hidden="true">4</span><span class="e" aria-hidden="true">💻</span><span class="l">스마트올</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
@@ -776,7 +782,7 @@
           <li><button class="rt" type="button" aria-pressed="false" aria-label="6번 학교 가방·겉옷 챙기기" data-id="m6" data-pts="10"><span class="n" aria-hidden="true">6</span><span class="e" aria-hidden="true">🎒</span><span class="l">학교 가방·겉옷 챙기기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
         </ul>
         <ul class="rt-list" data-mode="evening" hidden>
-          <li><button class="rt" type="button" aria-pressed="false" aria-label="1번 집 오면 가방·옷 정리" data-id="ev1" data-pts="10"><span class="n" aria-hidden="true">1</span><span class="e" aria-hidden="true">🎒</span><span class="l">집 오면 가방·옷 정리</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="1번 가방·옷·방 정리 · 매일 방 정리" data-id="ev1" data-pts="10"><span class="n" aria-hidden="true">1</span><span class="e" aria-hidden="true">🎒</span><span class="l">가방·옷·방 정리</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
           <li><button class="rt" type="button" aria-pressed="false" aria-label="2번 숙제하기 · 수학 학습지 1장 풀기 · 남의 물건·몸 손대지 않기 · 바르고 고운 말" data-id="ev2" data-pts="10"><span class="n" aria-hidden="true">2</span><span class="e" aria-hidden="true">✏️</span><span class="l">숙제하기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
           <li><button class="rt" type="button" aria-pressed="false" aria-label="3번 슈퍼팟" data-id="ev3" data-pts="10"><span class="n" aria-hidden="true">3</span><span class="e" aria-hidden="true">📱</span><span class="l">슈퍼팟</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
           <li><button class="rt" type="button" aria-pressed="false" aria-label="4번 스마트올" data-id="ev4" data-pts="10"><span class="n" aria-hidden="true">4</span><span class="e" aria-hidden="true">💻</span><span class="l">스마트올</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
