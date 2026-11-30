@@ -408,6 +408,8 @@
   @keyframes lockPillIn{from{opacity:0;transform:translateY(-9px)}to{opacity:1;transform:translateY(0)}}
   /* 잠긴 동안 보드·탭·카드·도구 버튼은 손가락을 받지 않는다 */
   body.screen-locked .app{pointer-events:none}
+  /* 잠금 배지와 겹치지 않게 정시 알람 글씨는 조금 아래로 */
+  body.screen-locked .alarm{padding-top:calc(clamp(10px,.9vw,16px) + clamp(30px,3.4vh,48px))}
   /* 잠금을 풀 때 뜨는 부모님 확인 창에는 구구단 상자만 보인다 */
   #settings.unlock-only > .sheet-card > .sheet-row,
   #settings.unlock-only > .sheet-card > .note{display:none}
