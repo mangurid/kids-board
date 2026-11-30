@@ -1,0 +1,2314 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF9EE">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="후추 알림판">
+<meta name="format-detection" content="telephone=no">
+<title>ㅎ 후추의 아침 알림판</title>
+<style>
+  :root{
+    --bg1:#FFF9EE; --bg2:#FFEBD6;
+    --ink:#33251A; --ink-soft:#6A5443; --ink-faint:#8E7864;
+    --card:#FFFFFF; --card-2:#FFFCF6;
+    --line:rgba(120,88,55,.16);
+    --shadow:0 18px 34px -22px rgba(140,100,60,.55), 0 3px 10px -6px rgba(140,100,60,.16);
+    --blue:#7FC6EC; --blue-soft:#E9F6FD; --blue-ink:#1F6E99;
+    --pink:#FFAFC4; --pink-soft:#FFECF1; --pink-ink:#B03F63;
+    --peach:#FFB877; --peach-soft:#FFF0DF; --peach-ink:#A85A15;
+    --mint:#8ED8A5; --mint-soft:#E9F9EE; --mint-ink:#24713F;
+    --yellow:#FFD35C; --yellow-soft:#FFF7DA; --yellow-ink:#8A6000;
+    --r:clamp(14px,1vw,22px);
+    --gap:clamp(8px,.8vw,16px);
+    --pad:clamp(10px,1vw,22px);
+    --maxw:1720px;
+  }
+  /* 저녁 모드: 밝은 노을·연보라 크림 파스텔 (TV 멀리서도 아침만큼 환하게) */
+  body.evening{
+    --bg1:#FFF7EE; --bg2:#F1EAFF;
+    --ink:#2E2340; --ink-soft:#5B4A73; --ink-faint:#7C6A96;
+    --card:#FFFFFF; --card-2:#FFFDFA;
+    --line:rgba(96,68,150,.16);
+    --shadow:0 18px 34px -22px rgba(112,80,160,.42), 0 3px 10px -6px rgba(112,80,160,.14);
+    --blue-soft:#EAF4FD; --blue-ink:#1F648F;
+    --pink-soft:#FFEDF3; --pink-ink:#A63B60;
+    --peach-soft:#FFF1E1; --peach-ink:#98520F;
+    --mint-soft:#EAF8EE; --mint-ink:#25713F;
+    --yellow-soft:#FFF7DC; --yellow-ink:#7E5900;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none !important}
+  html,body{margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%;font-size:clamp(15px,.62vw + 11px,22px)}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",system-ui,sans-serif;
+    color:var(--ink); line-height:1.3; word-break:keep-all;
+    -webkit-font-smoothing:antialiased; font-weight:700;
+    background:
+      radial-gradient(70% 55% at 10% -10%, rgba(255,255,255,.95), rgba(255,255,255,0) 60%),
+      radial-gradient(60% 50% at 100% 0%, rgba(255,206,224,.55), rgba(255,206,224,0) 60%),
+      linear-gradient(165deg, var(--bg1) 0%, var(--bg2) 100%);
+    background-attachment:fixed; min-height:100vh;
+    transition:color .35s ease;
+  }
+  body.evening{
+    background:
+      radial-gradient(56% 48% at 90% -10%, rgba(255,196,150,.55), rgba(255,196,150,0) 62%),
+      radial-gradient(64% 56% at 4% 0%, rgba(201,180,255,.48), rgba(201,180,255,0) 60%),
+      radial-gradient(60% 40% at 50% 108%, rgba(255,224,206,.55), rgba(255,224,206,0) 70%),
+      linear-gradient(165deg, var(--bg1) 0%, var(--bg2) 100%);
+  }
+  .app{
+    max-width:var(--maxw);margin:0 auto;padding:var(--pad);
+    display:flex;flex-direction:column;gap:var(--gap);
+  }
+  /* 큰 화면: 96vw 까지 넓게 꽉 차게 */
+  @media (min-width:1280px){
+    .app{max-width:min(96vw,1720px)}
+  }
+
+  /* ---------- 상단 1줄 바 ---------- */
+  .bar{display:flex;align-items:center;gap:clamp(5px,.5vw,10px);flex-wrap:wrap;flex:none}
+  .brand{display:flex;align-items:center;gap:clamp(5px,.45vw,9px);min-width:0;flex:none}
+  .mark{
+    width:clamp(30px,2.3vw,44px);height:clamp(30px,2.3vw,44px);flex:none;
+    border-radius:clamp(9px,.75vw,14px);display:grid;place-items:center;
+    background:linear-gradient(160deg,#C3E7FA,#93C9E9);
+    color:#1F5473;font-weight:900;font-size:clamp(15px,1.15vw,23px);line-height:1;
+    box-shadow:0 8px 18px -12px rgba(70,130,165,.9), inset 0 1px 0 rgba(255,255,255,.8);
+    padding-bottom:2px;
+  }
+  .brand-tx{min-width:0}
+  .brand h1{margin:0;font-size:clamp(14px,1.1vw,23px);font-weight:900;letter-spacing:-.035em;line-height:1.1;white-space:nowrap}
+  .brand .date{margin:1px 0 0;font-size:clamp(9.5px,.68vw,13px);font-weight:800;color:var(--ink-soft);letter-spacing:-.02em;white-space:nowrap}
+
+  .tabs{
+    display:flex;gap:2px;padding:3px;border-radius:999px;
+    background:rgba(255,255,255,.7);border:1px solid var(--line);
+    box-shadow:0 8px 20px -16px rgba(140,105,70,.8);
+  }
+  body.evening .tabs{background:rgba(255,255,255,.82)}
+  .tab{
+    appearance:none;font-family:inherit;cursor:pointer;border:0;background:transparent;
+    color:var(--ink-faint);font-weight:900;font-size:clamp(11.5px,.85vw,16px);letter-spacing:-.02em;
+    padding:clamp(5px,.45vw,9px) clamp(9px,.8vw,16px);border-radius:999px;
+    display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
+    transition:background .2s ease, color .2s ease, transform .15s ease;
+  }
+  .tab-sub{font-size:.82em;font-weight:800;opacity:.8}
+  .tab.on{
+    color:#5A3A12;background:linear-gradient(180deg,#FFEBC6,#FFD79B);
+    box-shadow:0 8px 16px -12px rgba(180,110,20,.9), inset 0 1px 0 rgba(255,255,255,.75);
+  }
+  body.evening .tab.on{color:#33235A;background:linear-gradient(180deg,#E4D5FF,#C9B3F5)}
+  .tab:active{transform:scale(.96)}
+  .tab:focus-visible{outline:3px solid #FF9C4A;outline-offset:2px}
+
+  .bar-tools{margin-left:auto;display:flex;align-items:center;gap:clamp(4px,.35vw,8px);flex-wrap:wrap}
+  .mode{
+    display:flex;gap:2px;padding:3px;border-radius:999px;
+    background:rgba(255,255,255,.7);border:1px solid var(--line);
+    box-shadow:0 8px 20px -16px rgba(140,105,70,.8);
+  }
+  body.evening .mode{background:rgba(255,255,255,.82)}
+  .mode-btn{
+    appearance:none;font-family:inherit;cursor:pointer;border:0;background:transparent;
+    font-size:clamp(11.5px,.85vw,16px);font-weight:900;letter-spacing:-.02em;color:var(--ink-faint);
+    padding:clamp(5px,.45vw,9px) clamp(9px,.8vw,16px);border-radius:999px;
+    transition:background .2s ease, color .2s ease, transform .15s ease;
+    display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
+  }
+  .mode-btn.on{
+    color:#5A3A12;background:linear-gradient(180deg,#FFE9C0,#FFD79B);
+    box-shadow:0 8px 16px -12px rgba(180,110,20,.9), inset 0 1px 0 rgba(255,255,255,.7);
+  }
+  body.evening .mode-btn.on{color:#33235A;background:linear-gradient(180deg,#E4D5FF,#C9B3F5)}
+  .mode-btn:active{transform:scale(.96)}
+  .mode-btn:focus-visible{outline:3px solid #FF9C4A;outline-offset:2px}
+  .icon-btn{
+    appearance:none;font-family:inherit;cursor:pointer;
+    display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+    border:1px solid var(--line);border-radius:999px;
+    background:rgba(255,255,255,.7);color:var(--ink-soft);
+    font-size:clamp(11.5px,.85vw,16px);font-weight:900;letter-spacing:-.02em;
+    padding:clamp(5px,.45vw,9px) clamp(9px,.8vw,15px);
+    box-shadow:0 8px 20px -16px rgba(140,105,70,.8);
+    transition:transform .15s ease, background .25s ease, color .25s ease, border-color .25s ease;
+  }
+  body.evening .icon-btn{background:rgba(255,255,255,.82)}
+  .icon-btn .ic{font-size:1.1em;line-height:1}
+  .icon-btn.on{
+    color:#5A3A12;background:linear-gradient(180deg,#FFF3D4,#FFE1A8);
+    border-color:rgba(220,170,80,.55);
+  }
+  body.evening .icon-btn.on{color:#33235A;background:linear-gradient(180deg,#EFE4FF,#D6C2FA)}
+  .icon-btn:active{transform:scale(.96)}
+  .icon-btn:focus-visible{outline:3px solid #FF9C4A;outline-offset:2px}
+
+  /* ---------- 카운트다운/안내 바 ---------- */
+  .status{
+    position:relative;flex:none;
+    border-radius:var(--r);border:1px solid var(--line);box-shadow:var(--shadow);
+    background:linear-gradient(115deg,#EAF7FE 0%,#FFF9E8 58%,#FFEFF3 100%);
+    padding:clamp(7px,.65vw,13px) clamp(10px,.95vw,20px);
+    transition:background .45s ease, box-shadow .45s ease;
+  }
+  .status-main{display:flex;flex-direction:column;gap:clamp(2px,.25vw,5px);min-width:0}
+  .status-main .cd-row{display:flex;align-items:center;gap:clamp(5px,.5vw,10px);flex-wrap:wrap;min-width:0}
+  .cd-main{
+    margin:0;flex:1 1 auto;min-width:0;
+    font-size:clamp(16px,1.75vw,33px);font-weight:900;letter-spacing:-.045em;line-height:1.1;
+    font-variant-numeric:tabular-nums;color:var(--ink);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .cd-main .num{color:var(--blue-ink)}
+  .cd-main .cd-note{display:block;font-size:.48em;font-weight:900;letter-spacing:-.03em;margin-top:2px}
+  .chip{
+    flex:none;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
+    font-size:clamp(10px,.78vw,14px);font-weight:900;letter-spacing:-.02em;
+    color:var(--ink);background:rgba(255,255,255,.82);border:1px solid var(--line);
+    border-radius:999px;padding:3px 9px;font-variant-numeric:tabular-nums;
+    max-width:46vw;overflow:hidden;text-overflow:ellipsis;
+  }
+  .chip .e{font-size:1.05em;line-height:1}
+  .chip.next{border-color:rgba(255,150,80,.6);background:linear-gradient(120deg,#FFF0E2,#FFF8EC)}
+  .chip.live{color:#fff;background:linear-gradient(135deg,#FF9C4A,#FF7A59);border-color:transparent;animation:bob 1.8s ease-in-out infinite}
+  .chip.past{opacity:.62}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+  .cd-now{flex:none;font-size:clamp(9.5px,.7vw,13px);font-weight:900;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+  .cd-bar{
+    position:relative;height:clamp(15px,1.3vw,25px);border-radius:999px;
+    background:rgba(125,95,65,.18);margin-top:clamp(2px,.25vw,5px);
+    box-shadow:inset 0 1px 3px rgba(120,90,60,.18);
+  }
+  .cd-fill{
+    height:100%;width:0%;border-radius:999px;
+    background:linear-gradient(90deg,#8ED8A5,#7FC6EC);
+    transition:width .6s linear, background .4s ease;
+  }
+  .runners{
+    position:absolute;top:50%;left:0%;transform:translate(-50%,-50%);
+    display:flex;gap:0;pointer-events:none;
+    font-size:clamp(13px,1.05vw,20px);line-height:1;
+    transition:left .6s linear;
+    filter:drop-shadow(0 2px 3px rgba(110,80,50,.45));
+  }
+  .runners .runner{transform-origin:50% 100%}
+  .runners .runner{display:block;animation:runbob 1.1s ease-in-out infinite}
+  .runners .runner:nth-child(2){animation-delay:.4s}
+  @keyframes runbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+  .cd-sub{
+    margin:0;font-size:clamp(10.5px,.82vw,15px);font-weight:800;color:var(--ink-soft);
+    letter-spacing:-.025em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  /* 저녁 타임라인: 오늘 요일의 귀가 시간 → 저녁 순서 한 줄 */
+  .eve-plan{
+    margin:0;font-size:clamp(10.5px,.85vw,16px);font-weight:900;letter-spacing:-.03em;
+    color:#3D2B66;background:rgba(255,255,255,.86);border:1px solid rgba(150,110,200,.28);
+    border-radius:999px;padding:clamp(3px,.3vw,6px) clamp(9px,.8vw,15px);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    font-variant-numeric:tabular-nums;
+  }
+  .status.warn{background:linear-gradient(115deg,#FFF2DE,#FFE4CF 60%,#FFE0E6)}
+  .status.warn .cd-main,.status.warn .cd-main .num{color:#A85A15}
+  .status.warn .cd-fill{background:linear-gradient(90deg,#FFC46B,#FF8A3D)}
+  .status.urgent{
+    background:linear-gradient(115deg,#FFE1DC,#FFD3CE 55%,#FFC8C8);
+    border-color:rgba(220,80,70,.4);
+  }
+  .status.urgent .cd-main,.status.urgent .cd-main .num{color:#B0301F}
+  .status.urgent .cd-fill{background:linear-gradient(90deg,#FF7A6B,#D93A2B)}
+  .status.done{background:linear-gradient(115deg,#EDF7EE,#F3F8F2)}
+  .status.done .cd-main{color:#24713F}
+  .status.done .cd-fill{background:linear-gradient(90deg,#B9D9C1,#CFE0D5)}
+  .status.night{background:linear-gradient(115deg,#E8EEFA,#F3EEFB 60%,#F7EEF6)}
+  .status.night .cd-main{color:#4C3B80}
+  .status.night .cd-fill{background:linear-gradient(90deg,#B7C7E8,#D3C7EE)}
+  body.morning #eve-box{display:none}
+  body.evening #countdown{display:none}
+  /* 상단 안내 바만 저녁 포인트 컬러(라벤더 → 코랄 → 크림)로 아침과 분위기를 구분 */
+  body.evening .status{
+    background:linear-gradient(115deg,#F1E6FF 0%,#FFECF1 52%,#FFF2E0 100%);
+    border-color:rgba(150,110,200,.34);
+  }
+  body.evening .status .cd-main{color:#3D2B66}
+  body.evening .status .cd-sub,body.evening .status .cd-now{color:#5B4A73}
+  body.evening .status .chip{background:rgba(255,255,255,.92);border-color:rgba(150,110,200,.3);color:#3D2B66}
+  body.evening .status .cd-fill{background:linear-gradient(90deg,#C6B2F2,#FFAE9C)}
+  body.evening .status .cd-bar{background:rgba(150,120,200,.20)}
+  .eve-main .t{color:#8C5AA8}
+  .eve-main b{color:#A83A62;font-variant-numeric:tabular-nums}
+
+  /* ---------- 보드 ---------- */
+  .board{display:grid;grid-template-columns:1fr;gap:var(--gap);flex:1 1 auto;min-height:0}
+  .kid{
+    position:relative;display:flex;flex-direction:column;gap:clamp(4px,.4vw,8px);
+    background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+    box-shadow:var(--shadow);padding:clamp(8px,.7vw,14px);
+    min-height:0;overflow:hidden;
+  }
+  .kid:before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--kidline)}
+  .kid-hong{--kid:#7FC6EC;--kid-soft:#E9F6FD;--kid-ink:#1F6E99;--kidline:linear-gradient(90deg,#9BD8F5,#CDEBFC)}
+  .kid-seul{--kid:#FFAFC4;--kid-soft:#FFECF1;--kid-ink:#B03F63;--kidline:linear-gradient(90deg,#FFC0D2,#FFDDE7)}
+  body.evening .kid-hong{--kid:#6FB6E4;--kid-soft:#EAF5FE;--kid-ink:#1F5E88;--kidline:linear-gradient(90deg,#A9D8F5,#D6EEFC)}
+  body.evening .kid-seul{--kid:#EF95B2;--kid-soft:#FFEDF2;--kid-ink:#A63B60;--kidline:linear-gradient(90deg,#FFC7D8,#FFE1EA)}
+
+  .kid-head{display:flex;align-items:center;gap:clamp(5px,.5vw,10px);flex:none;min-width:0}
+
+  /* 저녁 보드: 오늘 숙제·준비물 한 줄 */
+  .hw{display:none}
+  body.evening .hw{
+    display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:none;min-width:0;
+    background:linear-gradient(120deg,#FFF6E3,#FFEACC);
+    border:1px solid rgba(214,150,50,.5);border-radius:12px;
+    padding:5px 9px;
+  }
+  .hw .hw-t{font-size:clamp(9.5px,.75vw,13px);font-weight:900;color:#8A5400;white-space:nowrap;letter-spacing:-.02em}
+  .hw .hw-l{min-width:0;font-size:clamp(9.5px,.75vw,13px);font-weight:800;color:#3B2A1B;letter-spacing:-.02em;line-height:1.35}
+  .hw .hw-l b{font-weight:900;color:#AE2E1E}
+  .hw .hw-p{font-size:clamp(9px,.72vw,12.5px);font-weight:900;color:#1F6E99;background:#EAF6FE;border-radius:999px;padding:1px 7px;white-space:nowrap}
+  .kid-avatar{
+    width:clamp(32px,2.7vw,52px);height:clamp(32px,2.7vw,52px);flex:none;
+    border-radius:50%;object-fit:cover;display:block;
+    border:3px solid var(--kid);background:var(--kid-soft);
+    box-shadow:0 8px 18px -12px rgba(90,70,50,.9);
+  }
+  .kid-id{min-width:0;flex:1 1 auto}
+  .kid-id h2{
+    margin:0;display:flex;align-items:baseline;gap:6px;
+    font-size:clamp(15px,1.25vw,25px);font-weight:900;letter-spacing:-.035em;line-height:1.1;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .kid-id h2 small{font-size:clamp(9.5px,.72vw,13px);font-weight:900;color:var(--kid-ink);background:var(--kid-soft);padding:1px 6px;border-radius:7px;flex:none}
+  .kid-id p{margin:1px 0 0;font-size:clamp(9px,.7vw,13px);font-weight:700;color:var(--ink-soft);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  .kid-points{
+    display:flex;align-items:center;gap:clamp(3px,.4vw,8px);flex:none;
+    background:linear-gradient(120deg,var(--kid-soft),rgba(255,255,255,.35));
+    border:1px solid var(--line);border-radius:999px;
+    padding:clamp(2px,.25vw,5px) clamp(6px,.55vw,11px);
+  }
+  body.evening .kid-points{background:linear-gradient(120deg,var(--kid-soft),rgba(255,255,255,.6))}
+  .piggy{flex:none;font-size:clamp(15px,1.25vw,24px);line-height:1;filter:drop-shadow(0 4px 6px rgba(150,110,70,.3));transform-origin:50% 70%}
+  .piggy.land{animation:piggyland .62s cubic-bezier(.3,1.6,.5,1)}
+  @keyframes piggyland{0%{transform:scale(1) rotate(0)}28%{transform:scale(1.4) rotate(-9deg)}58%{transform:scale(.9) rotate(5deg)}100%{transform:scale(1) rotate(0)}}
+  .pt{display:inline-flex;align-items:baseline;gap:2px;font-weight:900;letter-spacing:-.03em;line-height:1}
+  .pt > span{font-size:clamp(8.5px,.62vw,11px);font-weight:900;color:var(--ink-soft);margin-right:1px}
+  .pt b{font-size:clamp(13px,1.15vw,23px);font-variant-numeric:tabular-nums;line-height:1}
+  .pt i{font-style:normal;font-size:clamp(8.5px,.62vw,11px);font-weight:900}
+  .pt-today b{color:var(--peach-ink)}
+  .pt-total b{color:var(--kid-ink)}
+  .pt.bump b{animation:bump .5s ease}
+  @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.3)}100%{transform:scale(1)}}
+
+  .kid-score{flex:none;display:flex;align-items:center;gap:4px}
+  .stars{display:flex;gap:1px;font-size:clamp(9px,.72vw,14px);line-height:1}
+  .star{color:rgba(140,110,80,.28);transition:transform .25s cubic-bezier(.3,1.6,.5,1), color .25s ease}
+  body.evening .star{color:rgba(120,90,160,.24)}
+  .star.on{color:#FFB300;text-shadow:0 2px 6px rgba(255,180,30,.45)}
+  .star.pop{animation:starpop .55s cubic-bezier(.3,1.7,.5,1)}
+  @keyframes starpop{0%{transform:scale(.4) rotate(-25deg)}60%{transform:scale(1.4) rotate(8deg)}100%{transform:scale(1) rotate(0)}}
+  .cnt{font-size:clamp(9px,.7vw,13px);font-weight:900;color:var(--ink-soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+  .badge{
+    display:inline-flex;align-items:center;gap:4px;flex:none;
+    font-size:clamp(9px,.7vw,13px);font-weight:900;letter-spacing:-.02em;color:#7A5109;
+    background:linear-gradient(120deg,#FFE9A8,#FFD265);padding:2px 8px;border-radius:999px;
+    box-shadow:0 6px 14px -10px rgba(200,150,20,.9);
+    animation:riseIn .35s ease both;
+  }
+  .mini{
+    appearance:none;font-family:inherit;cursor:pointer;border:1px solid var(--line);
+    background:rgba(255,255,255,.7);color:var(--ink-soft);font-weight:800;letter-spacing:-.02em;
+    font-size:clamp(9px,.7vw,12.5px);padding:3px 8px;border-radius:999px;
+    transition:transform .15s ease;white-space:nowrap;
+  }
+  body.evening .mini{background:rgba(255,255,255,.85)}
+  .mini:active{transform:scale(.95)}
+  .mini:focus-visible{outline:3px solid #FF9C4A;outline-offset:2px}
+
+  .gain{
+    position:absolute;left:50%;top:30%;transform:translateX(-50%);
+    font-size:clamp(14px,1.2vw,22px);font-weight:900;color:#C97600;letter-spacing:-.03em;
+    text-shadow:0 2px 6px rgba(255,255,255,.95);pointer-events:none;z-index:2;
+    animation:gainfly .9s ease-out forwards;
+  }
+  body.evening .gain{text-shadow:0 2px 6px rgba(255,255,255,.95);color:#B45E00}
+  .gain.minus{color:#A8534A}
+  @keyframes gainfly{
+    0%{opacity:0;transform:translate(-50%,8px) scale(.8)}
+    25%{opacity:1}
+    100%{opacity:0;transform:translate(-50%,-28px) scale(1.15)}
+  }
+  .kid.all-done .kid-avatar{box-shadow:0 0 0 4px rgba(255,196,46,.6), 0 8px 18px -12px rgba(90,70,50,.9)}
+
+  /* ---------- 할 일 카드 제목 줄 ---------- */
+  .rt-head{display:flex;align-items:center;gap:clamp(4px,.45vw,9px);flex:none;min-width:0}
+  .rt-head h3{
+    margin:0;flex:none;
+    font-size:clamp(15px,1.4vw,25px);font-weight:900;letter-spacing:-.035em;color:var(--ink);
+  }
+  .rt-head .hint{
+    flex:1 1 auto;min-width:0;text-align:right;
+    font-size:clamp(9px,.72vw,13px);font-weight:800;color:var(--ink-soft);letter-spacing:-.02em;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+
+  /* ---------- 할 일 타일 ---------- */
+  .rt-wrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:clamp(3px,.3vw,6px);position:relative}
+  .rt-list{
+    flex:1 1 auto;min-height:0;
+    display:grid;gap:clamp(5px,.5vw,10px);
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-auto-rows:minmax(0,1fr);
+    list-style:none;margin:0;padding:0;
+  }
+  .rt-list > li{min-width:0;min-height:0;display:flex;position:relative}
+  .rt{
+    --badge:clamp(40px,min(7.2vw,10.8vh),100px);
+    appearance:none;font-family:inherit;cursor:pointer;width:100%;height:100%;
+    display:grid;grid-template-rows:minmax(0,1fr) auto auto auto auto minmax(0,1fr);
+    justify-items:center;align-items:center;
+    gap:0;text-align:center;
+    padding:clamp(8px,.7vw,15px) clamp(5px,.45vw,12px) clamp(7px,.6vw,14px);
+    background:var(--card-2);border:2px solid var(--line);
+    border-radius:clamp(12px,1vw,20px);
+    color:var(--ink);
+    transition:transform .16s ease, background .25s ease, border-color .25s ease, box-shadow .25s ease;
+    position:relative;min-height:0;overflow:hidden;
+  }
+  body.evening .rt{background:var(--card-2);border-color:var(--line)}
+  .rt:active{transform:scale(.975)}
+  .rt:focus-visible{outline:3px solid #FF9C4A;outline-offset:3px}
+
+  /* 큰 이모지 원형 배지 */
+  .rt .e{
+    grid-row:2;margin-bottom:clamp(2px,.35vw,8px);
+    display:grid;place-items:center;flex:none;
+    width:var(--badge);height:var(--badge);
+    border-radius:50%;
+    font-size:calc(var(--badge) * .56);line-height:1;
+    background:linear-gradient(160deg,#EAF6FE,#D6ECFB);
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.85), 0 8px 16px -12px rgba(120,90,60,.85);
+    transition:transform .25s cubic-bezier(.3,1.6,.5,1);
+  }
+  .rt-list > li:nth-child(2) .e{background:linear-gradient(160deg,#FFF0F4,#FFDEE8)}
+  .rt-list > li:nth-child(3) .e{background:linear-gradient(160deg,#EBFAF0,#D5F0DF)}
+  .rt-list > li:nth-child(4) .e{background:linear-gradient(160deg,#FFF7E4,#FFECC6)}
+  .rt-list > li:nth-child(5) .e{background:linear-gradient(160deg,#F2EEFF,#E2DAFC)}
+  .rt-list > li:nth-child(6) .e{background:linear-gradient(160deg,#EAF8F8,#D3EFEF)}
+  .rt-list > li:nth-child(7) .e{background:linear-gradient(160deg,#FFF1E9,#FFE1D1)}
+  body.evening .rt .e{box-shadow:inset 0 0 0 2px rgba(255,255,255,.9), 0 8px 16px -12px rgba(120,90,160,.55)}
+  /* 저녁도 카드가 3줄(아침과 같음) · 제목이 길어 조금 작게 */
+  body.evening .rt{--badge:clamp(36px,min(6.2vw,9vh),88px)}
+  body.evening .rt .l{font-size:clamp(12px,min(1.7vw,2.65vh),25px)}
+
+  .rt .l{
+    grid-row:3;align-self:center;margin-bottom:clamp(1px,.3vw,6px);
+    font-size:clamp(14px,min(2vw,3.2vh),30px);font-weight:900;
+    letter-spacing:-.035em;line-height:1.16;color:var(--ink);
+  }
+  .rt .lt{
+    grid-row:4;margin-bottom:clamp(1px,.2vw,3px);
+    font-size:clamp(10.5px,min(.9vw,1.4vh),15px);font-weight:900;color:var(--ink-soft);
+    letter-spacing:-.02em;line-height:1.1;
+  }
+  .rt .go{
+    grid-row:5;
+    font-size:clamp(10.5px,min(.9vw,1.4vh),15px);font-weight:900;color:var(--ink-soft);
+    letter-spacing:-.02em;line-height:1.1;white-space:nowrap;
+    background:rgba(125,95,65,.09);border-radius:999px;padding:1px 8px;
+  }
+  body.evening .rt .go{background:rgba(96,68,150,.09);color:var(--ink-soft)}
+  .rt .n{
+    position:absolute;top:5px;left:5px;
+    width:clamp(17px,1.5vw,26px);height:clamp(17px,1.5vw,26px);
+    display:grid;place-items:center;border-radius:50%;
+    background:var(--kid);color:#fff;font-size:clamp(9px,.85vw,15px);
+    font-weight:900;letter-spacing:0;line-height:1;
+    box-shadow:0 5px 10px -5px rgba(120,90,60,.8), inset 0 1px 0 rgba(255,255,255,.45);
+  }
+  .rt .s{
+    position:absolute;top:5px;right:5px;width:clamp(18px,1.55vw,27px);height:clamp(18px,1.55vw,27px);
+    display:grid;place-items:center;border-radius:50%;
+    background:linear-gradient(160deg,#FFE07A,#FFC42E);
+    font-size:clamp(9px,.8vw,14px);
+    box-shadow:0 6px 14px -6px rgba(210,150,20,.9);
+    transform:scale(0) rotate(-30deg);opacity:0;
+    transition:transform .35s cubic-bezier(.3,1.7,.5,1), opacity .25s ease;
+  }
+  .rt.done{background:var(--kid-soft);border-color:var(--kid);box-shadow:0 10px 22px -18px rgba(90,70,50,.9)}
+  .rt.done .e{transform:scale(.96)}
+  .rt.done .l{color:var(--kid-ink)}
+  .rt.done .go{color:var(--kid-ink);background:rgba(255,255,255,.65)}
+  /* ⑥ 책 2권 보기 = 큰 포인트 카드 (골드 강조) */
+  .rt.rt-big{
+    border-color:#F3C33F;
+    background:linear-gradient(165deg,#FFFDF3 0%,#FFF5D9 100%);
+    box-shadow:0 0 0 3px rgba(255,214,102,.35), 0 12px 24px -18px rgba(180,130,20,.85);
+  }
+  body.evening .rt.rt-big{background:linear-gradient(165deg,#FFFDF6 0%,#FFF3D4 100%);border-color:#EBB733}
+  .rt.rt-big .e{
+    background:linear-gradient(160deg,#FFE98F,#FFC42E);
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.95), 0 10px 18px -10px rgba(190,130,10,.9);
+  }
+  /* 카드 안 +30P 골드 배지 */
+  .rt.rt-big .lt{
+    color:#7A4B00;
+    background:linear-gradient(150deg,#FFE781,#FFC93C);
+    border-radius:999px;padding:2px 11px;margin-bottom:clamp(2px,.3vw,5px);
+    box-shadow:0 6px 14px -8px rgba(190,130,10,.95), inset 0 1px 0 rgba(255,255,255,.75);
+  }
+  .rt.rt-big .go{background:rgba(190,130,10,.14);color:#7A4B00}
+  .rt.rt-big.done,body.evening .rt.rt-big.done{background:var(--kid-soft);border-color:var(--kid)}
+  .rt.rt-big.done .go{background:rgba(255,255,255,.7);color:var(--kid-ink)}
+  body.evening .rt.done .go{background:rgba(255,255,255,.7)}
+  .rt.done .s{transform:scale(1) rotate(8deg);opacity:1}
+
+  .spark{position:absolute;left:50%;top:45%;font-size:clamp(14px,1.2vw,22px);pointer-events:none;animation:sparkfly .8s ease-out forwards}
+  @keyframes sparkfly{
+    0%{opacity:1;transform:translate(-50%,-50%) scale(.5)}
+    100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.3)}
+  }
+  .cheer{
+    position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:3;
+    display:none;align-items:center;justify-content:center;gap:8px;
+    font-size:clamp(11px,.95vw,18px);font-weight:900;letter-spacing:-.02em;
+    background:linear-gradient(120deg,#FFF3C9,#FFE29B);
+    color:#7A5109;border-radius:999px;padding:7px 16px;text-align:center;
+    box-shadow:0 14px 28px -16px rgba(150,110,30,.9), inset 0 1px 0 rgba(255,255,255,.8);
+    animation:riseIn .4s ease both;pointer-events:none;max-width:92%;
+  }
+  .kid.all-done .cheer{display:flex}
+  @keyframes riseIn{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+
+  /* 동전 */
+  .coin{
+    position:fixed;left:0;top:0;z-index:80;pointer-events:none;
+    display:inline-flex;align-items:center;gap:2px;white-space:nowrap;
+    transform:translate(-50%,-50%);
+    font-size:clamp(13px,1.1vw,20px);font-weight:900;letter-spacing:-.03em;
+    color:#7A5109;background:linear-gradient(165deg,#FFF6C9,#FFD75A 55%,#F2A82B);
+    border:2px solid #FFF9DE;border-radius:999px;
+    padding:4px 11px 4px 8px;
+    box-shadow:0 12px 24px -10px rgba(185,135,20,.9), inset 0 1px 0 rgba(255,255,255,.9);
+    will-change:transform,opacity;
+  }
+  .coin.big{
+    border-color:#FFF3B0;
+    box-shadow:0 16px 32px -8px rgba(225,165,20,.95), inset 0 0 0 4px rgba(255,236,150,.85);
+  }
+
+  /* 관리(부모님) 버튼 · 패널 */
+  .gear-btn{opacity:.72;font-size:clamp(10px,.75vw,13.5px);padding:clamp(4px,.35vw,7px) clamp(7px,.6vw,11px)}
+  .gear-btn:hover{opacity:1}
+  .sheet{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:4vmin;background:rgba(40,26,16,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+  .sheet-card{
+    position:relative;width:min(94vw,600px);display:flex;flex-direction:column;gap:10px;
+    background:var(--card);color:var(--ink);border-radius:22px;
+    box-shadow:0 30px 60px -20px rgba(0,0,0,.6);padding:clamp(16px,1.5vw,26px);
+  }
+  .sheet-card h2{margin:0;font-size:clamp(15px,1.25vw,21px);font-weight:900;letter-spacing:-.03em}
+  .sheet-card .note{margin:0;font-size:clamp(10.5px,.82vw,14px);font-weight:800;color:var(--ink-soft);line-height:1.35}
+  .sheet-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--card-2);border:1px solid var(--line);border-radius:14px;padding:9px 12px}
+  body.evening .sheet-row{background:rgba(255,255,255,.75)}
+  .sheet-row .who{flex:1 1 auto;min-width:0;font-weight:900;font-size:clamp(12px,.95vw,17px)}
+  .btn-warn{border-color:rgba(210,150,20,.5)!important;color:#7A5109!important;background:#FFF8E2!important}
+  .btn-danger{border-color:rgba(200,70,60,.45)!important;color:#AE2E1E!important;background:#FFF1EF!important}
+  .sheet-close{position:absolute;top:8px;right:8px}
+  .lock{display:flex;flex-direction:column;gap:7px;background:var(--card-2);border:1px solid rgba(200,70,60,.35);border-radius:14px;padding:12px}
+  body.evening .lock{background:rgba(255,255,255,.75)}
+  .lock .q{margin:0;font-size:clamp(16px,1.35vw,24px);font-weight:900;letter-spacing:-.03em}
+  .lock input{
+    font-family:inherit;font-size:clamp(16px,1.3vw,24px);font-weight:900;text-align:center;
+    width:5.2em;padding:7px 10px;border-radius:12px;border:2px solid var(--line);
+    background:#fff;color:#33251A;
+  }
+  .lock .err{margin:0;min-height:1.1em;font-size:clamp(10.5px,.82vw,14px);font-weight:900;color:#AE2E1E}
+  body.evening .lock .err{color:#AE2E1E}
+  .shake{animation:shake .4s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+
+  /* 안내 토스트 */
+  .toast{
+    position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:95;
+    max-width:min(92vw,520px);text-align:center;
+    font-size:clamp(12px,.95vw,16px);font-weight:900;letter-spacing:-.02em;line-height:1.3;
+    color:#fff;background:rgba(60,40,25,.92);border-radius:16px;padding:12px 18px;
+    box-shadow:0 20px 40px -18px rgba(0,0,0,.7);
+    animation:toastin .3s ease both;
+  }
+  @keyframes toastin{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+
+  /* 🔔 정시 알람 배너 (띵동과 함께 15초) */
+  .alarm{
+    position:fixed;left:0;right:0;top:0;z-index:96;
+    display:flex;align-items:center;gap:clamp(8px,.7vw,14px);
+    padding:clamp(10px,.95vw,18px) clamp(12px,1.1vw,24px);
+    border-radius:0 0 clamp(16px,1.6vw,28px) clamp(16px,1.6vw,28px);
+    background:linear-gradient(120deg,#FFF7DA 0%,#FFE6BE 52%,#FFD9E6 100%);
+    border-bottom:3px solid rgba(232,152,44,.55);
+    box-shadow:0 22px 44px -20px rgba(150,100,20,.7), inset 0 1px 0 rgba(255,255,255,.9);
+    color:#7A3B00;font-weight:900;letter-spacing:-.035em;line-height:1.15;
+    font-size:clamp(14px,1.45vw,27px);
+    animation:alarmIn .45s cubic-bezier(.2,1.5,.4,1) both;
+  }
+  .alarm .alarm-ic{flex:none;font-size:1.15em;line-height:1;animation:alarmBob .9s ease-in-out infinite}
+  .alarm .alarm-tx{flex:1 1 auto;margin:0;min-width:0;text-align:center}
+  .alarm .alarm-close{
+    flex:none;appearance:none;cursor:pointer;border:0;font-family:inherit;
+    width:clamp(26px,2vw,38px);height:clamp(26px,2vw,38px);border-radius:50%;
+    background:rgba(255,255,255,.86);color:#7A3B00;
+    font-size:clamp(12px,.95vw,17px);font-weight:900;
+    box-shadow:0 6px 12px -8px rgba(120,80,20,.8);
+  }
+  @keyframes alarmIn{from{opacity:0;transform:translateY(-100%)}to{opacity:1;transform:translateY(0)}}
+  @keyframes alarmBob{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+
+
+  /* ---------- 🎁 포인트 상점 · 🎟️ 쿠폰함 ---------- */
+  .shop{display:none}
+  body.shop-open .shop{display:flex}
+  body.shop-open .status,body.shop-open .board{display:none}
+  .shop{
+    flex:1 1 auto;min-height:0;flex-direction:column;gap:var(--gap);
+  }
+  .shop-top{display:flex;align-items:center;gap:clamp(6px,.6vw,14px);flex-wrap:wrap;flex:none;min-width:0}
+  .shop-title{margin:0;font-size:clamp(16px,1.45vw,28px);font-weight:900;letter-spacing:-.04em;white-space:nowrap}
+  .shop-note{margin:0;flex:1 1 200px;min-width:0;font-size:clamp(9.5px,.76vw,14px);font-weight:800;color:var(--ink-soft);letter-spacing:-.02em}
+  .shop-note b{color:var(--ink);font-weight:900}
+  .banks{display:flex;gap:clamp(6px,.55vw,12px);flex:none;flex-wrap:wrap}
+  .bank{
+    --bank:#7FC6EC; --bank-ink:#1F6E99; --bank-soft:#E9F6FD;
+    position:relative;display:flex;align-items:center;gap:clamp(5px,.5vw,11px);
+    background:linear-gradient(120deg,#FFFFFF 0%,var(--bank-soft) 100%);
+    border:2px solid var(--bank);border-radius:var(--r);
+    padding:clamp(5px,.45vw,11px) clamp(9px,.8vw,18px);
+    box-shadow:var(--shadow);min-width:clamp(150px,13vw,300px);
+  }
+  .bank[data-bank="seul"]{--bank:#FFAFC4;--bank-ink:#B03F63;--bank-soft:#FFECF1}
+  .bank .bk-ic{font-size:clamp(20px,1.75vw,36px);line-height:1}
+  .bank .bk-l{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+  .bank .bk-l b{font-size:clamp(11px,.86vw,16px);color:var(--bank-ink);white-space:nowrap}
+  .bank .bk-l span{font-size:clamp(8.5px,.66vw,12px);font-weight:800;color:var(--ink-soft);white-space:nowrap}
+  .bank .bk-n{margin-left:auto;display:inline-flex;align-items:baseline;gap:2px;font-weight:900;color:var(--bank-ink)}
+  .bank .bk-n b{font-size:clamp(22px,2.6vw,54px);font-variant-numeric:tabular-nums;line-height:.95}
+  .bank .bk-n i{font-style:normal;font-size:clamp(10px,.8vw,15px)}
+  .bank.pop{animation:bankpop .5s cubic-bezier(.3,1.6,.5,1)}
+  @keyframes bankpop{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}
+
+  .rewards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap);flex:1 1 auto;min-width:0;grid-auto-rows:minmax(0,1fr);max-height:clamp(200px,40vh,400px)}
+  .reward{min-height:clamp(120px,15vh,200px)}
+  .reward{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(1px,.25vw,5px);min-width:0;
+    background:var(--card);border:2px solid var(--line);border-radius:var(--r);
+    box-shadow:var(--shadow);padding:clamp(7px,.65vw,15px) clamp(5px,.5vw,12px);
+    text-align:center;position:relative;
+  }
+  .reward .rw-e{font-size:clamp(30px,3.2vw,64px);line-height:1;filter:drop-shadow(0 4px 6px rgba(150,110,70,.25))}
+  .reward .rw-t{margin:0;font-size:clamp(12px,1.05vw,20px);font-weight:900;letter-spacing:-.03em;line-height:1.15}
+  .reward .rw-d{margin:0;font-size:clamp(9px,.72vw,13px);font-weight:800;color:var(--ink-soft);letter-spacing:-.02em;line-height:1.2}
+  .reward .rw-c{font-size:clamp(13px,1.15vw,22px);font-weight:900;color:var(--peach-ink);font-variant-numeric:tabular-nums;line-height:1.1}
+  .reward .rw-c b{font-size:1.14em}
+  .rw-btns{display:flex;gap:clamp(3px,.35vw,7px);flex-wrap:wrap;justify-content:center;margin-top:clamp(3px,.5vw,12px);padding-top:0}
+  .rw-btn{
+    appearance:none;font-family:inherit;cursor:pointer;white-space:nowrap;
+    border:2px solid #9BD8F5;background:#EAF5FE;color:#1F5E88;
+    font-size:clamp(9.5px,.78vw,14px);font-weight:900;letter-spacing:-.02em;
+    padding:clamp(3px,.3vw,7px) clamp(6px,.55vw,12px);border-radius:999px;
+    transition:transform .15s ease, opacity .2s ease;
+  }
+  .rw-btn[data-kid="seul"]{border-color:#FFC0D2;background:#FFEDF2;color:#A63B60}
+  .rw-btn.no{opacity:.52}
+  .rw-btn:active{transform:scale(.95)}
+  .rw-btn:focus-visible{outline:3px solid #FF9C4A;outline-offset:2px}
+
+  .coupon-box{
+    flex:1 1 auto;min-height:clamp(110px,14vh,170px);
+    display:flex;flex-direction:column;gap:clamp(3px,.35vw,7px);
+    background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+    box-shadow:var(--shadow);padding:clamp(7px,.65vw,15px);min-width:0;
+  }
+  .coupon-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:none;min-width:0}
+  .coupon-head h3{margin:0;font-size:clamp(13px,1.1vw,21px);font-weight:900;letter-spacing:-.03em;white-space:nowrap}
+  .coupon-head .cp-hint{flex:1 1 160px;min-width:0;font-size:clamp(9px,.72vw,13px);font-weight:800;color:var(--ink-soft);letter-spacing:-.02em}
+  .coupon-head .cp-hint b{color:var(--mint-ink)}
+  .coupon-head .mini{flex:none;border-color:rgba(120,150,220,.5);color:#2C4C8F;background:#EEF4FF;font-size:clamp(10px,.8vw,14px);padding:clamp(4px,.35vw,7px) clamp(8px,.7vw,13px)}
+  .coupons:empty{display:none}
+  .coupons{
+    list-style:none;margin:0;padding:0;min-height:0;flex:1 1 auto;overflow:auto;
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+    gap:clamp(4px,.45vw,9px);align-content:start;
+  }
+  .cp{display:flex;align-items:center;gap:clamp(5px,.5vw,10px);background:var(--card-2);border:1px solid var(--line);border-radius:12px;padding:clamp(4px,.4vw,9px) clamp(7px,.6vw,12px);min-width:0}
+  .cp .cp-ic{font-size:clamp(15px,1.3vw,24px);line-height:1;flex:none}
+  .cp .cp-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+  .cp .cp-name{font-size:clamp(10px,.85vw,16px);font-weight:900;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cp .cp-meta{font-size:clamp(8.5px,.68vw,12px);font-weight:800;color:var(--ink-soft);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cp .cp-done{
+    appearance:none;font-family:inherit;cursor:pointer;flex:none;
+    border:2px solid #8ED8A5;background:#EAF8EE;color:#25713F;
+    font-size:clamp(9px,.74vw,13px);font-weight:900;letter-spacing:-.02em;
+    padding:clamp(3px,.28vw,6px) clamp(6px,.55vw,11px);border-radius:999px;
+    transition:transform .15s ease;
+  }
+  .cp .cp-done:active{transform:scale(.95)}
+  .cp .cp-done:focus-visible{outline:3px solid #FF9C4A;outline-offset:2px}
+  .cp.used{background:#EAF8EE;border-color:rgba(80,160,110,.35)}
+  .cp.used .cp-name{color:#25713F}
+  .cp .cp-usedb{flex:none;font-size:clamp(9px,.74vw,13px);font-weight:900;color:#25713F;white-space:nowrap}
+  .coupon-empty{margin:auto;font-size:clamp(11px,.9vw,16px);font-weight:800;color:var(--ink-soft);text-align:center;padding:clamp(6px,1vw,16px) 0;letter-spacing:-.02em}
+  .coupon-tip{margin:auto 0 0;flex:none;font-size:clamp(9.5px,.76vw,13.5px);font-weight:800;color:var(--ink-faint);letter-spacing:-.02em;line-height:1.35}
+  @media (max-width:900px){
+    .rewards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (min-width:1600px){
+    .shop-title{font-size:min(1.5vw,2.6vh)}
+    .shop-note{font-size:min(.82vw,1.4vh)}
+    .reward .rw-t{font-size:min(1.1vw,1.9vh)}
+    .reward .rw-d{font-size:min(.78vw,1.35vh)}
+    .reward .rw-c{font-size:min(1.2vw,2.05vh)}
+    .rw-btn{font-size:min(.8vw,1.4vh)}
+    .coupon-head h3{font-size:min(1.1vw,1.9vh)}
+    .coupon-head .cp-hint{font-size:min(.76vw,1.3vh)}
+    .cp .cp-name{font-size:min(.86vw,1.5vh)}
+    .cp .cp-meta{font-size:min(.72vw,1.25vh)}
+  }
+
+  /* ---------- 보기 전환 ---------- */
+  .board[data-view="hong"] .kid-seul,
+  .board[data-view="seul"] .kid-hong{display:none}
+  .board[data-view="shop"]{display:none}
+
+  /* ---------- 넓은 화면: 아이 2단 ---------- */
+  @media (min-width:768px){
+    .board{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+    .board[data-view="hong"],.board[data-view="seul"]{grid-template-columns:minmax(0,1fr)}
+    /* 단독 보기: 카드를 더 크게 */
+    .board[data-view="hong"] .rt, .board[data-view="seul"] .rt{
+      --badge:clamp(56px,min(10.2vw,15vh),150px);
+      padding-left:clamp(6px,.55vw,14px);padding-right:clamp(6px,.55vw,14px);
+    }
+    .board[data-view="hong"] .rt .l, .board[data-view="seul"] .rt .l{
+      font-size:clamp(15px,min(2.1vw,3.5vh),32px);
+    }
+    .board[data-view="hong"] .rt .go, .board[data-view="seul"] .rt .go,
+    .board[data-view="hong"] .rt .lt, .board[data-view="seul"] .rt .lt{
+      font-size:clamp(11px,min(1.02vw,1.85vh),18px);
+    }
+    .board[data-view="hong"] .rt-head h3, .board[data-view="seul"] .rt-head h3{
+      font-size:clamp(17px,1.7vw,30px);
+    }
+  }
+  /* 대형 TV(1600px 이상): 멀리서도 보이게 크게 */
+  @media (min-width:1600px){
+    .rt{--badge:min(6vw,9.6vh);padding-top:clamp(10px,.8vw,18px)}
+    .rt .l{font-size:min(1.75vw,3vh);line-height:1.14}
+    .rt .lt,.rt .go{font-size:min(.92vw,1.55vh)}
+    body.evening .rt{--badge:min(4.4vw,6.4vh);padding:clamp(6px,.5vw,10px) clamp(4px,.35vw,8px)}
+    body.evening .rt .l{font-size:min(1.45vw,2.45vh)}
+    .rt-head h3{font-size:min(1.45vw,2.5vh)}
+    .rt-head .hint{font-size:min(.78vw,1.35vh)}
+    .kid-id h2{font-size:min(1.3vw,2.2vh)}
+    .kid-id p{font-size:min(.78vw,1.3vh)}
+    .pt b{font-size:min(1.2vw,2.1vh)}
+    .stars{font-size:min(.9vw,1.5vh)}
+    .cd-main{font-size:min(1.85vw,3.2vh)}
+    .cd-sub{font-size:min(.9vw,1.5vh)}
+    .eve-plan{font-size:min(.86vw,1.45vh)}
+    .chip{font-size:min(.8vw,1.35vh)}
+    .hw .hw-t,.hw .hw-l{font-size:min(.8vw,1.35vh)}
+    .hw .hw-p{font-size:min(.76vw,1.25vh)}
+    .brand h1{font-size:min(1.15vw,2vh)}
+    .tab,.mode-btn,.icon-btn{font-size:min(.9vw,1.5vh)}
+  }
+  @media (min-width:1024px){
+    .board[data-view="hong"] .rt-list[data-mode="morning"],
+    .board[data-view="seul"] .rt-list[data-mode="morning"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .board[data-view="hong"] .rt-list[data-mode="evening"],
+    .board[data-view="seul"] .rt-list[data-mode="evening"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+
+  /* ---------- 가로 화면: 한 화면에 꽉 ---------- */
+  @media (min-width:900px) and (min-height:560px){
+    html,body{height:100%}
+    .app{height:100dvh;max-height:100dvh;overflow:hidden}
+    .status-main .cd-row{flex-wrap:nowrap}
+    .rt{min-height:0}
+  }
+  /* 높이가 낮은 노트북(768px 이하)은 카드 안쪽을 조금 줄여 잘리지 않게 */
+  @media (min-width:900px) and (max-height:780px){
+    .rt{
+      --badge:clamp(36px,min(7vw,9vh),86px);
+      padding:clamp(6px,.5vw,11px) clamp(4px,.4vw,9px);
+    }
+    .rt .l{font-size:clamp(12px,min(1.9vw,2.7vh),24px)}
+    .rt .lt,.rt .go{font-size:clamp(10px,min(.9vw,1.55vh),13px)}
+    body.evening .rt{--badge:clamp(30px,min(4.5vw,6.2vh),66px)}
+    body.evening .rt .l{font-size:clamp(11px,min(1.45vw,2.25vh),21px)}
+  }
+  @media (max-width:900px){
+    .rt{min-height:clamp(92px,13vh,140px)}
+    .eve-plan{white-space:normal;line-height:1.25}
+    .chip{max-width:70vw}
+  }
+  @media (max-width:760px){
+    .bar-tools{margin-left:0}
+    .brand .date{display:none}
+    .tab-sub{display:none}
+    .icon-btn .tx{display:none}
+    .icon-btn{padding:8px 11px}
+    .kid-points{order:0}
+    .kid-head{flex-wrap:wrap}
+    .rt-head .hint{text-align:left}
+    .rt-head{flex-wrap:wrap}
+  }
+  @media (max-width:520px){
+    .sound-btn{padding:7px 10px}
+    .sheet-row{gap:6px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important;transition:none !important}
+  }
+</style>
+</head>
+<body class="morning">
+<div class="app">
+
+  <header class="bar">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">ㅎ</span>
+      <div class="brand-tx">
+        <h1 id="board-title">후추 알림판</h1>
+        <p class="date" id="today">2026년 11월 30일 월요일</p>
+      </div>
+    </div>
+
+    <div class="tabs" role="group" aria-label="보기 전환">
+      <button class="tab on" type="button" data-view="all" aria-pressed="true">전체<span class="tab-sub">(홍·슬)</span></button>
+      <button class="tab" type="button" data-view="hong" aria-pressed="false">🐶 홍박사</button>
+      <button class="tab" type="button" data-view="seul" aria-pressed="false">🐱 슬</button>
+      <button class="tab" type="button" data-view="shop" aria-pressed="false">🎁 상점</button>
+    </div>
+
+    <div class="bar-tools">
+      <div class="mode" id="mode-switch" role="group" aria-label="아침 보드와 저녁 보드 전환">
+        <button class="mode-btn on" type="button" data-mode="morning" aria-pressed="true">☀️ 아침</button>
+        <button class="mode-btn" type="button" data-mode="evening" aria-pressed="false">🌙 저녁</button>
+      </div>
+      <button class="icon-btn sound-btn on" type="button" id="sound-toggle" aria-pressed="true" aria-label="효과음 끄기" title="효과음 끄기"><span class="ic snd-ic" aria-hidden="true">🔊</span><span class="tx snd-tx">효과음</span></button>
+      <button class="icon-btn fs-btn" type="button" id="fs-toggle" aria-pressed="false" aria-label="전체화면" title="전체화면"><span class="ic fs-ic" aria-hidden="true">⛶</span><span class="tx fs-tx">전체화면</span></button>
+      <button class="icon-btn gear-btn" type="button" id="gear-toggle" aria-haspopup="dialog" aria-label="관리 (부모님용)" title="관리 (부모님용)"><span class="ic" aria-hidden="true">⚙️</span><span class="tx">관리</span></button>
+    </div>
+  </header>
+
+  <!-- 아침: 08:00 출발 카운트다운 / 저녁: 20:00·20:20 안내 -->
+  <section class="status" id="status">
+    <div class="status-main" id="countdown">
+      <div class="cd-row">
+        <p class="cd-main" id="cd-main">🏫 08:00 출발까지 <span class="num">계산 중</span></p>
+        <span class="chip next-chip" id="next-appt"><span class="e" aria-hidden="true">📞</span><span class="b">06:40 모닝콜 영어</span></span>
+        <span class="chip wx-chip" id="wx-chip"><span class="e" aria-hidden="true">☀️</span><span class="b">대전 효동 5℃~17℃ · 🧥 겉옷</span></span>
+        <span class="cd-now" id="cd-now">지금 --:--</span>
+      </div>
+      <div class="cd-bar" role="progressbar" aria-label="08:00 출발 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="cd-bar">
+        <div class="cd-fill" id="cd-fill"></div>
+        <span class="runners" id="runners" aria-hidden="true"><span class="runner">🐶</span><span class="runner">🐱</span></span>
+      </div>
+      <p class="cd-sub" id="cd-sub">이불 개기부터 차근차근!</p>
+    </div>
+
+    <div class="status-main" id="eve-box">
+      <div class="cd-row">
+        <p class="cd-main eve-main" id="eve-main">🌙 <b>20:00</b> 영어 · <b>20:20</b> 한국사</p>
+        <span class="chip" id="eve-points"><span class="e" aria-hidden="true">🐶</span><span class="b">0P</span> · <span class="e" aria-hidden="true">🐱</span><span class="b">0P</span></span>
+        <span class="chip" id="eve-info-chip"><span class="e" aria-hidden="true">🗣️</span><span class="b">한 문장 10번 × 5문장</span></span>
+      </div>
+      <div class="cd-bar" role="progressbar" aria-label="저녁 할 일 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="eve-bar">
+        <div class="cd-fill" id="eve-fill"></div>
+        <span class="runners" id="eve-runners" aria-hidden="true"><span class="runner">🐶</span><span class="runner">🐱</span></span>
+      </div>
+      <p class="eve-plan" id="eve-plan">🏠 17:30 귀가 → 정리·숙제·공부 → 20:00 영어 · 20:20 한국사 → 세수·양치·책 2권 → 21:30 누워서 성경 읽기 📖</p>
+      <p class="cd-sub" id="eve-sub">오늘 밤도 화이팅! 밤 약속 지키고 별 모으자 💪</p>
+    </div>
+  </section>
+
+  <main class="board" id="board" data-view="all">
+
+    <!-- 홍박사 -->
+    <section class="kid kid-hong" data-kid="hong" aria-labelledby="hong-name">
+      <div class="kid-head">
+        <img class="kid-avatar" src="data:image/jpeg;base64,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" alt="귀여운 강아지 캐릭터">
+        <div class="kid-id">
+          <h2 id="hong-name">홍박사 <small>초1</small></h2>
+          <p>영어 첫걸음 · 매일 조금씩</p>
+        </div>
+        <div class="kid-points">
+          <span class="piggy" data-piggy aria-hidden="true" title="저금통">🐷</span>
+          <span class="pt pt-today" title="오늘 모은 포인트"><span>오늘</span><b data-today>0</b><i>P</i></span>
+          <span class="pt pt-total" title="지금까지 모은 포인트"><span>누적</span><b data-total>0</b><i>P</i></span>
+          <span class="badge" data-badge hidden>🏅 보너스 +20P</span>
+        </div>
+        <div class="kid-score">
+          <div class="stars" data-stars aria-label="별 스탬프"></div>
+          <span class="cnt" data-cnt>0 / 6</span>
+        </div>
+      </div>
+
+      <!-- 오늘 숙제·준비물 (저녁 보드에서만 보임) -->
+      <div class="hw" aria-label="오늘 숙제와 준비물">
+        <span class="hw-t">📌 오늘 숙제</span>
+        <span class="hw-l">그림일기 1편 쓰기 <b>내일(12/1)까지</b> · 쓰담 걷기 <b>12/2까지</b> · 받아쓰기 7~9급 20개 골라 쓰기</span>
+        <span class="hw-p">🎒 10칸 쓰기 공책 1권 확인</span>
+      </div>
+      <div class="rt-wrap">
+        <div class="rt-head">
+          <h3 data-rt-title>아침 준비 체크</h3>
+          <span class="hint" data-hint>눌러서 별 받기 · 08:00 전에 다 하면 +30P ⭐</span>
+        </div>
+
+        <ul class="rt-list" data-mode="morning">
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="1번 모닝콜 영어 (5분 이상)" data-id="m1" data-pts="10"><span class="n" aria-hidden="true">1</span><span class="e" aria-hidden="true">📞</span><span class="l">06:40 모닝콜 영어</span><span class="lt">5분 이상</span><span class="go">눌러서 완료</span><span class="s" aria-hidden="true">⭐</span></button></li>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="2번 이불 개기" data-id="m2" data-pts="10"><span class="n" aria-hidden="true">2</span><span class="e" aria-hidden="true">🛏️</span><span class="l">이불 개기</span><span class="go">눌러서 완료</span><span class="s" aria-hidden="true">⭐</span></button></li>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="3번 세수하고 로션 바르기" data-id="m3" data-pts="10"><span class="n" aria-hidden="true">3</span><span class="e" aria-hidden="true">🧴</span><span class="l">세수하고 로션 바르기</span><span class="go">눌러서 완료</span><span class="s" aria-hidden="true">⭐</span></button></li>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="4번 아침밥 먹기" data-id="m4" data-pts="10"><span class="n" aria-hidden="true">4</span><span class="e" aria-hidden="true">🍚</span><span class="l">아침밥 먹기</span><span class="go">눌러서 완료</span><span class="s" aria-hidden="true">⭐</span></button></li>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="5번 양치하기" data-id="m5" data-pts="10"><span class="n" aria-hidden="true">5</span><span class="e" aria-hidden="true">🪥</span><span class="l">양치하기</span><span class="go">눌러서 완료</span><span class="s" aria-hidden="true">⭐</span></button></li>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="6번 학교 가방·겉옷 챙기기" data-id="m6" data-pts="10"><span class="n" aria-hidden="true">6</span><span class="e" aria-hidden="true">🎒</span><span class="l">학교 가방·겉옷 챙기기</span><span class="go">눌러서 완료</span><span class="s" aria-hidden="true">⭐</span></button></li>
+        </ul>
+        <ul class="rt-list" data-mode="evening" hidden>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="1번 집 오면 가방·옷 정리" data-id="ev1" data-pts="10"><span class="n" aria-hidden="true">1</span><span class="e" aria-hidden="true">🎒</span><span class="l">집 오면 가방·옷 정리</span><span class="go">눌러서 완료</span><span class="s" aria-hidden="true">⭐</span></button></li>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="2번 숙제하기" data-id="ev2" data-pts="10"><span class="n" aria-hidden="true">2</span><span class="e" aria-hidden="true">✏️</span><span class="l">숙제하기</span><span class="go">눌러서 완료</span><span class="s" aria-hidden="true">⭐</span></button></li>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="3번 슈퍼팟" data-id="ev3" data-pts="10"><span class="n" aria-hidden="true">3</span><span class="e" aria-hidden="true">📱</span><span class="l">슈퍼팟</span><span class="go">눌러서 완료</span><span class="s" aria-hidden="true">⭐</span></button></li>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="4번 스마트올" data-id="ev4" data-pts="10"><span class="n" aria-hidden="true">4</span><span class="e" aria-hidden="true">💻</span><span class="l">스마트올</span><span class="go">눌러서 완료</span><span class="s" aria-hidden="true">⭐</span></button></li>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="5번 세수·양치하기" data-id="ev5" data-pts="10"><span class="n" aria-hidden="true">5</span><span class="e" aria-hidden="true">🪥</span><span class="l">세수·양치하기</span><span class="go">눌러서 완료</span><span class="s" aria-hidden="true">⭐</span></button></li>
+          <li><button class="rt rt-big" type="button" aria-pressed="false" aria-label="6번 책 2권 보기 · +30P" data-id="ev6" data-pts="30"><span class="n" aria-hidden="true">6</span><span class="e" aria-hidden="true">📚</span><span class="l">책 2권 보기</span><span class="lt">🪙 +30P</span><span class="go">눌러서 완료</span><span class="s" aria-hidden="true">⭐</span></button></li>
+        </ul>
+        <div class="cheer">🎉 오늘 할 일 다 했어요! 최고예요!</div>
+      </div>
+    </section>
+
+    <!-- 슬 -->
+    <section class="kid kid-seul" data-kid="seul" aria-labelledby="seul-name">
+      <div class="kid-head">
+        <img class="kid-avatar" src="data:image/jpeg;base64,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" alt="귀여운 고양이 캐릭터">
+        <div class="kid-id">
+          <h2 id="seul-name">슬 <small>초3</small></h2>
+          <p>영어 말하기 · 하루 한 문장</p>
+        </div>
+        <div class="kid-points">
+          <span class="piggy" data-piggy aria-hidden="true" title="저금통">🐷</span>
+          <span class="pt pt-today" title="오늘 모은 포인트"><span>오늘</span><b data-today>0</b><i>P</i></span>
+          <span class="pt pt-total" title="지금까지 모은 포인트"><span>누적</span><b data-total>0</b><i>P</i></span>
+          <span class="badge" data-badge hidden>🏅 보너스 +20P</span>
+        </div>
+        <div class="kid-score">
+          <div class="stars" data-stars aria-label="별 스탬프"></div>
+          <span class="cnt" data-cnt>0 / 6</span>
+        </div>
+      </div>
+
+      <!-- 오늘 숙제 (저녁 보드에서만 보임) -->
+      <div class="hw" aria-label="오늘 숙제">
+        <span class="hw-t">📌 오늘 숙제</span>
+        <span class="hw-l">수학 학습지 1장 풀기</span>
+      </div>
+      <div class="rt-wrap">
+        <div class="rt-head">
+          <h3 data-rt-title>아침 준비 체크</h3>
+          <span class="hint" data-hint>눌러서 별 받기 · 08:00 전에 다 하면 +30P ⭐</span>
+        </div>
+
+        <ul class="rt-list" data-mode="morning">
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="1번 모닝콜 영어 (5분 이상)" data-id="m1" data-pts="10"><span class="n" aria-hidden="true">1</span><span class="e" aria-hidden="true">📞</span><span class="l">06:40 모닝콜 영어</span><span class="lt">5분 이상</span><span class="go">눌러서 완료</span><span class="s" aria-hidden="true">⭐</span></button></li>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="2번 이불 개기" data-id="m2" data-pts="10"><span class="n" aria-hidden="true">2</span><span class="e" aria-hidden="true">🛏️</span><span class="l">이불 개기</span><span class="go">눌러서 완료</span><span class="s" aria-hidden="true">⭐</span></button></li>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="3번 세수하고 로션 바르기" data-id="m3" data-pts="10"><span class="n" aria-hidden="true">3</span><span class="e" aria-hidden="true">🧴</span><span class="l">세수하고 로션 바르기</span><span class="go">눌러서 완료</span><span class="s" aria-hidden="true">⭐</span></button></li>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="4번 아침밥 먹기" data-id="m4" data-pts="10"><span class="n" aria-hidden="true">4</span><span class="e" aria-hidden="true">🍚</span><span class="l">아침밥 먹기</span><span class="go">눌러서 완료</span><span class="s" aria-hidden="true">⭐</span></button></li>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="5번 양치하기" data-id="m5" data-pts="10"><span class="n" aria-hidden="true">5</span><span class="e" aria-hidden="true">🪥</span><span class="l">양치하기</span><span class="go">눌러서 완료</span><span class="s" aria-hidden="true">⭐</span></button></li>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="6번 학교 가방·겉옷 챙기기" data-id="m6" data-pts="10"><span class="n" aria-hidden="true">6</span><span class="e" aria-hidden="true">🎒</span><span class="l">학교 가방·겉옷 챙기기</span><span class="go">눌러서 완료</span><span class="s" aria-hidden="true">⭐</span></button></li>
+        </ul>
+        <ul class="rt-list" data-mode="evening" hidden>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="1번 집 오면 가방·옷 정리" data-id="ev1" data-pts="10"><span class="n" aria-hidden="true">1</span><span class="e" aria-hidden="true">🎒</span><span class="l">집 오면 가방·옷 정리</span><span class="go">눌러서 완료</span><span class="s" aria-hidden="true">⭐</span></button></li>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="2번 숙제하기" data-id="ev2" data-pts="10"><span class="n" aria-hidden="true">2</span><span class="e" aria-hidden="true">✏️</span><span class="l">숙제하기</span><span class="go">눌러서 완료</span><span class="s" aria-hidden="true">⭐</span></button></li>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="3번 슈퍼팟" data-id="ev3" data-pts="10"><span class="n" aria-hidden="true">3</span><span class="e" aria-hidden="true">📱</span><span class="l">슈퍼팟</span><span class="go">눌러서 완료</span><span class="s" aria-hidden="true">⭐</span></button></li>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="4번 스마트올" data-id="ev4" data-pts="10"><span class="n" aria-hidden="true">4</span><span class="e" aria-hidden="true">💻</span><span class="l">스마트올</span><span class="go">눌러서 완료</span><span class="s" aria-hidden="true">⭐</span></button></li>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="5번 세수·양치하기" data-id="ev5" data-pts="10"><span class="n" aria-hidden="true">5</span><span class="e" aria-hidden="true">🪥</span><span class="l">세수·양치하기</span><span class="go">눌러서 완료</span><span class="s" aria-hidden="true">⭐</span></button></li>
+          <li><button class="rt rt-big" type="button" aria-pressed="false" aria-label="6번 책 2권 보기 · +30P" data-id="ev6" data-pts="30"><span class="n" aria-hidden="true">6</span><span class="e" aria-hidden="true">📚</span><span class="l">책 2권 보기</span><span class="lt">🪙 +30P</span><span class="go">눌러서 완료</span><span class="s" aria-hidden="true">⭐</span></button></li>
+        </ul>
+        <div class="cheer">🎉 오늘 할 일 다 했어요! 최고예요!</div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 🎁 포인트 상점 · 🎟️ 쿠폰함 (🎁 상점 탭에서만 보임) -->
+  <section class="shop" id="shop-view" aria-labelledby="shop-title" hidden>
+    <div class="shop-top">
+      <h2 class="shop-title" id="shop-title">🎁 포인트 상점</h2>
+      <p class="shop-note">모은 별로 선물 받기! 카드 아래 <b>내 이름 버튼</b>을 눌러요 · 500P = 1,000원</p>
+      <div class="banks">
+        <div class="bank" data-bank="hong" data-kid="hong" aria-label="홍박사 보유 포인트">
+          <span class="bk-ic" aria-hidden="true">🐶</span>
+          <span class="bk-l"><b>홍박사</b><span>보유 포인트</span></span>
+          <span class="bk-n"><b data-shop-total="hong">0</b><i>P</i></span>
+        </div>
+        <div class="bank" data-bank="seul" data-kid="seul" aria-label="슬 보유 포인트">
+          <span class="bk-ic" aria-hidden="true">🐱</span>
+          <span class="bk-l"><b>슬</b><span>보유 포인트</span></span>
+          <span class="bk-n"><b data-shop-total="seul">0</b><i>P</i></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rewards" id="rewards">
+      <article class="reward" data-reward="icecream" data-cost="300">
+        <span class="rw-e" aria-hidden="true">🍦</span>
+        <h3 class="rw-t">아이스크림</h3>
+        <p class="rw-d">소소한 간식</p>
+        <span class="rw-c"><b>300</b>P</span>
+        <div class="rw-btns">
+          <button class="rw-btn" type="button" data-buy="icecream" data-kid="hong">🐶 홍박사 교환</button>
+          <button class="rw-btn" type="button" data-buy="icecream" data-kid="seul">🐱 슬 교환</button>
+        </div>
+      </article>
+      <article class="reward" data-reward="screen" data-cost="400">
+        <span class="rw-e" aria-hidden="true">📺</span>
+        <h3 class="rw-t">주말 영상/게임 30분</h3>
+        <p class="rw-d">주말에 한 번</p>
+        <span class="rw-c"><b>400</b>P</span>
+        <div class="rw-btns">
+          <button class="rw-btn" type="button" data-buy="screen" data-kid="hong">🐶 홍박사 교환</button>
+          <button class="rw-btn" type="button" data-buy="screen" data-kid="seul">🐱 슬 교환</button>
+        </div>
+      </article>
+      <article class="reward" data-reward="mart" data-cost="500">
+        <span class="rw-e" aria-hidden="true">🏪</span>
+        <h3 class="rw-t">편의점 1,000원 간식</h3>
+        <p class="rw-d">직접 골라서</p>
+        <span class="rw-c"><b>500</b>P</span>
+        <div class="rw-btns">
+          <button class="rw-btn" type="button" data-buy="mart" data-kid="hong">🐶 홍박사 교환</button>
+          <button class="rw-btn" type="button" data-buy="mart" data-kid="seul">🐱 슬 교환</button>
+        </div>
+      </article>
+      <article class="reward" data-reward="gift" data-cost="1000">
+        <span class="rw-e" aria-hidden="true">🎁</span>
+        <h3 class="rw-t">2,000원 특별 보상</h3>
+        <p class="rw-d">일주일 완주 목표!</p>
+        <span class="rw-c"><b>1,000</b>P</span>
+        <div class="rw-btns">
+          <button class="rw-btn" type="button" data-buy="gift" data-kid="hong">🐶 홍박사 교환</button>
+          <button class="rw-btn" type="button" data-buy="gift" data-kid="seul">🐱 슬 교환</button>
+        </div>
+      </article>
+    </div>
+
+    <div class="coupon-box" aria-label="교환한 쿠폰함">
+      <div class="coupon-head">
+        <h3>🎟️ 교환한 쿠폰함</h3>
+        <span class="cp-hint">엄마가 사 준 뒤에 <b>사용 완료</b>를 눌러요 (부모님 확인)</span>
+        <button class="mini" type="button" id="coupon-notify" hidden>📱 엄마에게 알리기</button>
+      </div>
+      <ul class="coupons" id="coupons"></ul>
+      <p class="coupon-empty" id="coupon-empty">아직 교환한 쿠폰이 없어요 · 별 모아서 첫 쿠폰에 도전!</p>
+      <p class="coupon-tip">💡 아침 6개 · 저녁 6개(책 2권 +30P)를 다 하면 하루 180~190P · 일주일이면 1,000P를 넘어요!</p>
+    </div>
+  </section>
+</div>
+
+<div class="sheet" id="settings" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+  <div class="sheet-card">
+    <button class="mini sheet-close" type="button" id="settings-close" aria-label="닫기">✕</button>
+    <h2 id="settings-title">⚙️ 관리 · 부모님용</h2>
+    <p class="note">아이들이 잘못 눌러도 포인트가 사라지지 않게, 초기화는 여기에만 모아 두었어요.</p>
+    <div class="sheet-row">
+      <span class="who">🐶 홍박사</span>
+      <button class="mini btn-warn" type="button" data-reset="today" data-kid="hong">오늘 초기화</button>
+      <button class="mini btn-danger" type="button" data-reset="total" data-kid="hong">누적 리셋</button>
+    </div>
+    <div class="sheet-row">
+      <span class="who">🐱 슬</span>
+      <button class="mini btn-warn" type="button" data-reset="today" data-kid="seul">오늘 초기화</button>
+      <button class="mini btn-danger" type="button" data-reset="total" data-kid="seul">누적 리셋</button>
+    </div>
+
+    <div class="sheet-row">
+      <span class="who">🔔 정시 알람</span>
+      <button class="mini" type="button" data-alarm-test>🔔 알람 소리 테스트</button>
+    </div>
+    <p class="note">🔔 07:50 · 20:00 · 20:20 · 21:20 · 21:30 에 띵동 하고 알려줘요. 소리가 꺼져 있거나 터치 전이면 화면 배너만 15초 떠요.</p>
+
+    <div class="lock" id="lock-box" hidden>
+      <p class="q" id="lock-q">부모님 확인: 8 × 7 = ?</p>
+      <p class="note" id="lock-note">누적 포인트를 0으로 되돌립니다. 계산한 답을 넣어 주세요.</p>
+      <input id="lock-input" type="text" inputmode="numeric" autocomplete="off" aria-label="부모님 확인 답">
+      <p class="err" id="lock-err"></p>
+      <div class="sheet-row" style="background:transparent;border:0;padding:0">
+        <button class="mini btn-danger" type="button" id="lock-ok">확인</button>
+        <button class="mini" type="button" id="lock-cancel">취소</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 🔔 정시 알람 배너 (띵동 + 15초) -->
+<div class="alarm" id="alarm-banner" role="alert" aria-live="assertive" hidden>
+  <span class="alarm-ic" aria-hidden="true">🔔</span>
+  <p class="alarm-tx" id="alarm-tx"></p>
+  <button class="alarm-close" type="button" id="alarm-close" aria-label="알람 닫기">✕</button>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- 오늘 날짜 ---------- */
+  function kstNow(){
+    var n = new Date();
+    return new Date(n.getTime() + n.getTimezoneOffset() * 60000 + 9 * 3600000);
+  }
+  function pad(n){ return n < 10 ? '0' + n : '' + n; }
+  function dateKey(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+
+  var DAYS = ['일요일','월요일','화요일','수요일','목요일','금요일','토요일'];
+  var todayEl = document.getElementById('today');
+  var now0 = kstNow();
+  var TODAY = dateKey(now0);
+
+  function paintDate(d){
+    if(todayEl){
+      todayEl.textContent = d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + DAYS[d.getDay()];
+    }
+  }
+  paintDate(now0);
+
+  /* ---------- 모드 (아침 / 저녁) ---------- */
+  var body = document.body;
+  var modeBtns = Array.prototype.slice.call(document.querySelectorAll('.mode-btn'));
+  var currentMode = 'morning';
+  var manual = false;
+  var prevDone = { hong: 0, seul: 0 };
+
+  var COPY = {
+    morning: {
+      doc: 'ㅎ 후추의 아침 알림판',
+      rt: '아침 준비 체크',
+      hint: '눌러서 별 받기 · 08:00 전에 다 하면 +30P ⭐'
+    },
+    evening: {
+      doc: 'ㅎ 후추의 저녁 알림판',
+      rt: '저녁 할 일 체크',
+      hint: '눌러서 별 받기 · 6개 다 하면 +20P ⭐'
+    }
+  };
+
+  function setMode(m){
+    currentMode = (m === 'evening') ? 'evening' : 'morning';
+    body.classList.toggle('evening', currentMode === 'evening');
+    body.classList.toggle('morning', currentMode === 'morning');
+    modeBtns.forEach(function(b){
+      var on = b.dataset.mode === currentMode;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var c = COPY[currentMode];
+    document.title = c.doc;
+    var metaTheme = document.querySelector('meta[name="theme-color"]');
+    if(metaTheme) metaTheme.setAttribute('content', currentMode === 'evening' ? '#FFF7EE' : '#FFF9EE');
+    document.querySelectorAll('[data-rt-title]').forEach(function(el){ el.textContent = c.rt; });
+    document.querySelectorAll('[data-hint]').forEach(function(el){ el.textContent = c.hint; });
+    document.querySelectorAll('.rt-list').forEach(function(ul){
+      ul.hidden = ul.dataset.mode !== currentMode;
+    });
+    prevDone = { hong: 0, seul: 0 };
+    paintAll();
+    paintAppts();
+  }
+
+  modeBtns.forEach(function(b){
+    b.addEventListener('click', function(){
+      manual = true;
+      setMode(b.dataset.mode);
+    });
+  });
+
+  function autoMode(d){ return d.getHours() < 12 ? 'morning' : 'evening'; }
+  function minutesNow(d){ return d.getHours() * 60 + d.getMinutes(); }
+
+  /* ---------- 보기 전환 (전체 / 홍박사 / 슬 / 🎁 상점) ---------- */
+  var VIEW_KEY = 'hoochu-view-v1';
+  var boardEl = document.getElementById('board');
+  var shopEl = document.getElementById('shop-view');
+  var modeSwitchEl = document.getElementById('mode-switch');
+  var viewBtns = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  var currentView = 'all';
+
+  function setView(v, save){
+    if(v !== 'hong' && v !== 'seul' && v !== 'shop') v = 'all';
+    currentView = v;
+    if(boardEl) boardEl.dataset.view = v;
+    if(shopEl) shopEl.hidden = (v !== 'shop');
+    body.classList.toggle('shop-open', v === 'shop');
+    /* 🎁 상점 화면에서는 아침/저녁 보드가 없으니 ☀️ 아침 / 🌙 저녁 버튼도 숨긴다 */
+    if(modeSwitchEl) modeSwitchEl.hidden = (v === 'shop');
+    viewBtns.forEach(function(b){
+      var on = b.dataset.view === v;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if(v === 'shop' && states) paintShop();
+    paintPlan();          /* 화요일 단독 보기는 그 아이 귀가 시간으로 */
+    if(save){ try{ localStorage.setItem(VIEW_KEY, v); }catch(e){} }
+  }
+  viewBtns.forEach(function(b){
+    b.addEventListener('click', function(){ setView(b.dataset.view, true); });
+  });
+  try{
+    var savedView = localStorage.getItem(VIEW_KEY);
+    if(savedView) setView(savedView, false);
+  }catch(e){}
+
+  /* ---------- 오늘의 약속 한 줄 ---------- */
+  var APPT = [
+    { t: 410,  e: '📞', n: '06:40 모닝콜 영어', s: '5분 이상' },
+    { t: 1200, e: '🗣️', n: '20:00 저녁 영어',   s: '한 문장 10번 × 5문장' },
+    { t: 1220, e: '📺', n: '20:20 인물 한국사',  s: 'EBS2 4-2번' }
+  ];
+  var nextChip = document.getElementById('next-appt');
+
+  function paintAppts(){
+    if(!nextChip) return;
+    var nowM = minutesNow(kstNow());
+    var pick = null, live = false;
+    for(var i = 0; i < APPT.length; i++){
+      var a = APPT[i];
+      if(nowM >= a.t && nowM <= a.t + 25){ pick = a; live = true; break; }
+      if(nowM < a.t){ pick = a; break; }
+    }
+    nextChip.classList.remove('next', 'live', 'past');
+    if(!pick){
+      nextChip.classList.add('past');
+      nextChip.innerHTML = '<span class="e" aria-hidden="true">🌙</span><span class="b">오늘 약속은 다 끝! 내일 06:40</span>';
+      return;
+    }
+    nextChip.classList.add(live ? 'live' : 'next');
+    nextChip.innerHTML = '<span class="e" aria-hidden="true">' + pick.e + '</span>' +
+                         '<span class="b">' + pick.n + ' · ' + pick.s + '</span>';
+  }
+
+  /* ---------- 08:00 출발 카운트다운 ---------- */
+  var DEPART_MIN = 8 * 60;            /* 목표 08:00 (분)          */
+  var DEPART = 8 * 3600;              /* 목표 08:00 (초)          */
+  var LEAVE_END = 8 * 3600 + 20 * 60; /* 08:00~08:20 "지금 나가자" */
+  var BAR_START = 5 * 3600;           /* 진행 바 시작 05:00        */
+
+  function hhmm(d){ return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+
+  /* 시각(시/분/초)만 받아 배너 문구·상태·진행률을 정한다(테스트용 순수 함수)
+     fill: 05:00 → 0%, 08:00 → 100% 로 차오르는 진행률 */
+  function computeCountdown(h, mi, s){
+    var t = h * 3600 + mi * 60 + s;
+    var out = { cls: '', main: '', sub: '', fill: 0 };
+    var left, mm, ss;
+    if(t < BAR_START){                                  /* 00:00 ~ 04:59 새벽 */
+      out.cls = 'night';
+      left = DEPART - t;
+      out.main = '🌙 아직 새벽이에요 · 08:00 출발까지 <span class="num">' +
+                 Math.floor(left / 3600) + '시간 ' + Math.floor((left % 3600) / 60) + '분</span> 남았어요';
+      out.sub = '푹 자고, 아침에 다시 만나요!';
+      out.fill = 0;
+    } else if(t < DEPART){                              /* 05:00 ~ 07:59 */
+      left = DEPART - t;
+      mm = Math.floor(left / 60); ss = left % 60;
+      out.main = '🏫 08:00 출발까지 <span class="num">' + mm + '분 ' + pad(ss) + '초</span> 남았어요!';
+      out.fill = (t - BAR_START) / (DEPART - BAR_START) * 100;
+      if(left <= 180){
+        out.cls = 'urgent';
+        out.sub = '신발만 신으면 돼! 지금 바로 현관으로 🏃';
+      } else if(left <= 600){
+        out.cls = 'warn';
+        out.sub = '이제 정말 나갈 준비만! 가방·겉옷 챙기고 현관으로 🏃';
+      } else if(left <= 1800){
+        out.sub = '밥 다 먹고 양치하기! 이제 얼른얼른 🍚🪥';
+      } else {
+        out.sub = '이불 개기 → 세수·로션 → 아침밥 → 양치 → 가방·겉옷 순서로!';
+      }
+    } else if(t < LEAVE_END){                           /* 08:00 ~ 08:19 */
+      out.cls = 'urgent';
+      out.main = '🏃 지금 바로 나가자!<span class="cd-note">08:00 지남 · 08:15까지 꼭 출발!</span>';
+      out.sub = '가방·겉옷만 챙겨서 바로 현관으로!';
+      out.fill = 100;
+    } else if(t < 12 * 3600){                           /* 08:20 ~ 11:59 */
+      out.cls = 'done';
+      out.main = '🌤️ 오늘 아침 출발 시간이 지났어요';
+      out.sub = '내일은 08:00까지 나가요! 지금은 다 한 일만 체크해 둬요 ⭐';
+      out.fill = 100;
+    } else {                                            /* 12:00 ~ 23:59 */
+      out.cls = 'night';
+      out.main = '🌙 저녁 시간이에요';
+      out.sub = '내일 아침 08:00 출발! 지금은 저녁 보드로 확인해요';
+      out.fill = 0;
+    }
+    return out;
+  }
+
+  var statusBox = document.getElementById('status');
+  var cdMain = document.getElementById('cd-main');
+  var cdSub = document.getElementById('cd-sub');
+  var cdNow = document.getElementById('cd-now');
+  var cdFill = document.getElementById('cd-fill');
+  var cdBar = document.getElementById('cd-bar');
+  var runners = document.getElementById('runners');
+
+  function paintCountdown(){
+    if(!cdMain) return;
+    var d = kstNow();
+    var r = computeCountdown(d.getHours(), d.getMinutes(), d.getSeconds());
+    if(statusBox){
+      statusBox.className = 'status' + (r.cls ? ' ' + r.cls : '');
+    }
+    cdMain.innerHTML = r.main;
+    if(cdSub) cdSub.textContent = r.sub;
+    if(cdNow) cdNow.textContent = '지금 ' + hhmm(d);
+    var pct = Math.max(0, Math.min(100, r.fill));
+    if(cdFill) cdFill.style.width = pct.toFixed(1) + '%';
+    if(runners) runners.style.left = Math.max(1.5, Math.min(98.5, pct)).toFixed(1) + '%';
+    if(cdBar) cdBar.setAttribute('aria-valuenow', Math.round(pct));
+  }
+
+  /* ---------- 체크리스트 + 포인트 ---------- */
+  var KEYS = { hong: 'hoochu-board-hong-v2', seul: 'hoochu-board-seul-v2' };
+  var P_ITEM = 10, P_BONUS = 20, P_SUPER = 30;
+
+  /* 항목별 기본 포인트는 카드의 data-pts 에서 읽는다.
+     아침 6개 모두 10P · 저녁은 ⑤까지 10P, ⑥ 책 2권 보기만 30P
+     → 저녁 80P + 6개 완주 보너스 20P = 100P */
+  var PTS = { morning: {}, evening: {} };
+  (function initPts(){
+    ['morning', 'evening'].forEach(function(m){
+      var ul = document.querySelector('.rt-list[data-mode="' + m + '"]');
+      if(!ul) return;
+      Array.prototype.forEach.call(ul.querySelectorAll('.rt'), function(b){
+        var p = parseInt(b.getAttribute('data-pts'), 10);
+        PTS[m][b.dataset.id] = (p > 0) ? p : P_ITEM;
+      });
+    });
+  })();
+
+  function ptsOf(mode, id){
+    var t = PTS[mode] || {};
+    var p = t[id];
+    return (typeof p === 'number' && p > 0) ? p : P_ITEM;
+  }
+  function modeTotal(mode){ return Object.keys(PTS[mode] || {}).length; }
+  /* 저장된 체크 상태를 지금 카드 목록에 맞춘다.
+     항목 id 가 바뀌었거나(예전 저녁 e1~e7) 없는 id 가 남아 있으면 버리고,
+     다 채우지 못한 모드의 보너스도 함께 버려 오늘 포인트가 어긋나지 않게 한다. */
+  function cleanState(st){
+    ['morning', 'evening'].forEach(function(m){
+      var ids = Object.keys(PTS[m] || {});
+      if(!ids.length) return;
+      var b = st[m] || {}, keep = {};
+      ids.forEach(function(id){ if(b[id]) keep[id] = true; });
+      st[m] = keep;
+      var all = ids.every(function(id){ return !!keep[id]; });
+      if(!all && st.bonus) delete st.bonus[m];
+    });
+    return st;
+  }
+
+  /* 보너스는 숫자(0/20/30)로 저장. 예전 저장값(true)은 기본 +20P로 읽는다. */
+  function normBonus(raw){
+    var out = {};
+    if(!raw || typeof raw !== 'object') return out;
+    ['morning', 'evening'].forEach(function(m){
+      var x = raw[m];
+      if(typeof x === 'number' && x > 0) out[m] = x;
+      else if(x === true) out[m] = P_BONUS;
+    });
+    return out;
+  }
+  function bonusOf(st, mode){
+    var b = (st && st.bonus) ? st.bonus[mode] : 0;
+    return (typeof b === 'number' && b > 0) ? b : 0;
+  }
+  function bonusSum(st){ return bonusOf(st, 'morning') + bonusOf(st, 'evening'); }
+  /* 아침 6개를 다 채운 순간이 08:00 전이면 슈퍼 보너스 +30P, 그 뒤면 +20P */
+  function bonusValue(mode, nowMin){
+    if(mode === 'morning') return nowMin < DEPART_MIN ? P_SUPER : P_BONUS;
+    return P_BONUS;
+  }
+
+  function load(kid){
+    try{
+      var v = JSON.parse(localStorage.getItem(KEYS[kid]) || '{}');
+      if(!v || typeof v !== 'object') v = {};
+      var total = (typeof v.total === 'number' && v.total > 0) ? Math.floor(v.total) : 0;
+      if(v.date !== TODAY){
+        return cleanState({ date: TODAY, total: total, morning: {}, evening: {}, bonus: {} });
+      }
+      return cleanState({ date: v.date, total: total, morning: v.morning || {}, evening: v.evening || {}, bonus: normBonus(v.bonus) });
+    }catch(e){
+      return { date: TODAY, total: 0, morning: {}, evening: {}, bonus: {} };
+    }
+  }
+  function save(kid, st){
+    try{ localStorage.setItem(KEYS[kid], JSON.stringify(st)); }catch(e){}
+  }
+
+  var states = { hong: load('hong'), seul: load('seul') };
+
+  function listOf(kid, mode){ return kid.querySelector('.rt-list[data-mode="' + mode + '"]'); }
+  function idsOf(list){
+    return Array.prototype.slice.call(list.querySelectorAll('.rt')).map(function(b){ return b.dataset.id; });
+  }
+  function countDone(st, mode){
+    var b = st[mode] || {}, n = 0;
+    Object.keys(b).forEach(function(k){ if(b[k]) n++; });
+    return n;
+  }
+  /* 체크된 항목의 기본 포인트 합 (책 2권은 30P) */
+  function ptsDone(st, mode){
+    var b = st[mode] || {}, sum = 0;
+    Object.keys(b).forEach(function(k){ if(b[k]) sum += ptsOf(mode, k); });
+    return sum;
+  }
+  function todayPoints(st){
+    return ptsDone(st, 'morning') + ptsDone(st, 'evening') + bonusSum(st);
+  }
+
+  function paintStars(kid, done, total){
+    var box = kid.querySelector('[data-stars]');
+    if(!box) return;
+    if(box.children.length !== total){
+      var html = '';
+      for(var i = 0; i < total; i++){ html += '<span class="star">★</span>'; }
+      box.innerHTML = html;
+    }
+    var stars = box.children;
+    for(var j = 0; j < stars.length; j++){
+      stars[j].classList.toggle('on', j < done);
+    }
+  }
+
+  function paintKid(kid){
+    var key = kid.dataset.kid;
+    var st = states[key];
+    var list = listOf(kid, currentMode);
+    if(!list) return;
+    var bucket = st[currentMode] || (st[currentMode] = {});
+    var buttons = Array.prototype.slice.call(list.querySelectorAll('.rt'));
+    var done = 0;
+    buttons.forEach(function(b){
+      var on = !!bucket[b.dataset.id];
+      b.classList.toggle('done', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      var go = b.querySelector('.go');
+      if(go) go.textContent = on ? '✅ 완료! +' + ptsOf(currentMode, b.dataset.id) + 'P' : '눌러서 완료';
+      if(on) done++;
+    });
+    paintStars(kid, done, buttons.length);
+
+    var cnt = kid.querySelector('[data-cnt]');
+    if(cnt) cnt.textContent = done + ' / ' + buttons.length;
+    kid.classList.toggle('all-done', buttons.length > 0 && done === buttons.length);
+
+    var todayEl2 = kid.querySelector('[data-today]');
+    if(todayEl2) todayEl2.textContent = todayPoints(st);
+    var totalEl = kid.querySelector('[data-total]');
+    if(totalEl) totalEl.textContent = st.total;
+
+    var badge = kid.querySelector('[data-badge]');
+    if(badge){
+      var bm = bonusOf(st, 'morning'), be = bonusOf(st, 'evening');
+      var bsum = bm + be;
+      badge.hidden = bsum <= 0;
+      if(bsum > 0){
+        if(bm >= P_SUPER) badge.textContent = '🏅 일찍 준비 슈퍼 보너스 +' + bm + 'P';
+        else if(bm > 0 && be > 0) badge.textContent = '🏅 보너스 +' + bsum + 'P';
+        else badge.textContent = '🏅 완료 보너스 +' + bsum + 'P';
+      }
+    }
+
+    var cheerBox = kid.querySelector('.cheer');
+    if(cheerBox){
+      var cv = bonusOf(st, currentMode);
+      if(cv >= P_SUPER) cheerBox.innerHTML = '🏅 일찍 준비 슈퍼 보너스 +' + cv + 'P! 08:00 전에 다 끝냈어요! 최고예요!';
+      else if(cv > 0) cheerBox.innerHTML = '🏅 완료 보너스 +' + cv + 'P! 오늘 할 일 다 했어요!';
+      else cheerBox.innerHTML = '🎉 오늘 할 일 다 했어요! 최고예요!';
+    }
+
+    var prev = prevDone[key] || 0;
+    if(done > prev){
+      var star = kid.querySelectorAll('[data-stars] .star')[done - 1];
+      if(star){ star.classList.remove('pop'); void star.offsetWidth; star.classList.add('pop'); }
+    }
+    prevDone[key] = done;
+  }
+
+  /* ---------- 저녁 안내 바 ---------- */
+  var evePoints = document.getElementById('eve-points');
+  var eveSub = document.getElementById('eve-sub');
+  var eveFill = document.getElementById('eve-fill');
+  var eveBar = document.getElementById('eve-bar');
+  var eveRunners = document.getElementById('eve-runners');
+
+  function paintEveBanner(){
+    var h = states.hong, s = states.seul;
+    var hd = countDone(h, 'evening'), sd = countDone(s, 'evening');
+    var evTotal = modeTotal('evening') || 6;
+    var pct = Math.round((hd + sd) / (evTotal * 2) * 100);
+    if(eveFill) eveFill.style.width = pct + '%';
+    if(eveRunners) eveRunners.style.left = Math.max(1.5, Math.min(98.5, pct)) + '%';
+    if(eveBar) eveBar.setAttribute('aria-valuenow', pct);
+    if(evePoints){
+      evePoints.innerHTML = '<span class="e" aria-hidden="true">🐶</span><span class="b">' +
+        todayPoints(h) + 'P</span> · <span class="e" aria-hidden="true">🐱</span><span class="b">' +
+        todayPoints(s) + 'P</span>';
+    }
+    if(eveSub){
+      var tail = (hd === evTotal && sd === evTotal) ? '둘 다 ' + evTotal + '개 완주! 최고야 🎉' : '밤 약속 지키고 별도 모으자! 💪';
+      eveSub.textContent = '저녁 할 일 ' + hd + ' + ' + sd + ' / ' + (evTotal * 2) + ' · ' + tail;
+    }
+  }
+
+  /* ---------- 요일별 귀가 시간 & 저녁 타임라인 ---------- */
+  var PLAN_MONFRI = '🏠 17:30 귀가 → 정리·숙제·공부 → 20:00 영어 · 20:20 한국사 → 세수·양치·책 2권 → 21:30 누워서 성경 읽기 📖';
+  var PLAN_TUE = '🏠 슬 17:30 · 홍박사 18:30 귀가 → 저녁·숙제 먼저 → 20:00 영어 · 20:20 한국사 → 책 2권 → 21:30 성경 읽기 📖';
+  var PLAN_TUE_KID = {
+    hong: '🏠 홍박사 18:30 귀가 → 저녁·숙제 먼저 → 20:00 영어 · 20:20 한국사 → 책 2권 → 21:30 성경 읽기 📖',
+    seul: '🏠 슬 17:30 귀가 → 저녁·숙제 먼저 → 20:00 영어 · 20:20 한국사 → 책 2권 → 21:30 성경 읽기 📖'
+  };
+  var PLAN_WEDTHU = '🏠 19:30 귀가 → 정리·저녁 먼저 → 20:00 영어 · 20:20 한국사 → 20:40 숙제·공부·책 2권 → 21:30 성경 읽기 📖';
+  var PLAN_WEEKEND = '🌤️ 주말! 공부·책 2권 마치고 21:30 누워서 성경 읽기 📖';
+  var evePlanEl = document.getElementById('eve-plan');
+
+  /* hol = 0(일) … 6(토). 화요일은 아이마다 귀가 시간이 달라 단독 보기에서 그 아이 것으로 */
+  function planOf(day, view){
+    if(day === 0 || day === 6) return PLAN_WEEKEND;
+    if(day === 2) return (view === 'hong' || view === 'seul') ? PLAN_TUE_KID[view] : PLAN_TUE;
+    if(day === 3 || day === 4) return PLAN_WEDTHU;
+    return PLAN_MONFRI;                       /* 월요일·금요일 */
+  }
+  function paintPlan(){
+    if(!evePlanEl) return;
+    var day = kstNow().getDay();
+    evePlanEl.dataset.day = day;
+    evePlanEl.textContent = planOf(day, currentView);
+  }
+
+  function paintAll(){
+    document.querySelectorAll('.kid').forEach(paintKid);
+    paintEveBanner();
+    paintPlan();
+  }
+
+  function bump(kid){
+    var el = kid.querySelector('.pt-today');
+    if(!el) return;
+    el.classList.remove('bump');
+    void el.offsetWidth;
+    el.classList.add('bump');
+  }
+
+  function gain(btn, delta){
+    var s = document.createElement('span');
+    s.className = 'gain' + (delta < 0 ? ' minus' : '');
+    s.textContent = (delta > 0 ? '+' : '') + delta + 'P';
+    btn.appendChild(s);
+    setTimeout(function(){ if(s.parentNode) s.parentNode.removeChild(s); }, 900);
+  }
+
+  function burst(btn){
+    var glyphs = ['⭐','✨','🌟','💫'];
+    for(var i = 0; i < 4; i++){
+      (function(i){
+        var s = document.createElement('span');
+        s.className = 'spark';
+        s.textContent = glyphs[i % glyphs.length];
+        var dx = (i % 2 === 0 ? 1 : -1) * (18 + Math.random() * 22);
+        var dy = -28 - Math.random() * 26;
+        s.style.setProperty('--dx', dx + 'px');
+        s.style.setProperty('--dy', dy + 'px');
+        btn.appendChild(s);
+        setTimeout(function(){ if(s.parentNode) s.parentNode.removeChild(s); }, 820);
+      })(i);
+    }
+  }
+
+  /* ---------- 효과음 (Web Audio API · 외부 파일 없음) ---------- */
+  var SND_KEY = 'hoochu-sound-v1';
+  var soundOn = true;
+  try{ soundOn = localStorage.getItem(SND_KEY) !== 'off'; }catch(e){ soundOn = true; }
+
+  var actx = null, master = null;
+
+  /* 사용자 클릭(제스처) 안에서 호출해야 iOS Safari 에서도 소리가 난다 */
+  function audioReady(){
+    try{
+      if(!actx){
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if(!AC) return null;
+        actx = new AC();
+        master = actx.createGain();
+        master.gain.value = 0.45;
+        master.connect(actx.destination);
+      }
+      if(actx.state === 'suspended' && actx.resume){
+        try{ actx.resume(); }catch(e){}
+      }
+      return actx;
+    }catch(e){ actx = null; master = null; return null; }
+  }
+
+  function tone(ctx, when, freq, dur, opt){
+    opt = opt || {};
+    try{
+      var osc = ctx.createOscillator();
+      var g = ctx.createGain();
+      osc.type = opt.type || 'sine';
+      osc.frequency.setValueAtTime(freq, when);
+      if(opt.to) osc.frequency.exponentialRampToValueAtTime(opt.to, when + dur);
+      var peak = (opt.gain === undefined) ? 0.16 : opt.gain;
+      var atk = opt.attack || 0.008;
+      g.gain.setValueAtTime(0.0001, when);
+      g.gain.exponentialRampToValueAtTime(peak, when + atk);
+      g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+      osc.connect(g);
+      g.connect(master);
+      osc.start(when);
+      osc.stop(when + dur + 0.03);
+      return true;
+    }catch(e){ return false; }
+  }
+
+  /* 할 일 하나 끝: 띠링~ 두 음 아르페지오 (B5 → E6) + 반짝 배음 */
+  function playCoin(){
+    if(!soundOn) return false;
+    var c = audioReady();
+    if(!c) return false;
+    var t0 = c.currentTime + 0.01;
+    tone(c, t0, 987.77, 0.11, { type: 'triangle', gain: 0.20 });
+    tone(c, t0 + 0.07, 1318.51, 0.34, { type: 'triangle', gain: 0.18 });
+    tone(c, t0 + 0.07, 2637.02, 0.17, { type: 'sine', gain: 0.05 });
+    tone(c, t0 + 0.16, 3951.07, 0.13, { type: 'sine', gain: 0.03 });
+    return true;
+  }
+
+  /* 한 모드 전부 완료: 축하 팡파레 화음 (도-미-솔-도 → 도장 화음) */
+  function playFanfare(delay){
+    if(!soundOn) return false;
+    var c = audioReady();
+    if(!c) return false;
+    var t0 = c.currentTime + 0.03 + (delay || 0);
+    var run = [523.25, 659.25, 783.99, 1046.50];
+    for(var i = 0; i < run.length; i++){
+      tone(c, t0 + i * 0.10, run[i], 0.30, { type: 'triangle', gain: 0.17 });
+      tone(c, t0 + i * 0.10, run[i] * 2, 0.16, { type: 'sine', gain: 0.05 });
+    }
+    var tc = t0 + 0.46;
+    var chord = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+    for(var k = 0; k < chord.length; k++){
+      tone(c, tc, chord[k], 1.10 - k * 0.06, { type: 'triangle', gain: 0.10 });
+    }
+    tone(c, tc, 2093.00, 0.60, { type: 'sine', gain: 0.04 });
+    tone(c, tc, 1567.98, 0.75, { type: 'sine', gain: 0.045, to: 3135.96 });
+    return true;
+  }
+
+  /* 소리 켤 때 확인음 */
+  function playToggle(){
+    if(!soundOn) return false;
+    var c = audioReady();
+    if(!c) return false;
+    var t0 = c.currentTime + 0.01;
+    tone(c, t0, 880.00, 0.13, { type: 'triangle', gain: 0.16 });
+    tone(c, t0 + 0.07, 1318.51, 0.20, { type: 'triangle', gain: 0.12 });
+    return true;
+  }
+
+  var sndBtn = document.getElementById('sound-toggle');
+  function paintSound(){
+    if(!sndBtn) return;
+    var ic = sndBtn.querySelector('.snd-ic');
+    var tx = sndBtn.querySelector('.snd-tx');
+    sndBtn.classList.toggle('on', soundOn);
+    sndBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+    sndBtn.setAttribute('aria-label', soundOn ? '효과음 끄기' : '효과음 켜기');
+    sndBtn.setAttribute('title', soundOn ? '효과음 끄기' : '효과음 켜기');
+    if(ic) ic.textContent = soundOn ? '🔊' : '🔇';
+    if(tx) tx.textContent = soundOn ? '효과음' : '소리 꺼짐';
+  }
+  if(sndBtn){
+    sndBtn.addEventListener('click', function(){
+      soundOn = !soundOn;
+      try{ localStorage.setItem(SND_KEY, soundOn ? 'on' : 'off'); }catch(e){}
+      paintSound();
+      if(soundOn) playToggle();
+    });
+  }
+  paintSound();
+
+  /* ---------- 🔔 정시 알람 (띵동) : 하루 한 번씩 ---------- */
+  var ALARM_KEY = 'hoochu-alarms-v1';
+  var ALARM_MS = 15000;                 /* 배너가 떠 있는 시간 */
+  var ALARMS = [
+    { k: '0750', t: 7 * 60 + 50,  snd: 'bright', msg: '🏫 출발 10분 전! 가방·겉옷 챙기고 나갈 준비해요!' },
+    { k: '2000', t: 20 * 60,      snd: 'door',   msg: '📞 저녁 전화영어 시간이에요! (한 문장 10번 × 5문장)' },
+    { k: '2020', t: 20 * 60 + 20, snd: 'door',   msg: '📺 EBS2(4-2번) 인물 한국사 시작할 시간이에요!' },
+    { k: '2120', t: 21 * 60 + 20, snd: 'cozy',   msg: '🛏️ 잘 준비 시간! 세수·양치하고 잠옷 입어요!' },
+    { k: '2130', t: 21 * 60 + 30, snd: 'bell',   msg: '📖 9시 30분! 이제 누워서 성경 읽을 시간이에요!' }
+  ];
+  var alarmBanner = document.getElementById('alarm-banner');
+  var alarmTx = document.getElementById('alarm-tx');
+  var alarmCloseBtn = document.getElementById('alarm-close');
+  var alarmTimer = 0;
+  var alarmFired = {};
+  try{
+    var af0 = JSON.parse(localStorage.getItem(ALARM_KEY) || '{}');
+    if(af0 && typeof af0 === 'object') alarmFired = af0;
+  }catch(e){ alarmFired = {}; }
+
+  /* 차임벨: bright(경쾌 2음) · door(띵동) · cozy(포근 3음) · bell(포근한 종소리) */
+  function playAlarmChime(kind, force, delay){
+    if(!force && !soundOn) return false;
+    var c = force ? audioReady() : ((actx && actx.state !== 'suspended') ? actx : null);
+    if(!c) return false;
+    var t0 = c.currentTime + 0.02 + (delay || 0);
+    if(kind === 'bright'){
+      tone(c, t0, 1318.51, 0.16, { type: 'triangle', gain: 0.18 });
+      tone(c, t0 + 0.14, 1760.00, 0.42, { type: 'triangle', gain: 0.16 });
+      tone(c, t0 + 0.14, 3520.00, 0.16, { type: 'sine', gain: 0.035 });
+    } else if(kind === 'door'){
+      tone(c, t0, 1046.50, 0.30, { type: 'triangle', gain: 0.18 });
+      tone(c, t0 + 0.30, 783.99, 0.58, { type: 'triangle', gain: 0.16 });
+      tone(c, t0 + 0.30, 1567.98, 0.22, { type: 'sine', gain: 0.04 });
+    } else if(kind === 'cozy'){
+      tone(c, t0, 659.25, 0.50, { type: 'sine', gain: 0.16 });
+      tone(c, t0 + 0.22, 783.99, 0.52, { type: 'sine', gain: 0.14 });
+      tone(c, t0 + 0.44, 1046.50, 0.95, { type: 'sine', gain: 0.12 });
+      tone(c, t0 + 0.44, 1567.98, 0.55, { type: 'sine', gain: 0.035 });
+    } else {
+      tone(c, t0, 392.00, 1.60, { type: 'sine', gain: 0.13 });
+      tone(c, t0 + 0.02, 587.33, 1.30, { type: 'sine', gain: 0.09 });
+      tone(c, t0 + 0.05, 783.99, 1.10, { type: 'sine', gain: 0.07 });
+      tone(c, t0 + 0.08, 1174.66, 0.70, { type: 'sine', gain: 0.03 });
+      tone(c, t0 + 0.60, 261.63, 1.20, { type: 'sine', gain: 0.06 });
+    }
+    return true;
+  }
+
+  function hideAlarm(){
+    if(alarmBanner) alarmBanner.hidden = true;
+    try{ clearTimeout(alarmTimer); }catch(e){}
+    alarmTimer = 0;
+  }
+  function showAlarm(msg){
+    if(!alarmBanner) return;
+    if(alarmTx) alarmTx.textContent = msg;
+    alarmBanner.hidden = false;
+    alarmBanner.classList.remove('show');
+    void alarmBanner.offsetWidth;
+    alarmBanner.classList.add('show');
+    try{ clearTimeout(alarmTimer); }catch(e){}
+    alarmTimer = setTimeout(hideAlarm, ALARM_MS);
+  }
+  function fireAlarm(a){
+    showAlarm(a.msg);
+    playAlarmChime(a.snd);
+    alarmFired[a.k] = dateKey(kstNow());
+    try{ localStorage.setItem(ALARM_KEY, JSON.stringify(alarmFired)); }catch(e){}
+  }
+  /* 정시 그 분에 울린다. 타이머가 잠깐 멈췄다 깨어난 경우를 위해 2분까지는 따라 잡는다.
+     같은 날 같은 알람은 저장해 두고 한 번만 울린다(새로 고쳐도 다시 울리지 않음). */
+  function checkAlarms(){
+    var d = kstNow();
+    var day = dateKey(d);
+    var nowMin = d.getHours() * 60 + d.getMinutes();
+    for(var i = 0; i < ALARMS.length; i++){
+      var a = ALARMS[i];
+      var late = nowMin - a.t;
+      if(late >= 0 && late <= 2 && alarmFired[a.k] !== day) fireAlarm(a);
+    }
+  }
+  if(alarmCloseBtn) alarmCloseBtn.addEventListener('click', hideAlarm);
+
+  /* 부모님용 미리 듣기: 네 가지 차임벨을 차례로 */
+  var alarmTestBtn = document.querySelector('[data-alarm-test]');
+  if(alarmTestBtn) alarmTestBtn.addEventListener('click', function(){
+    var kinds = ['bright', 'door', 'cozy', 'bell'];
+    for(var i = 0; i < kinds.length; i++) playAlarmChime(kinds[i], true, i * 0.95);
+    toast('🔔 알람 소리 4가지를 차례로 들려줬어요');
+  });
+
+  /* ---------- 안내 토스트 ---------- */
+  var toastEl = document.getElementById('toast'), toastTimer = 0;
+  function toast(msg){
+    if(!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.hidden = false;
+    try{ clearTimeout(toastTimer); }catch(e){}
+    toastTimer = setTimeout(function(){ if(toastEl) toastEl.hidden = true; }, 4200);
+  }
+
+  /* ---------- 전체화면 ---------- */
+  var fsBtn = document.getElementById('fs-toggle');
+  function fsRoot(){ return document.documentElement || null; }
+  function fsActive(){ return document.fullscreenElement || document.webkitFullscreenElement || null; }
+
+  function paintFs(){
+    if(!fsBtn) return;
+    var on = !!fsActive();
+    fsBtn.classList.toggle('on', on);
+    fsBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    fsBtn.setAttribute('aria-label', on ? '전체화면 나가기' : '전체화면');
+    fsBtn.setAttribute('title', on ? '전체화면 나가기' : '전체화면');
+    var tx = fsBtn.querySelector('.fs-tx');
+    if(tx) tx.textContent = on ? '나가기' : '전체화면';
+  }
+
+  function enterFs(){
+    var el = fsRoot();
+    var fn = el && (el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen);
+    if(!fn){
+      toast('이 화면엔 전체화면 버튼이 없어요 · 태블릿·PC 브라우저에서 눌러 주세요!');
+      return;
+    }
+    try{
+      var p = fn.call(el);
+      if(p && p.then){
+        p.then(paintFs).catch(function(){
+          toast('전체화면이 막혔어요 · 브라우저 메뉴에서 "홈 화면에 추가" 해 보세요!');
+        });
+      } else {
+        paintFs();
+      }
+    }catch(e){
+      toast('전체화면이 막혔어요 · 브라우저 메뉴에서 "홈 화면에 추가" 해 보세요!');
+    }
+  }
+  function exitFs(){
+    var fn = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+    if(!fn) return;
+    try{
+      var p = fn.call(document);
+      if(p && p.then) p.then(paintFs).catch(function(){});
+    }catch(e){}
+  }
+  if(fsBtn){
+    fsBtn.addEventListener('click', function(){
+      if(fsActive()) exitFs(); else enterFs();
+      paintFs();
+    });
+  }
+  document.addEventListener('fullscreenchange', paintFs);
+  document.addEventListener('webkitfullscreenchange', paintFs);
+  paintFs();
+
+  /* ---------- 동전이 저금통으로 날아가 쏙 ---------- */
+  var COIN_MS = 720;
+
+  function rectOf(el){
+    if(!el || typeof el.getBoundingClientRect !== 'function') return null;
+    var r = el.getBoundingClientRect();
+    if(!r) return null;
+    return { left: r.left, top: r.top, width: r.width, height: r.height };
+  }
+  function calmMotion(){
+    try{
+      return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    }catch(e){ return false; }
+  }
+  function popPiggy(kid){
+    var p = kid ? kid.querySelector('[data-piggy]') : null;
+    if(!p) return;
+    p.classList.remove('land');
+    void p.offsetWidth;
+    p.classList.add('land');
+  }
+
+  /* fromEl(누른 카드) → 그 아이의 오늘 포인트(저금통)로 동전을 보낸다.
+     동전이 도착하면 포인트 박스가 통통 튀고 🐷 가 반짝인다. */
+  function carryCoin(kid, fromEl, big, pts){
+    var box = kid.querySelector('.pt-today') || kid.querySelector('[data-today]');
+    var from = rectOf(fromEl), to = rectOf(box);
+    var landed = false, coin = null;
+
+    function land(){
+      if(landed) return;
+      landed = true;
+      if(coin && coin.parentNode) coin.parentNode.removeChild(coin);
+      coin = null;
+      bump(kid);
+      popPiggy(kid);
+    }
+
+    var ok = !calmMotion() && from && to && document.body &&
+             typeof document.createElement === 'function';
+    if(ok){
+      try{
+        coin = document.createElement('span');
+        coin.className = 'coin' + (big ? ' big' : '');
+        coin.textContent = '🪙 +' + (pts || P_ITEM) + 'P';
+        coin.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(coin);
+        if(typeof coin.animate !== 'function') throw new Error('no waapi');
+
+        var sx = from.left + from.width / 2;
+        var sy = from.top + from.height / 2;
+        var tx = to.left + to.width / 2;
+        var ty = to.top + to.height / 2;
+        var dx = tx - sx, dy = ty - sy;
+        var cx = dx * 0.5;                                   /* 살짝 포물선 */
+        var cy = dy * 0.5 - Math.max(46, Math.min(120, Math.abs(dy) * 0.35 + 40));
+
+        coin.style.left = sx + 'px';
+        coin.style.top = sy + 'px';
+
+        var frames = [], N = 9;
+        for(var i = 0; i <= N; i++){
+          var t = i / N, mt = 1 - t;
+          var px = 2 * mt * t * cx + t * t * dx;
+          var py = 2 * mt * t * cy + t * t * dy;
+          var sc = (i === 0) ? 1 : (t < 0.25 ? 1.14 : 1.14 - 0.64 * t);
+          frames.push({
+            offset: t,
+            opacity: (t >= 0.94) ? 0.12 : 1,
+            transform: 'translate(-50%,-50%) translate3d(' + px.toFixed(1) + 'px,' +
+                       py.toFixed(1) + 'px,0) scale(' + sc.toFixed(3) + ') rotate(' +
+                       (-8 + 16 * t).toFixed(1) + 'deg)'
+          });
+        }
+
+        var anim = coin.animate(frames, {
+          duration: COIN_MS,
+          easing: 'cubic-bezier(.34,.62,.34,1)',
+          fill: 'forwards'
+        });
+        if(anim) anim.onfinish = function(){ land(); };
+        setTimeout(land, COIN_MS + 140);
+        return;
+      }catch(e){
+        if(coin && coin.parentNode){
+          try{ coin.parentNode.removeChild(coin); }catch(e2){}
+        }
+        coin = null;
+      }
+    }
+    land();   /* 애니메이션을 못 쓰는 환경: 바로 도착 처리 */
+  }
+
+  document.querySelectorAll('.kid').forEach(function(kid){
+    var key = kid.dataset.kid;
+    var st = states[key];
+    var cheer = kid.querySelector('.cheer');
+    if(cheer) cheer.innerHTML = '🏅 보너스 +20P! 오늘 할 일 다 했어요!';
+
+    kid.querySelectorAll('.rt-list .rt').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var mode = currentMode;
+        var list = listOf(kid, mode);
+        if(!list) return;
+        var bucket = st[mode] || (st[mode] = {});
+        var id = btn.dataset.id;
+        var wasDone = !!bucket[id];
+        var pts = ptsOf(mode, id);
+        var delta;
+
+        if(wasDone){ delete bucket[id]; delta = -pts; }
+        else { bucket[id] = true; delta = pts; }
+
+        var ids = idsOf(list);
+        var allNow = ids.length > 0 && ids.every(function(x){ return !!bucket[x]; });
+        var hadBonus = bonusOf(st, mode);
+
+        var earnedBonus = 0;
+        if(allNow && !hadBonus){
+          var nowD = kstNow();
+          var bv = bonusValue(mode, nowD.getHours() * 60 + nowD.getMinutes());
+          st.bonus[mode] = bv;
+          delta += bv;
+          earnedBonus = bv;
+        }
+        if(!allNow && hadBonus){ delete st.bonus[mode]; delta -= hadBonus; }
+
+        st.total = Math.max(0, (st.total || 0) + delta);
+        st.date = TODAY;
+        save(key, st);
+
+        paintKid(kid);
+        paintEveBanner();
+        gain(btn, delta);
+        if(!wasDone && delta > 0){
+          burst(btn);
+          carryCoin(kid, btn, earnedBonus > 0, pts);   /* 저금통으로 쏙 + 도착하면 통통 */
+          playCoin();
+          if(earnedBonus > 0) playFanfare(0.17);   /* 동전 소리 뒤에 팡파레가 이어지게 */
+        } else {
+          bump(kid);
+        }
+      });
+    });
+  });
+
+  /* 오늘 초기화 / 누적 리셋 (부모님 확인) */
+  var sheet = document.getElementById('settings');
+  var gearBtn = document.getElementById('gear-toggle');
+  var sheetClose = document.getElementById('settings-close');
+  var lockBox = document.getElementById('lock-box');
+  var lockQ = document.getElementById('lock-q');
+  var lockNote = document.getElementById('lock-note');
+  var lockInput = document.getElementById('lock-input');
+  var lockErr = document.getElementById('lock-err');
+  var lockOk = document.getElementById('lock-ok');
+  var lockCancel = document.getElementById('lock-cancel');
+  var lockJob = null, lockAnswer = 0;
+
+  function kidName(k){ return k === 'seul' ? '슬' : '홍박사'; }
+  /* 조사까지 자연스럽게: 슬은/슬이가, 홍박사는/홍박사가 */
+  function kidTopic(k){ return k === 'seul' ? '슬은' : '홍박사는'; }
+  function kidSubject(k){ return k === 'seul' ? '슬이가' : '홍박사가'; }
+
+  function closeLock(){
+    if(lockBox) lockBox.hidden = true;
+    if(lockErr) lockErr.textContent = '';
+    lockJob = null;
+  }
+  function openSheet(){
+    if(!sheet) return;
+    closeLock();
+    sheet.hidden = false;
+  }
+  function closeSheet(){
+    if(!sheet) return;
+    closeLock();
+    sheet.hidden = true;
+  }
+  /* 부모님 잠금: 곱셉 문제의 답을 넣어야 리셋·쿠폰 사용 완료가 된다 */
+  function askLock(job, note){
+    var pairs = [[8,7],[6,9],[7,8],[9,6],[7,7],[8,8],[6,8]];
+    var p = pairs[Math.floor(Math.random() * pairs.length)];
+    lockJob = job || null;
+    lockAnswer = p[0] * p[1];
+    if(lockQ) lockQ.textContent = '부모님 확인: ' + p[0] + ' × ' + p[1] + ' = ?';
+    if(lockNote) lockNote.textContent = note || '계산한 답을 넣어 주세요.';
+    if(lockErr) lockErr.textContent = '';
+    if(lockInput){ lockInput.value = ''; try{ lockInput.focus(); }catch(e){} }
+    if(lockBox) lockBox.hidden = false;
+  }
+
+  function doReset(kid, kind){
+    var st = states[kid];
+    if(!st) return;
+    if(kind === 'today'){
+      var tp = todayPoints(st);
+      st.morning = {}; st.evening = {}; st.bonus = {};
+      st.total = Math.max(0, (st.total || 0) - tp);
+    } else {
+      st.morning = {}; st.evening = {}; st.bonus = {};
+      st.total = 0;
+    }
+    st.date = TODAY;
+    save(kid, st);
+    prevDone[kid] = 0;
+    paintAll();
+    paintShop();
+  }
+
+  if(gearBtn) gearBtn.addEventListener('click', function(){
+    if(sheet && !sheet.hidden) closeSheet(); else openSheet();
+  });
+  if(sheetClose) sheetClose.addEventListener('click', closeSheet);
+  if(sheet) sheet.addEventListener('click', function(e){
+    if(e.target === sheet) closeSheet();
+  });
+  if(lockCancel) lockCancel.addEventListener('click', closeLock);
+
+  document.querySelectorAll('[data-reset]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var key = btn.dataset.kid;
+      if(!key) return;
+      if(btn.dataset.reset === 'today'){
+        if(!window.confirm(kidName(key) + ' 오늘 체크한 것과 오늘 모은 포인트를 지울까요?\n누적 포인트에서도 오늘 몫만큼 빠져요.')) return;
+        doReset(key, 'today');
+        closeSheet();
+        toast('↺ ' + kidName(key) + ' 오늘 체크를 지웠어요');
+      } else {
+        askLock({ type: 'reset', kid: key },
+                kidName(key) + ' 누적 포인트를 0으로 되돌립니다. 계산한 답을 넣어 주세요.');
+      }
+    });
+  });
+
+  function tryLock(){
+    var v = lockInput ? String(lockInput.value).trim() : '';
+    if(lockJob && v === String(lockAnswer)){
+      var job = lockJob;
+      closeSheet();
+      if(job.type === 'coupon'){
+        useCoupon(job.id);
+      } else {
+        doReset(job.kid, 'total');
+        toast('🧹 ' + kidName(job.kid) + ' 누적 포인트를 0으로 되돌렸어요');
+      }
+    } else {
+      if(lockErr) lockErr.textContent = '정답이 아니에요. 다시 계산해 보세요!';
+      if(lockInput) lockInput.value = '';
+      var card = sheet ? sheet.querySelector('.sheet-card') : null;
+      if(card){ card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); }
+    }
+  }
+  if(lockOk) lockOk.addEventListener('click', tryLock);
+  if(lockInput) lockInput.addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); tryLock(); }
+  });
+
+
+  /* ---------- 🎁 포인트 상점 · 🎟️ 쿠폰함 ---------- */
+  var SHOP_KEY = 'hoochu-coupons-v1';
+  var REWARDS = {
+    icecream: { name: '🍦 아이스크림', cost: 300 },
+    screen:   { name: '📺 주말 영상/게임 30분', cost: 400 },
+    mart:     { name: '🏪 편의점 1,000원 간식', cost: 500 },
+    gift:     { name: '🎁 2,000원 특별 보상', cost: 1000 }
+  };
+  var couponSeq = 0;
+  var coupons = loadCoupons();
+
+  function loadCoupons(){
+    try{
+      var v = JSON.parse(localStorage.getItem(SHOP_KEY) || '[]');
+      if(!v || typeof v.length !== 'number') return [];
+      var out = [];
+      for(var i = 0; i < v.length; i++){
+        var c = v[i];
+        if(!c || typeof c !== 'object') continue;
+        if(typeof c.id !== 'string' || (c.kid !== 'hong' && c.kid !== 'seul')) continue;
+        if(typeof c.name !== 'string') continue;
+        out.push({
+          id: c.id, kid: c.kid, name: c.name,
+          cost: (typeof c.cost === 'number' && c.cost > 0) ? Math.floor(c.cost) : 0,
+          date: (typeof c.date === 'string') ? c.date : '',
+          at: (typeof c.at === 'string') ? c.at : '',
+          used: !!c.used,
+          usedAt: (typeof c.usedAt === 'string') ? c.usedAt : ''
+        });
+      }
+      return out.slice(-80);              /* 오래된 것부터 잘라 최근 80장 유지 */
+    }catch(e){ return []; }
+  }
+  function saveCoupons(){
+    try{ localStorage.setItem(SHOP_KEY, JSON.stringify(coupons)); }catch(e){}
+  }
+  function openCouponCount(){
+    var n = 0;
+    for(var i = 0; i < coupons.length; i++) if(!coupons[i].used) n++;
+    return n;
+  }
+  function hhmmShort(d){ return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+
+  /* 상점 화면: 보유 포인트·교환 가능 여부·쿠폰함을 다시 그린다 */
+  function paintShop(){
+    if(!shopEl) return;
+    ['hong', 'seul'].forEach(function(k){
+      var el = shopEl.querySelector('[data-shop-total="' + k + '"]');
+      var st = states ? states[k] : null;
+      if(el) el.textContent = (st && typeof st.total === 'number') ? st.total : 0;
+    });
+    shopEl.querySelectorAll('[data-buy]').forEach(function(b){
+      var r = REWARDS[b.dataset.buy], st = states ? states[b.dataset.kid] : null;
+      if(!r || !st) return;
+      var short = st.total < r.cost;
+      b.classList.toggle('no', short);
+      if(short) b.setAttribute('title', (r.cost - st.total) + 'P 더 필요해요');
+      else b.setAttribute('title', kidName(b.dataset.kid) + ' ' + r.cost + 'P로 교환');
+    });
+    paintCoupons();
+  }
+
+  function paintCoupons(){
+    var listEl = document.getElementById('coupons');
+    if(!listEl) return;
+    while(listEl.childNodes.length){ listEl.removeChild(listEl.childNodes[0]); }
+    for(var i = coupons.length - 1; i >= 0; i--){
+      var c = coupons[i];
+      var li = document.createElement('li');
+      li.className = 'cp' + (c.used ? ' used' : '');
+      li.setAttribute('data-coupon', c.id);
+
+      var ic = document.createElement('span');
+      ic.className = 'cp-ic';
+      ic.textContent = (c.kid === 'seul') ? '🐱' : '🐶';
+      li.appendChild(ic);
+
+      var main = document.createElement('span');
+      main.className = 'cp-main';
+      var nm = document.createElement('span');
+      nm.className = 'cp-name';
+      nm.textContent = c.name;
+      var mt = document.createElement('span');
+      mt.className = 'cp-meta';
+      mt.textContent = (c.date || '') + ' · ' + kidName(c.kid) + ' · ' + c.cost + 'P';
+      if(c.used && c.usedAt) li.setAttribute('title', '사용 완료 ' + c.usedAt);
+      main.appendChild(nm);
+      main.appendChild(mt);
+      li.appendChild(main);
+
+      if(c.used){
+        var done = document.createElement('span');
+        done.className = 'cp-usedb';
+        done.textContent = '✅ 사용 완료';
+        li.appendChild(done);
+      } else {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cp-done';
+        btn.textContent = '사용 완료';
+        btn.setAttribute('data-use', c.id);
+        (function(id){
+          btn.addEventListener('click', function(){ askCouponUse(id); });
+        })(c.id);
+        li.appendChild(btn);
+      }
+      listEl.appendChild(li);
+    }
+    var emptyEl = document.getElementById('coupon-empty');
+    if(emptyEl) emptyEl.hidden = coupons.length > 0;
+    var notify = document.getElementById('coupon-notify');
+    if(notify) notify.hidden = openCouponCount() <= 0;
+  }
+
+  /* 교환: 포인트가 모자라면 얼마나 더 필요한지 알려 준다 */
+  function buyReward(key, kid){
+    var r = REWARDS[key], st = states[kid];
+    if(!r || !st) return;
+    if(st.total < r.cost){
+      toast((kid === 'seul' ? '🐱 ' : '🐶 ') + kidTopic(kid) + ' ' +
+            (r.cost - st.total) + 'P 더 모으면 바꿀 수 있어요!');
+      var card = shopEl ? shopEl.querySelector('.reward[data-reward="' + key + '"]') : null;
+      if(card){ card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); }
+      return;
+    }
+    st.total = Math.max(0, st.total - r.cost);
+    save(kid, st);
+    var d = kstNow();
+    coupons.push({
+      id: 'c' + d.getTime().toString(36) + '-' + (++couponSeq),
+      kid: kid, name: r.name, cost: r.cost,
+      date: dateKey(d), at: hhmmShort(d), used: false, usedAt: ''
+    });
+    if(coupons.length > 80) coupons = coupons.slice(coupons.length - 80);
+    saveCoupons();
+    paintAll();
+    paintShop();
+    toast('🎉 ' + kidSubject(kid) + ' ' + r.name + ' 쿠폰을 받았어요! (' + r.cost + 'P 사용)');
+    playFanfare();
+    var bank = shopEl ? shopEl.querySelector('.bank[data-bank="' + kid + '"]') : null;
+    if(bank){ bank.classList.remove('pop'); void bank.offsetWidth; bank.classList.add('pop'); }
+  }
+
+  /* 엄마가 실제로 사 준 뒤: 부모님 구구단 확인을 거쳐 사용 완료 */
+  function askCouponUse(id){
+    var c = null;
+    for(var i = 0; i < coupons.length; i++) if(coupons[i].id === id) c = coupons[i];
+    if(!c || c.used) return;
+    openSheet();
+    askLock({ type: 'coupon', id: id },
+            '🎟️ ' + kidName(c.kid) + ' ' + c.name + ' 쿠폰을 "사용 완료"로 바꿉니다. 계산한 답을 넣어 주세요.');
+  }
+
+  function useCoupon(id){
+    for(var i = coupons.length - 1; i >= 0; i--){
+      if(coupons[i].id === id && !coupons[i].used){
+        var d = kstNow();
+        coupons[i].used = true;
+        coupons[i].usedAt = dateKey(d) + ' ' + hhmmShort(d);
+        saveCoupons();
+        paintShop();
+        toast('🎟️ ' + kidName(coupons[i].kid) + ' ' + coupons[i].name + ' 쿠폰을 사용 완료로 했어요');
+        return;
+      }
+    }
+  }
+
+  if(shopEl){
+    shopEl.querySelectorAll('[data-buy]').forEach(function(b){
+      b.addEventListener('click', function(){ buyReward(b.dataset.buy, b.dataset.kid); });
+    });
+  }
+
+  /* 교환한 쿠폰을 엄마 폰 문자로 미리 써 두기(보내기는 엄마가 직접) */
+  var notifyBtn = document.getElementById('coupon-notify');
+  if(notifyBtn){
+    notifyBtn.addEventListener('click', function(){
+      var lines = [];
+      for(var i = 0; i < coupons.length; i++){
+        var c = coupons[i];
+        if(!c.used) lines.push('- ' + kidName(c.kid) + ': ' + c.name + ' (' + c.cost + 'P, ' + c.date + ')');
+      }
+      if(!lines.length){ toast('아직 교환한 쿠폰이 없어요'); return; }
+      var msg = '후추 알림판 · 교환한 쿠폰이에요\n' + lines.join('\n') +
+                '\n엄마, 사 주시면 쿠폰함에서 "사용 완료" 눌러 주세요!';
+      try{
+        if(window && window.location){ window.location.href = 'sms:?&body=' + encodeURIComponent(msg); }
+        else toast('이 화면에서는 문자 앱을 열 수 없어요');
+      }catch(e){ toast('이 화면에서는 문자 앱을 열 수 없어요'); }
+    });
+  }
+
+  /* 리모컨/키보드로 할 일 사이 이동 */
+  document.addEventListener('keydown', function(e){
+    var k = e.key;
+    if(k === 'Escape' && sheet && !sheet.hidden){ closeSheet(); return; }
+    if(k !== 'ArrowLeft' && k !== 'ArrowRight' && k !== 'ArrowUp' && k !== 'ArrowDown') return;
+    var active = document.activeElement;
+    if(!active || !active.classList || !active.classList.contains('rt')) return;
+    var kid = active.closest('.kid');
+    if(!kid) return;
+    var list = listOf(kid, currentMode);
+    if(!list) return;
+    var arr = Array.prototype.slice.call(list.querySelectorAll('.rt'));
+    var i = arr.indexOf(active);
+    if(i < 0) return;
+    var step = (k === 'ArrowRight' || k === 'ArrowDown') ? 1 : -1;
+    var j = i + step;
+    if(j < 0 || j >= arr.length) return;
+    e.preventDefault();
+    arr[j].focus();
+  });
+
+  /* ---------- 시작 ---------- */
+  paintCountdown();
+  setInterval(function(){ paintCountdown(); checkAlarms(); }, 1000);
+  setMode(autoMode(kstNow()));
+  paintShop();
+  checkAlarms();        /* 열자마자 정시(또는 2분 안)면 바로 알려준다 */
+
+  /* 1분마다: 날짜가 바뀌면 새로, 수동 전환이 없으면 모드 자동 */
+  setInterval(function(){
+    var d = kstNow();
+    if(dateKey(d) !== TODAY){
+      TODAY = dateKey(d);
+      paintDate(d);
+      states.hong = load('hong');
+      states.seul = load('seul');
+      prevDone = { hong: 0, seul: 0 };
+      paintAll();
+      paintShop();
+    }
+    if(!manual){
+      var m = autoMode(d);
+      if(m !== currentMode) setMode(m);
+    }
+    paintAppts();
+    paintPlan();          /* 날짜·요일이 바뀌면 타임라인도 바뀐다 */
+  }, 60000);
+})();
+</script>
+</body>
+</html>
