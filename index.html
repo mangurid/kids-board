@@ -1343,7 +1343,6 @@
       <input id="sync-room" type="text" maxlength="40" autocomplete="off" aria-label="가족 방 코드" placeholder="가족 방 코드">
       <button class="mini" type="button" id="sync-save">방 코드 저장</button>
       <button class="mini" type="button" id="sync-now">지금 동기화</button>
-      <button class="mini" type="button" id="sync-diag">연결 진단</button>
     </div>
     <p class="note" id="sync-note">🔄 켜져 있어요</p>
     <p class="note">패드에서 체크한 것이 TV 새로고침(또는 10초마다)에 따라 나타나요 · 방 코드를 비우고 저장하면 동기화를 꼬요. 이름·전화번호 같은 개인정보는 올리지 않고, 연결이 안 되면 이 기기 기록(localStorage)만으로 그대로 동작해요.</p>
@@ -3824,20 +3823,21 @@
   });
 
   /* ---------- ☁️ 패드 ↔ TV 동기화 (가족 방 하나에 올리고 내려받기) ----------
-     무료·무인증 JSON 저장소에 방 하나를 두고, 체크·포인트·독서장·쿠폰을 맞춘다.
-     연결이 안 되면 localStorage 그대로 동작한다 (기존 기능이 깨지지 않음). */
-  var SYNC_API = 'https://api.restful-api.dev/objects/';
+     무료·무인증 메시지 저장소(ntfy.sh)에 가족 방(topic) 하나를 두고,
+     체크·포인트·독서장·쿠폰을 올리고 내려받는다. 연결이 안 되면 localStorage 그대로. */
+  var SYNC_BASE = 'https://ntfy.sh/';
   var SYNC_ROOM_KEY = 'hoochu-sync-room-v1';
   var SYNC_ON_KEY = 'hoochu-sync-on-v1';
   var SYNC_SEEN_KEY = 'hoochu-sync-seen-v1';
-  var SYNC_DEFAULT_ROOM = 'ff808181a2289a8e01a22e8f3c50363a';
+  var SYNC_DEFAULT_ROOM = 'hoochu-family-8c3k9q';
   var SYNC_POLL_MS = 10000;
+  var SYNC_HEART_MS = 30 * 60 * 1000;      /* 30분마다 한 번 더 올려 방 기록을 살려 둔다 */
   var syncBusy = false, syncTimer = 0, syncLastPoll = 0, syncErr = '';
-  var syncPushErr = '';            /* 올리기 실패 이유(상태코드) — 화면에 보여 준다 */
+  var syncPushErr = '';                     /* 올리기 실패 이유 — 화면에 보여 준다 */
 
   function syncUrlCode(){
     try{
-      var m = /[?&]sync=([A-Za-z0-9-]{4,40})/.exec(window.location.search || '');
+      var m = /[?&]sync=([A-Za-z0-9_-]{4,40})/.exec(window.location.search || '');
       return m ? m[1] : '';
     }catch(e){ return ''; }
   }
@@ -3861,93 +3861,101 @@
   function syncPayload(){
     var p = backupPayload();
     p.updatedAt = Date.now();
-    p.sync = { updatedAt: Date.now(), at: dateKey(kstNow()) + ' ' + hhmmShort(kstNow()) };
+    p.sync = { updatedAt: Date.now(), at: dateKey(kstNow()) + ' ' + hhmmShort(kstNow()), room: syncRoom };
     return p;
   }
-  /* fetch 결과를 콜백으로 받는다 (.then 두 갈래만 쓴다) */
-  function syncReq(method, url, body, cb){
+  /* 방 메시지 크기 제한(≈4KB)에 걸리지 않게 오래된 것부터 덜어 낸다 (이 기기 기록은 그대로) */
+  function syncTrim(p){
+    var txt = JSON.stringify(p);
+    if(txt.length <= 3600) return p;
+    var q = JSON.parse(txt);
+    ['hong', 'seul'].forEach(function(k){
+      if(q.reading && q.reading[k] && q.reading[k].length > 40) q.reading[k] = q.reading[k].slice(-40);
+    });
+    if(q.coupons && q.coupons.length > 40) q.coupons = q.coupons.slice(-40);
+    return q;
+  }
+
+  /* 올리기: POST 본문 = 상태 JSON (단순 요청이라 브라우저 사전 확인이 없다) */
+  function syncPublish(payload, cb){
     var done = false;
-    function fin(ok, status, data, err){ if(done) return; done = true; cb(ok, status || 0, data || null, err ? String(err && err.message || err) : ''); }
+    function fin(ok, status, err){ if(done) return; done = true; cb && cb(ok, status || 0, err || ''); }
     try{
-      var opt = { method: method, cache: 'no-store' };
-      if(body !== null && body !== undefined){
-        opt.headers = { 'Content-Type': 'application/json' };
-        opt.body = JSON.stringify(body);
-      }
-      var pr = fetch(url, opt);
-      if(!pr || typeof pr.then !== 'function'){ fin(false, 0, null); return; }
+      var pr = fetch(SYNC_BASE + encodeURIComponent(syncRoom), { method: 'POST', body: JSON.stringify(payload) });
+      if(!pr || typeof pr.then !== 'function'){ fin(false, 0, 'no fetch'); return; }
+      pr.then(function(res){ fin(!!res && res.ok, res ? res.status : 0, ''); },
+              function(e){ fin(false, 0, e && e.message); });
+    }catch(e){ fin(false, 0, e && e.message); }
+  }
+  /* 내려받기: 방에 쌓인 최근 메시지(NDJSON) 중 가장 새 상태 하나 */
+  function syncFetch(cb){
+    var done = false;
+    function fin(ok, status, txt, err){ if(done) return; done = true; cb(ok, status || 0, txt || '', err || ''); }
+    try{
+      var pr = fetch(SYNC_BASE + encodeURIComponent(syncRoom) + '/json?poll=1&since=all', { cache: 'no-store' });
+      if(!pr || typeof pr.then !== 'function'){ fin(false, 0, '', 'no fetch'); return; }
       pr.then(function(res){
-        if(!res || !res.ok){ fin(false, res ? res.status : 0, null); return; }
-        if(method === 'PUT' || method === 'POST'){
-          if(typeof res.json !== 'function'){ fin(true, res.status, null); return; }
-          res.json().then(function(d){ fin(true, res.status, d); }, function(){ fin(true, res.status, null); });
-          return;
-        }
-        res.json().then(function(d){ fin(true, res.status, d); }, function(){ fin(false, res.status, null); });
-      }, function(err){ fin(false, 0, null, err); });
-    }catch(e){ fin(false, 0, null, e); }
+        if(!res || !res.ok){ fin(false, res ? res.status : 0, '', ''); return; }
+        if(typeof res.text !== 'function'){ fin(false, 0, '', 'no text'); return; }
+        res.text().then(function(t){ fin(true, res.status, t, ''); }, function(e){ fin(false, res.status, '', e && e.message); });
+      }, function(e){ fin(false, 0, '', e && e.message); });
+    }catch(e){ fin(false, 0, '', e && e.message); }
+  }
+  function syncParseRoom(txt){
+    var lines = String(txt || '').split('\n'), best = null;
+    for(var i = 0; i < lines.length; i++){
+      var line = lines[i].replace(/^\s+|\s+$/g, '');
+      if(!line) continue;
+      var rec;
+      try{ rec = JSON.parse(line); }catch(e){ continue; }
+      if(!rec || rec.event !== 'message' || typeof rec.message !== 'string') continue;
+      var payload;
+      try{ payload = JSON.parse(rec.message); }catch(e){ continue; }
+      if(!payload || payload.app !== 'hoochu-board') continue;
+      var at = (payload.sync && payload.sync.updatedAt) ? payload.sync.updatedAt : (rec.time ? rec.time * 1000 : 0);
+      if(!best || at >= best.at) best = { at: at, payload: payload };
+    }
+    return best;
   }
 
   function syncPush(cb){
     if(!syncOn || !syncRoom){ if(cb) cb(false); return; }
     if(syncBusy){ if(cb) cb(false); return; }
     syncBusy = true;
-    var payload = syncPayload();
-    syncReq('PUT', SYNC_API + syncRoom, { id: syncRoom, name: 'hoochu-family', data: payload },
-      function(ok, status, data, errMsg){
-        if(ok){
-          syncBusy = false; syncErr = ''; syncPushErr = '';
-          saveSyncSeen(payload.updatedAt);
-          paintSyncState();
-          if(cb) cb(true);
-          return;
-        }
-        if(status === 404){
-          /* 방이 지워졌으면 새로 만들고, 새 코드를 화면에 보여 준다 */
-          syncReq('POST', SYNC_API, { name: 'hoochu-family', data: payload }, function(ok2, st2, d2){
-            syncBusy = false;
-            if(ok2 && d2 && d2.id){
-              syncRoom = String(d2.id);
-              try{ localStorage.setItem(SYNC_ROOM_KEY, syncRoom); }catch(e){}
-              saveSyncSeen(payload.updatedAt);
-              syncErr = '';
-              paintSyncState();
-              toast('🔄 새 가족 방을 만들었어요 · 다른 기기에 방 코드를 넣어 주세요');
-              if(cb) cb(true);
-            } else {
-              syncErr = '방을 만들지 못했어요';
-              paintSyncState();
-              if(cb) cb(false);
-            }
-          });
-          return;
-        }
-        syncBusy = false;
-        syncErr = '지금은 연결이 안 돼요';
-        syncPushErr = status ? ('올리기 실패 ' + status) : ('올리기 실패 · ' + (errMsg || '연결 안 됨'));
+    var payload = syncTrim(syncPayload());
+    syncPublish(payload, function(ok, status, errMsg){
+      syncBusy = false;
+      if(ok){
+        syncErr = ''; syncPushErr = '';
+        saveSyncSeen(payload.updatedAt);
         paintSyncState();
-        if(cb) cb(false);
-      });
+        if(cb) cb(true);
+        return;
+      }
+      syncErr = '지금은 연결이 안 돼요';
+      syncPushErr = status ? ('올리기 실패 ' + status) : ('올리기 실패 · ' + (errMsg || '연결 안 됨'));
+      paintSyncState();
+      if(cb) cb(false);
+    });
   }
 
   function syncPull(cb){
     if(!syncOn || !syncRoom){ if(cb) cb(false); return; }
     if(syncBusy){ if(cb) cb(false); return; }
     syncBusy = true;
-    syncReq('GET', SYNC_API + syncRoom, null, function(ok, status, data){
+    syncFetch(function(ok, status, txt, errMsg){
       syncBusy = false;
       if(!ok){
-        syncErr = (status === 404) ? '아직 올린 기록이 없어요' : '지금은 연결이 안 돼요';
+        syncErr = status ? ('읽기 실패 ' + status) : '지금은 연결이 안 돼요';
         paintSyncState();
         if(cb) cb(false);
         return;
       }
       syncErr = '';
-      var remote = (data && data.data && typeof data.data === 'object') ? data.data : null;
-      var at = (remote && remote.sync && remote.sync.updatedAt) ? remote.sync.updatedAt : 0;
-      if(remote && at > syncSeen){
-        var applied = applyBackup(remote);
-        if(applied) saveSyncSeen(at);
+      var best = syncParseRoom(txt);
+      if(best && best.at > syncSeen){
+        var applied = applyBackup(best.payload);
+        if(applied) saveSyncSeen(best.at);
         paintSyncState();
         if(cb) cb(true, applied);
         return;
@@ -3969,6 +3977,12 @@
     if(now - syncLastPoll < SYNC_POLL_MS - 1500) return;   /* 10초에 한 번만 */
     syncLastPoll = now;
     syncPull();
+  }
+  /* 화면이 켜져 있는 동안 30분마다 한 번 더 올려 두면, 밤새 자리를 비워도 TV가 다시 받을 수 있다 */
+  function syncHeartbeat(){
+    if(!syncOn || !syncRoom) return;
+    if(typeof document.hidden === 'boolean' && document.hidden) return;
+    syncPush();
   }
 
   var syncBtn = document.getElementById('sync-btn');
@@ -4031,39 +4045,6 @@
   });
   paintSyncState();
 
-  /* 임시 진단(개발용): 무료 저장소 후보에 GET/PUT/POST 가 브라우저에서 되는지 확인 */
-  var diagBtn = document.getElementById('sync-diag');
-  function syncDiag(){
-    var out = [];
-    function log(x){ out.push(x); if(syncNote) syncNote.textContent = out.join(' · '); }
-    var probe = { app: 'hoochu-board', probe: 'diag', n: (new Date()).getTime() };
-    try{
-      fetch('https://jsonblob.com/api/jsonBlob', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(probe) })
-        .then(function(res){
-          var loc = '';
-          try{ loc = res.headers.get('Location') || ''; }catch(e){}
-          log('jbPOST ' + res.status + (loc ? '' : '·noLoc'));
-          if(!res.ok || !loc) return;
-          fetch(loc, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ put: 1 }) })
-            .then(function(r2){
-              log('jbPUT ' + r2.status);
-              fetch(loc, { method: 'GET' })
-                .then(function(r3){ return r3.text(); })
-                .then(function(t){ log('jbGET ' + (String(t).indexOf('put') >= 0 ? 'ok' : 'bad')); })
-                ['catch'](function(){ log('jbGET err'); });
-            })
-            ['catch'](function(){ log('jbPUT err'); });
-        })
-        ['catch'](function(){ log('jbPOST err'); });
-    }catch(e){ log('jb throw'); }
-    try{
-      fetch('https://ntfy.sh/hoochu-diag-' + probe.n, { method: 'POST', body: JSON.stringify(probe) })
-        .then(function(r){ log('ntfy ' + r.status); })
-        ['catch'](function(){ log('ntfy err'); });
-    }catch(e){ log('ntfy throw'); }
-  }
-  if(diagBtn) diagBtn.addEventListener('click', syncDiag);
-
   /* ---------- 시작 ---------- */
   paintCountdown();
   setInterval(function(){ paintCountdown(); checkAlarms(); pomoTick(); }, 1000);
@@ -4075,6 +4056,7 @@
   paintSyncState();
   if(syncOn) setTimeout(function(){ syncPull(); }, 800);
   setInterval(syncPoll, SYNC_POLL_MS);
+  setInterval(syncHeartbeat, SYNC_HEART_MS);
 
   /* 1분마다: 날짜가 바뀌면 새로, 수동 전환이 없으면 모드 자동 */
   setInterval(function(){
