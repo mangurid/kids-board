@@ -3866,7 +3866,7 @@
   /* fetch 결과를 콜백으로 받는다 (.then 두 갈래만 쓴다) */
   function syncReq(method, url, body, cb){
     var done = false;
-    function fin(ok, status, data){ if(done) return; done = true; cb(ok, status || 0, data || null); }
+    function fin(ok, status, data, err){ if(done) return; done = true; cb(ok, status || 0, data || null, err ? String(err && err.message || err) : ''); }
     try{
       var opt = { method: method, cache: 'no-store' };
       if(body !== null && body !== undefined){
@@ -3883,8 +3883,8 @@
           return;
         }
         res.json().then(function(d){ fin(true, res.status, d); }, function(){ fin(false, res.status, null); });
-      }, function(){ fin(false, 0, null); });
-    }catch(e){ fin(false, 0, null); }
+      }, function(err){ fin(false, 0, null, err); });
+    }catch(e){ fin(false, 0, null, e); }
   }
 
   function syncPush(cb){
@@ -3893,7 +3893,7 @@
     syncBusy = true;
     var payload = syncPayload();
     syncReq('PUT', SYNC_API + syncRoom, { id: syncRoom, name: 'hoochu-family', data: payload },
-      function(ok, status, data){
+      function(ok, status, data, errMsg){
         if(ok){
           syncBusy = false; syncErr = ''; syncPushErr = '';
           saveSyncSeen(payload.updatedAt);
@@ -3923,7 +3923,7 @@
         }
         syncBusy = false;
         syncErr = '지금은 연결이 안 돼요';
-        syncPushErr = status ? ('올리기 실패 ' + status) : '올리기 실패';
+        syncPushErr = status ? ('올리기 실패 ' + status) : ('올리기 실패 · ' + (errMsg || '연결 안 됨'));
         paintSyncState();
         if(cb) cb(false);
       });
