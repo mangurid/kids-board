@@ -216,7 +216,7 @@
     position:absolute;width:1px;height:1px;overflow:hidden;
     clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;
   }
-  /* 할 일 6개는 3열 × 2줄 — 첫줄 1 2 3 / 둘째줄 4 5 6 (가로 타일) */
+  /* 할 일 타일 — 아침은 4열 × 2줄(8칸), 저녁은 3열 × 2줄(6칸) */
   .rt-list{
     flex:1 1 auto;min-height:0;
     display:grid;gap:clamp(7px,.7vw,14px);
@@ -224,6 +224,7 @@
     grid-auto-rows:minmax(0,1fr);
     list-style:none;margin:0;padding:0;
   }
+  .rt-list[data-mode="morning"]{grid-template-columns:repeat(4,minmax(0,1fr))}
   .rt-list > li{min-width:0;min-height:0;display:flex;position:relative}
   .rt{
     appearance:none;font-family:inherit;cursor:pointer;
@@ -307,25 +308,35 @@
   }
   .rt.rt-big.done{background:#E6EAEF;border-color:#D5DCE4}
   .rt.rt-big.done .lt{background:#FFFFFF;border-color:#D5DCE4;color:#8A949F}
+  /* ⑧ 🚀 8시 전 출발! = 아이가 직접 누르는 출발 칸 (빨간 테두리로 눈에 띄게) */
+  .rt.rt-depart{border-color:#F3C9C6;background:#FFF7F6}
+  .rt.rt-depart .l{color:#B3261E}
+  .rt.rt-depart .pts{color:#C62828}
+  .rt.rt-depart .lt{color:#C4796F}
+  .rt.rt-depart.done{background:#E6EAEF;border-color:#D5DCE4}
+  .rt.rt-depart.done .l{color:#6E7A87}
+  .rt.rt-depart.done .pts{color:#9AA5B1}
+  .rt.rt-depart .pts:empty{display:none}   /* 주말 아침: 출발 보너스 없음 */
 
   .spark{position:absolute;left:50%;top:45%;font-size:clamp(12px,1vw,18px);pointer-events:none;animation:sparkfly .8s ease-out forwards}
   @keyframes sparkfly{
     0%{opacity:1;transform:translate(-50%,-50%) scale(.5)}
     100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.2)}
   }
+  /* 완료 축하 뱃지 — 아래 여분 공간을 차지하지 않게 머리줄(📖 독서장 옆)에 짧게 */
   .cheer{
-    position:relative;flex:none;margin:0 auto;z-index:3;
-    display:none;align-items:center;justify-content:center;gap:8px;
-    font-size:clamp(11px,.9vw,16px);font-weight:700;letter-spacing:-.01em;
+    position:relative;flex:none;margin:0;z-index:3;align-self:center;
+    display:none;align-items:center;justify-content:center;gap:6px;
+    font-size:clamp(11px,.86vw,15px);font-weight:800;letter-spacing:-.02em;
     background:var(--card);color:var(--mint-ink);
-    border:1px solid var(--mint-line);border-radius:999px;padding:7px 16px;text-align:center;
+    border:1px solid var(--mint-line);border-radius:999px;padding:4px 11px;text-align:center;
     box-shadow:var(--shadow);
-    animation:riseIn .4s ease both;pointer-events:none;max-width:92%;white-space:nowrap;
+    animation:cheerPop .34s ease both;pointer-events:none;max-width:min(42vw,240px);white-space:nowrap;
     overflow:hidden;text-overflow:ellipsis;
   }
-  .kid.all-done .cheer{display:flex}
+  .kid.all-done .cheer{display:inline-flex}
   .kid.all-done .kid-avatar{border-color:var(--mint-line)}
-  @keyframes riseIn{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+  @keyframes cheerPop{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:scale(1)}}
 
   /* 동전 */
   .coin{
@@ -772,8 +783,8 @@
     width:clamp(72px,10vh,124px);height:clamp(72px,10vh,124px);
   }
   .pomo-dial{width:100%;height:100%;display:block;overflow:visible}
-  .pomo-track{fill:#FFFFFF;stroke:#E9EEF4;stroke-width:2}
-  .pomo-arc{fill:#EF5350;stroke:#E53935;stroke-width:1;transition:fill .25s ease}
+  .pomo-track{fill:#FFFFFF;stroke:#EEF2F7;stroke-width:7}
+  .pomo-arc{fill:#EF5350;stroke:#E53935;stroke-width:.6;transition:fill .25s ease}
   .pomo.running .pomo-arc{fill:#E53935}
   .pomo.done .pomo-arc{fill:#C9E7D6;stroke:#8FCFAE}
   .pomo-time{
@@ -843,6 +854,20 @@
   @media (max-width:380px){
     .rt-list{grid-template-columns:minmax(0,1fr)}
   }
+  /* 아침 8칸: 패널이 좁아지면 4×2 → 2×4 로 */
+  @media (max-width:1100px){
+    .rt-list[data-mode="morning"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  /* 좁은 화면의 아침 8칸은 4줄이라 글씨를 한 단계 줄여 잘리지 않게 */
+  @media (max-width:759px){
+    .rt-list[data-mode="morning"] .e{font-size:clamp(20px,5.6vw,30px)}
+    .rt-list[data-mode="morning"] .l{font-size:clamp(12px,3.1vw,17px)}
+    .rt-list[data-mode="morning"] .pts{font-size:clamp(11px,2.9vw,15px)}
+    .rt-list[data-mode="morning"] .lt{display:none}
+  }
+  @media (max-width:380px){
+    .rt-list[data-mode="morning"]{grid-template-columns:minmax(0,1fr)}
+  }
   /* 대형 TV(1600px 이상): 멀리서도 보이게 크게 */
   @media (min-width:1600px){
     .rt{padding:clamp(10px,.7vw,18px)}
@@ -860,7 +885,8 @@
   }
 
   /* ---------- 가로·세로 태블릿: 한 화면에 꽉 ---------- */
-  @media (min-width:700px) and (min-height:560px){
+  /* 화면을 꽉 채우는 고정 높이는 보드가 좌우 2열이 되는 760px 부터 (그 아래는 자연스럽게 스크롤) */
+  @media (min-width:760px) and (min-height:560px){
     html,body{height:100%}
     .app{height:100dvh;max-height:100dvh;overflow:hidden}
     .status-main .cd-row{flex-wrap:nowrap}
@@ -1041,6 +1067,7 @@
         <button class="mystery-chip" type="button" data-mystery="hong" aria-haspopup="dialog" hidden>🌟 신비한 카드</button>
         <button class="hw-btn" type="button" data-hw="hong" aria-haspopup="dialog" title="오늘 숙제·준비물 보기"><span aria-hidden="true">📋</span> 숙제</button>
         <button class="rd-btn" type="button" data-reading="hong" aria-haspopup="dialog" title="이번 달 읽은 책 보기"><span aria-hidden="true">📖</span> 독서장</button>
+        <div class="cheer" role="status">🎉 최고야!</div>
         <div class="kid-points">
           <span class="piggy" data-piggy aria-hidden="true" title="저금통">🐷</span>
           <span class="pt pt-today" title="오늘 모은 포인트"><span>오늘</span><b data-today>0</b><i>P</i></span>
@@ -1050,7 +1077,7 @@
         </div>
         <div class="kid-score" hidden>
           <div class="stars" data-stars aria-label="별 스탬프"></div>
-          <span class="cnt" data-cnt>0 / 6</span>
+          <span class="cnt" data-cnt>0 / 8</span>
         </div>
       </div>
 
@@ -1058,7 +1085,7 @@
       <div class="pomo" data-pomo="hong" aria-label="홍박사 포모도로 타이머">
         <div class="pomo-viz">
           <svg class="pomo-dial" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-            <circle class="pomo-track" cx="50" cy="50" r="47"></circle>
+            <circle class="pomo-track" cx="50" cy="50" r="43.5"></circle>
             <path class="pomo-arc" data-pomo-arc="hong" fill-rule="evenodd" d=""></path>
           </svg>
           <span class="pomo-time" data-pomo-time>05:00</span>
@@ -1079,16 +1106,18 @@
       <div class="rt-wrap">
         <div class="rt-head">
           <h3 data-rt-title>아침 준비 체크</h3>
-          <span class="hint" data-hint>눌러서 별 받기 · 08:00 전에 다 하면 +100P ⭐</span>
+          <span class="hint" data-hint>눌러서 별 받기 · 08:00 전에 🚀 출발 누르면 +100P ⭐</span>
         </div>
 
         <ul class="rt-list" data-mode="morning">
-          <li><button class="rt" type="button" aria-pressed="false" aria-label="1번 모닝콜 영어 (5분 이상)" data-id="m1" data-pts="10"><span class="n" aria-hidden="true">1</span><span class="e" aria-hidden="true">📞</span><span class="l">06:40 모닝콜 영어</span><span class="lt">5분 이상</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="1번 06:40 모닝콜 영어 (5분 이상)" data-id="m1" data-pts="10"><span class="n" aria-hidden="true">1</span><span class="e" aria-hidden="true">📞</span><span class="l">06:40 모닝콜 영어</span><span class="lt">5분 이상</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
           <li><button class="rt" type="button" aria-pressed="false" aria-label="2번 이불 개기" data-id="m2" data-pts="10"><span class="n" aria-hidden="true">2</span><span class="e" aria-hidden="true">🛏️</span><span class="l">이불 개기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
-          <li><button class="rt" type="button" aria-pressed="false" aria-label="3번 세수·로션·옷 입기" data-id="m3" data-pts="10"><span class="n" aria-hidden="true">3</span><span class="e" aria-hidden="true">👕</span><span class="l">세수·로션·옷 입기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
-          <li><button class="rt" type="button" aria-pressed="false" aria-label="4번 아침밥 먹기" data-id="m4" data-pts="10"><span class="n" aria-hidden="true">4</span><span class="e" aria-hidden="true">🍚</span><span class="l">아침밥 먹기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
-          <li><button class="rt" type="button" aria-pressed="false" aria-label="5번 양치하기" data-id="m5" data-pts="10"><span class="n" aria-hidden="true">5</span><span class="e" aria-hidden="true">🪥</span><span class="l">양치하기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
-          <li><button class="rt" type="button" aria-pressed="false" aria-label="6번 학교 가방·겉옷 챙기기" data-id="m6" data-pts="10"><span class="n" aria-hidden="true">6</span><span class="e" aria-hidden="true">🎒</span><span class="l">학교 가방·겉옷 챙기기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="3번 세수·로션" data-id="m3" data-pts="10"><span class="n" aria-hidden="true">3</span><span class="e" aria-hidden="true">🧴</span><span class="l">세수·로션</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="4번 옷 입기" data-id="m7" data-pts="10"><span class="n" aria-hidden="true">4</span><span class="e" aria-hidden="true">👕</span><span class="l">옷 입기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="5번 아침밥 먹기" data-id="m4" data-pts="10"><span class="n" aria-hidden="true">5</span><span class="e" aria-hidden="true">🍚</span><span class="l">아침밥 먹기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="6번 양치하기" data-id="m5" data-pts="10"><span class="n" aria-hidden="true">6</span><span class="e" aria-hidden="true">🪥</span><span class="l">양치하기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="7번 가방·겉옷 챙기기" data-id="m6" data-pts="10"><span class="n" aria-hidden="true">7</span><span class="e" aria-hidden="true">🎒</span><span class="l">가방·겉옷 챙기기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
+          <li><button class="rt rt-depart" type="button" aria-pressed="false" aria-label="8번 8시 전 출발! · 08:00 전에 누르면 +100P" data-id="m8" data-pts="0" data-depart="1"><span class="n" aria-hidden="true">8</span><span class="e" aria-hidden="true">🚀</span><span class="l">8시 전 출발!</span><span class="lt">현관 나갈 때</span><span class="pts" aria-hidden="true">+100P</span><span class="go">눌러서 완료</span><span class="s" aria-hidden="true">✓</span></button></li>
         </ul>
         <ul class="rt-list" data-mode="evening" hidden>
           <li><button class="rt" type="button" aria-pressed="false" aria-label="1번 가방·옷·방 정리 · 매일 방 정리" data-id="ev1" data-pts="20"><span class="n" aria-hidden="true">1</span><span class="e" aria-hidden="true">🎒</span><span class="l">가방·옷·방 정리</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+20P</span><span class="s" aria-hidden="true">✓</span></button></li>
@@ -1098,7 +1127,6 @@
           <li><button class="rt" type="button" aria-pressed="false" aria-label="5번 세수·양치하기" data-id="ev5" data-pts="20"><span class="n" aria-hidden="true">5</span><span class="e" aria-hidden="true">🪥</span><span class="l">세수·양치하기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+20P</span><span class="s" aria-hidden="true">✓</span></button></li>
           <li><button class="rt rt-big" type="button" aria-pressed="false" aria-label="6번 책 2권 보기 · +50P" data-id="ev6" data-pts="50"><span class="n" aria-hidden="true">6</span><span class="e" aria-hidden="true">📚</span><span class="l">책 2권 보기</span><span class="lt">🪙 +50P</span><span class="go">눌러서 완료</span><span class="s" aria-hidden="true">✓</span></button></li>
         </ul>
-        <div class="cheer">🎉 오늘 할 일 다 했어요! 최고예요!</div>
       </div>
     </section>
 
@@ -1110,6 +1138,7 @@
         <button class="mystery-chip" type="button" data-mystery="seul" aria-haspopup="dialog" hidden>🌟 신비한 카드</button>
         <button class="hw-btn" type="button" data-hw="seul" aria-haspopup="dialog" title="오늘 숙제·준비물 보기"><span aria-hidden="true">📋</span> 숙제</button>
         <button class="rd-btn" type="button" data-reading="seul" aria-haspopup="dialog" title="이번 달 읽은 책 보기"><span aria-hidden="true">📖</span> 독서장</button>
+        <div class="cheer" role="status">🎉 최고야!</div>
         <div class="kid-points">
           <span class="piggy" data-piggy aria-hidden="true" title="저금통">🐷</span>
           <span class="pt pt-today" title="오늘 모은 포인트"><span>오늘</span><b data-today>0</b><i>P</i></span>
@@ -1119,7 +1148,7 @@
         </div>
         <div class="kid-score" hidden>
           <div class="stars" data-stars aria-label="별 스탬프"></div>
-          <span class="cnt" data-cnt>0 / 6</span>
+          <span class="cnt" data-cnt>0 / 8</span>
         </div>
       </div>
 
@@ -1127,7 +1156,7 @@
       <div class="pomo" data-pomo="seul" aria-label="슬 포모도로 타이머">
         <div class="pomo-viz">
           <svg class="pomo-dial" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-            <circle class="pomo-track" cx="50" cy="50" r="47"></circle>
+            <circle class="pomo-track" cx="50" cy="50" r="43.5"></circle>
             <path class="pomo-arc" data-pomo-arc="seul" fill-rule="evenodd" d=""></path>
           </svg>
           <span class="pomo-time" data-pomo-time>05:00</span>
@@ -1148,16 +1177,18 @@
       <div class="rt-wrap">
         <div class="rt-head">
           <h3 data-rt-title>아침 준비 체크</h3>
-          <span class="hint" data-hint>눌러서 별 받기 · 08:00 전에 다 하면 +100P ⭐</span>
+          <span class="hint" data-hint>눌러서 별 받기 · 08:00 전에 🚀 출발 누르면 +100P ⭐</span>
         </div>
 
         <ul class="rt-list" data-mode="morning">
-          <li><button class="rt" type="button" aria-pressed="false" aria-label="1번 모닝콜 영어 (5분 이상)" data-id="m1" data-pts="10"><span class="n" aria-hidden="true">1</span><span class="e" aria-hidden="true">📞</span><span class="l">06:40 모닝콜 영어</span><span class="lt">5분 이상</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="1번 06:40 모닝콜 영어 (5분 이상)" data-id="m1" data-pts="10"><span class="n" aria-hidden="true">1</span><span class="e" aria-hidden="true">📞</span><span class="l">06:40 모닝콜 영어</span><span class="lt">5분 이상</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
           <li><button class="rt" type="button" aria-pressed="false" aria-label="2번 이불 개기" data-id="m2" data-pts="10"><span class="n" aria-hidden="true">2</span><span class="e" aria-hidden="true">🛏️</span><span class="l">이불 개기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
-          <li><button class="rt" type="button" aria-pressed="false" aria-label="3번 세수·로션·옷 입기" data-id="m3" data-pts="10"><span class="n" aria-hidden="true">3</span><span class="e" aria-hidden="true">👕</span><span class="l">세수·로션·옷 입기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
-          <li><button class="rt" type="button" aria-pressed="false" aria-label="4번 아침밥 먹기" data-id="m4" data-pts="10"><span class="n" aria-hidden="true">4</span><span class="e" aria-hidden="true">🍚</span><span class="l">아침밥 먹기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
-          <li><button class="rt" type="button" aria-pressed="false" aria-label="5번 양치하기" data-id="m5" data-pts="10"><span class="n" aria-hidden="true">5</span><span class="e" aria-hidden="true">🪥</span><span class="l">양치하기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
-          <li><button class="rt" type="button" aria-pressed="false" aria-label="6번 학교 가방·겉옷 챙기기" data-id="m6" data-pts="10"><span class="n" aria-hidden="true">6</span><span class="e" aria-hidden="true">🎒</span><span class="l">학교 가방·겉옷 챙기기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="3번 세수·로션" data-id="m3" data-pts="10"><span class="n" aria-hidden="true">3</span><span class="e" aria-hidden="true">🧴</span><span class="l">세수·로션</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="4번 옷 입기" data-id="m7" data-pts="10"><span class="n" aria-hidden="true">4</span><span class="e" aria-hidden="true">👕</span><span class="l">옷 입기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="5번 아침밥 먹기" data-id="m4" data-pts="10"><span class="n" aria-hidden="true">5</span><span class="e" aria-hidden="true">🍚</span><span class="l">아침밥 먹기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="6번 양치하기" data-id="m5" data-pts="10"><span class="n" aria-hidden="true">6</span><span class="e" aria-hidden="true">🪥</span><span class="l">양치하기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="7번 가방·겉옷 챙기기" data-id="m6" data-pts="10"><span class="n" aria-hidden="true">7</span><span class="e" aria-hidden="true">🎒</span><span class="l">가방·겉옷 챙기기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
+          <li><button class="rt rt-depart" type="button" aria-pressed="false" aria-label="8번 8시 전 출발! · 08:00 전에 누르면 +100P" data-id="m8" data-pts="0" data-depart="1"><span class="n" aria-hidden="true">8</span><span class="e" aria-hidden="true">🚀</span><span class="l">8시 전 출발!</span><span class="lt">현관 나갈 때</span><span class="pts" aria-hidden="true">+100P</span><span class="go">눌러서 완료</span><span class="s" aria-hidden="true">✓</span></button></li>
         </ul>
         <ul class="rt-list" data-mode="evening" hidden>
           <li><button class="rt" type="button" aria-pressed="false" aria-label="1번 가방·옷·방 정리 · 매일 방 정리" data-id="ev1" data-pts="20"><span class="n" aria-hidden="true">1</span><span class="e" aria-hidden="true">🎒</span><span class="l">가방·옷·방 정리</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+20P</span><span class="s" aria-hidden="true">✓</span></button></li>
@@ -1167,7 +1198,6 @@
           <li><button class="rt" type="button" aria-pressed="false" aria-label="5번 세수·양치하기" data-id="ev5" data-pts="20"><span class="n" aria-hidden="true">5</span><span class="e" aria-hidden="true">🪥</span><span class="l">세수·양치하기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+20P</span><span class="s" aria-hidden="true">✓</span></button></li>
           <li><button class="rt rt-big" type="button" aria-pressed="false" aria-label="6번 책 2권 보기 · +50P" data-id="ev6" data-pts="50"><span class="n" aria-hidden="true">6</span><span class="e" aria-hidden="true">📚</span><span class="l">책 2권 보기</span><span class="lt">🪙 +50P</span><span class="go">눌러서 완료</span><span class="s" aria-hidden="true">✓</span></button></li>
         </ul>
-        <div class="cheer">🎉 오늘 할 일 다 했어요! 최고예요!</div>
       </div>
     </section>
 
@@ -1352,11 +1382,11 @@
     <p class="note">🔔 07:50 · 20:00 · 20:20 · 21:00 · 21:20 · 21:30 에 띵동 하고 알려줘요. 소리가 꺼져 있거나 터치 전이면 화면 배너만 15초 떠요.</p>
 
     <div class="sheet-row">
-      <span class="who">🏅 08:00 전 완주 보너스</span>
-      <input id="super-input" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="08:00 전 완주 보너스 포인트" placeholder="100">
+      <span class="who">🚀 8시 전 출발 보너스</span>
+      <input id="super-input" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="8시 전 출발 보너스 포인트" placeholder="100">
       <button class="mini" type="button" id="super-save">저장</button>
     </div>
-    <p class="note">아침 할 일 6개를 08:00 전에 다 끝내면 주는 큰 보너스예요 (지금 +<b id="super-now">100</b>P). 08:00을 넘겨 끝내면 +20P, 주말 아침은 보너스 없이 항목 점수만.</p>
+    <p class="note">아침 마지막 <b>🚀 8시 전 출발!</b> 칸을 08:00 전에 누르면 주는 보너스예요 (지금 +<b id="super-now">100</b>P). 08:00을 넘겨 누르면 +20P, 주말 아침은 보너스 없이 항목 점수만.</p>
 
     <div class="sheet-row">
       <span class="who">🔄 패드 · TV 동기화</span>
@@ -1725,17 +1755,18 @@
     if(cdFill) cdFill.style.width = pct.toFixed(1) + '%';
     if(runners) runners.style.left = Math.max(1.5, Math.min(98.5, pct)).toFixed(1) + '%';
     if(cdBar) cdBar.setAttribute('aria-valuenow', Math.round(pct));
+    paintDepartPts();          /* 08:00 을 넘기면 출발 칸 점수도 +100P → +20P 로 */
   }
 
   /* ---------- 체크리스트 + 포인트 ---------- */
   var KEYS = { hong: 'hoochu-board-hong-v2', seul: 'hoochu-board-seul-v2' };
-  /* 주간 한 아이 최대 ≈ 2,180P (평일 340P×5 + 주말 240P×2) — 신비한 카드 럭키까지 2,500P 안쪽
-     · 아침: 6개 × 10P = 60P + 08:00 전 슈퍼 +100P = 160P (주말 아침은 보너스 없이 60P)
+  /* 주간 한 아이 최대 ≈ 2,250P (평일 350P×5 + 주말 250P×2) — 신비한 카드 럭키까지 2,500P 안쪽
+     · 아침: 7개 × 10P = 70P + 08:00 전 🚀 출발 +100P = 170P (주말 아침은 보너스 없이 70P)
      · 저녁: 5개 × 20P = 100P + 책 2권 50P + 완주 보너스 30P = 180P */
   var P_ITEM = 10;
-  var P_BONUS_M = 20;        /* 아침: 08:00 넘겨 완주했을 때 */
+  var P_BONUS_M = 20;        /* 아침: 🚀 출발 칸을 08:00 넘겨 눌렀을 때 */
   var P_BONUS_EVE = 30;      /* 저녁: 6개 완주 */
-  /* 🏅 08:00 전에 아침 6개를 다 하면 주는 큰 보너스 — 부모님이 관리 창에서 바꿀 수 있다 */
+  /* 🚀 08:00 전에 출발 칸을 누르면 주는 큰 보너스 — 부모님이 관리 창에서 바꿀 수 있다 */
   var SUPER_KEY = 'hoochu-super-v1';
   var P_SUPER_DEFAULT = 100;
   function loadSuper(){
@@ -1745,7 +1776,21 @@
     }catch(e){ return P_SUPER_DEFAULT; }
   }
   var P_SUPER = loadSuper();
-  function morningHint(){ return '눌러서 별 받기 · 08:00 전에 다 하면 +' + P_SUPER + 'P ⭐'; }
+  function morningHint(){ return '눌러서 별 받기 · 08:00 전에 🚀 출발 누르면 +' + P_SUPER + 'P ⭐'; }
+  /* ⓴ 🚀 출발 칸에 "지금 누르면 받는 점수"를 보여 준다 (08:00 전 +100P · 넘기면 +20P · 주말 없음) */
+  function departPtsText(){
+    var d = kstNow(), wk = d.getDay();
+    if(wk === 0 || wk === 6) return '';
+    return (d.getHours() * 60 + d.getMinutes()) < DEPART_MIN ? ('+' + P_SUPER + 'P') : ('+' + P_BONUS_M + 'P');
+  }
+  function paintDepartPts(){
+    var txt = departPtsText();
+    Array.prototype.slice.call(document.querySelectorAll('[data-depart]')).forEach(function(b){
+      if(b.classList.contains('done')) return;   /* 이미 누른 칸은 받은 점수를 그대로 둔다 (paintKid) */
+      var el = b.querySelector('.pts');
+      if(el && el.textContent !== txt) el.textContent = txt;
+    });
+  }
 
   /* 항목별 기본 포인트는 카드의 data-pts 에서 읽는다.
      아침 6개 모두 10P · 저녁은 ⑤까지 10P, ⑥ 책 2권 보기만 30P
@@ -1757,15 +1802,16 @@
       if(!ul) return;
       Array.prototype.forEach.call(ul.querySelectorAll('.rt'), function(b){
         var p = parseInt(b.getAttribute('data-pts'), 10);
-        PTS[m][b.dataset.id] = (p > 0) ? p : P_ITEM;
+        PTS[m][b.dataset.id] = (p >= 0) ? p : P_ITEM;
       });
     });
   })();
 
+  /* ⓴ 일부 항목(🚀 8시 전 출발!)은 항목 점수가 0이고 보너스로만 오른다 */
   function ptsOf(mode, id){
     var t = PTS[mode] || {};
     var p = t[id];
-    return (typeof p === 'number' && p > 0) ? p : P_ITEM;
+    return (typeof p === 'number' && p >= 0) ? p : P_ITEM;
   }
   function modeTotal(mode){ return Object.keys(PTS[mode] || {}).length; }
   /* 저장된 체크 상태를 지금 카드 목록에 맞춘다.
@@ -1779,7 +1825,9 @@
       ids.forEach(function(id){ if(b[id]) keep[id] = true; });
       st[m] = keep;
       var all = ids.every(function(id){ return !!keep[id]; });
-      if(!all && st.bonus) delete st.bonus[m];
+      /* 아침 보너스는 🚀 출발 칸을 누른 기록이 있을 때만 살린다 (예전 6개 자동 완주 기록 포함) */
+      if(m === 'morning'){ if(!keep['m8'] && st.bonus) delete st.bonus.morning; }
+      else if(!all && st.bonus) delete st.bonus[m];
     });
     return st;
   }
@@ -1800,7 +1848,7 @@
     return (typeof b === 'number' && b > 0) ? b : 0;
   }
   function bonusSum(st){ return bonusOf(st, 'morning') + bonusOf(st, 'evening'); }
-  /* 아침 6개를 다 채운 순간이 08:00 전이면 슈퍼 보너스, 그 뒤면 +20P.
+  /* 🚀 출발 칸을 누른 순간이 08:00 전이면 슈퍼 보너스, 그 뒤면 +20P.
      주말은 등교 출발이 없으니 보너스 없이 항목 점수만 (주간 2,500P 안쪽 유지). */
   function bonusValue(mode, nowMin){
     if(mode === 'morning'){
@@ -1888,8 +1936,13 @@
       var on = !!bucket[b.dataset.id];
       b.classList.toggle('done', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      var isDepart = !!b.dataset.depart;
       var go = b.querySelector('.go');
-      if(go) go.textContent = on ? '✅ 완료! +' + ptsOf(currentMode, b.dataset.id) + 'P' : '눌러서 완료';
+      if(go) go.textContent = isDepart
+        ? (on ? '✅ 출발! +' + bonusOf(st, 'morning') + 'P' : '눌러서 출발')
+        : (on ? '✅ 완료! +' + ptsOf(currentMode, b.dataset.id) + 'P' : '눌러서 완료');
+      var ptsEl = b.querySelector('.pts');
+      if(ptsEl && isDepart) ptsEl.textContent = on ? ('+' + bonusOf(st, 'morning') + 'P') : departPtsText();
       if(on) done++;
     });
     paintStars(kid, done, buttons.length);
@@ -1923,12 +1976,14 @@
       }
     }
 
+    /* 완료 축하 — 머리줄 독서장 옆의 짧은 뱃지 (칸을 가리지 않게 한 줄) */
     var cheerBox = kid.querySelector('.cheer');
     if(cheerBox){
       var cv = bonusOf(st, currentMode);
-      if(currentMode === 'morning' && cv > P_BONUS_M) cheerBox.innerHTML = '🏅 일찍 준비 슈퍼 보너스 +' + cv + 'P! 08:00 전에 다 끝냈어요! 최고야!';
-      else if(cv > 0) cheerBox.innerHTML = '🏅 완료 보너스 +' + cv + 'P! 오늘 할 일 다 했어요!';
-      else cheerBox.innerHTML = '🎉 오늘 할 일 다 했어요! 최고예요!';
+      if(currentMode === 'morning' && cv > P_BONUS_M) cheerBox.textContent = '🎉 +' + cv + 'P 최고야!';
+      else if(currentMode === 'morning' && cv > 0) cheerBox.textContent = '🚀 +' + cv + 'P 출발!';
+      else if(cv > 0) cheerBox.textContent = '🎉 +' + cv + 'P 최고야!';
+      else cheerBox.textContent = '🎉 최고야!';
     }
 
     var prev = prevDone[key] || 0;
@@ -2428,8 +2483,6 @@
 
   document.querySelectorAll('.kid').forEach(function(kid){
     var key = kid.dataset.kid;
-    var cheer = kid.querySelector('.cheer');
-    if(cheer) cheer.innerHTML = '🏅 보너스 +20P! 오늘 할 일 다 했어요!';
 
     kid.querySelectorAll('.rt-list .rt').forEach(function(btn){
       btn.addEventListener('click', function(){
@@ -2451,14 +2504,29 @@
         var ids = idsOf(list);
         var allNow = ids.length > 0 && ids.every(function(x){ return !!bucket[x]; });
         var hadBonus = bonusOf(st, mode);
+        var isDepart = !!btn.dataset.depart;      /* ⓴ 🚀 8시 전 출발! 칸 */
 
         var earnedBonus = 0;
-        if(allNow && !hadBonus){
-          var nowD = kstNow();
-          var bv = bonusValue(mode, nowD.getHours() * 60 + nowD.getMinutes());
-          if(bv > 0){ st.bonus[mode] = bv; delta += bv; earnedBonus = bv; }
+        if(mode === 'morning' && isDepart){
+          /* 아이가 직접 누른 순간에만 출발 보너스 — 08:00 전 +100P · 넘기면 +20P (주말 없음).
+             이미 오늘 받은 보너스가 있으면 두 번 주지 않는다. */
+          if(!wasDone){
+            if(!hadBonus){
+              var nowM = kstNow();
+              var mv = bonusValue('morning', nowM.getHours() * 60 + nowM.getMinutes());
+              if(mv > 0){ st.bonus.morning = mv; delta += mv; earnedBonus = mv; }
+            }
+          } else if(hadBonus){
+            delete st.bonus.morning; delta -= hadBonus;
+          }
+        } else if(mode === 'evening'){
+          if(allNow && !hadBonus){
+            var nowD = kstNow();
+            var bv = bonusValue(mode, nowD.getHours() * 60 + nowD.getMinutes());
+            if(bv > 0){ st.bonus[mode] = bv; delta += bv; earnedBonus = bv; }
+          }
+          if(!allNow && hadBonus){ delete st.bonus[mode]; delta -= hadBonus; }
         }
-        if(!allNow && hadBonus){ delete st.bonus[mode]; delta -= hadBonus; }
 
         st.total = Math.max(0, (st.total || 0) + delta);
         st.date = TODAY;
@@ -2477,7 +2545,7 @@
         gain(btn, delta);
         if(!wasDone && delta > 0){
           burst(btn);
-          carryCoin(kid, btn, earnedBonus > 0, pts);   /* 저금통으로 쏙 + 도착하면 통통 */
+          carryCoin(kid, btn, earnedBonus > 0, delta > 0 ? delta : pts);   /* 저금통으로 쏙 + 도착하면 통통 */
           playCoin();
           /* 3초 팡파레는 저녁 완주에만 — 아침은 가벼운 동전 소리만 */
           if(earnedBonus > 0 && mode === 'evening') playFanfare(0.17);
@@ -3715,20 +3783,23 @@
     seul: { min: POMO_DEFAULT, left: POMO_DEFAULT * 60, total: POMO_DEFAULT * 60, running: false }
   };
   function pomoBox(k){ return document.querySelector('[data-pomo="' + k + '"]'); }
-  /* 남은 시간 비율만큼 12시에서 시계방향으로 채우는 빨간 부채꼴 (Time Timer 모양) */
+  /* 남은 시간 비율만큼 12시에서 시계방향으로 채우는 빨간 부채꼴 (Time Timer 모양)
+     링 두께 = 바깥 47 − 안쪽 40 = 7 (viewBox 100 기준). 얇게 해서 가운데 숫자 여백을 넓힌다. */
+  var POMO_R_OUT = 47, POMO_R_IN = 40;
   function pomoSector(f){
     f = Math.max(0, Math.min(1, f));
     if(f <= 0.0005) return '';
     if(f >= 0.9995){
-      return 'M50,3 A47,47 0 1 1 49.99,3 Z M50,21 A29,29 0 1 0 50.01,21 Z';
+      return 'M50,' + (50 - POMO_R_OUT) + ' A' + POMO_R_OUT + ',' + POMO_R_OUT + ' 0 1 1 49.99,' + (50 - POMO_R_OUT) +
+             ' Z M50,' + (50 - POMO_R_IN) + ' A' + POMO_R_IN + ',' + POMO_R_IN + ' 0 1 0 50.01,' + (50 - POMO_R_IN) + ' Z';
     }
     var ang = f * Math.PI * 2;
-    var ox = 50 + 47 * Math.sin(ang), oy = 50 - 47 * Math.cos(ang);
-    var ix = 50 + 29 * Math.sin(ang), iy = 50 - 29 * Math.cos(ang);
+    var ox = 50 + POMO_R_OUT * Math.sin(ang), oy = 50 - POMO_R_OUT * Math.cos(ang);
+    var ix = 50 + POMO_R_IN * Math.sin(ang), iy = 50 - POMO_R_IN * Math.cos(ang);
     var large = (f > 0.5) ? 1 : 0;
-    return 'M50,3 A47,47 0 ' + large + ' 1 ' + ox.toFixed(2) + ',' + oy.toFixed(2) +
+    return 'M50,' + (50 - POMO_R_OUT) + ' A' + POMO_R_OUT + ',' + POMO_R_OUT + ' 0 ' + large + ' 1 ' + ox.toFixed(2) + ',' + oy.toFixed(2) +
            ' L' + ix.toFixed(2) + ',' + iy.toFixed(2) +
-           ' A29,29 0 ' + large + ' 0 50,21 Z';
+           ' A' + POMO_R_IN + ',' + POMO_R_IN + ' 0 ' + large + ' 0 50,' + (50 - POMO_R_IN) + ' Z';
   }
   function paintPomo(k){
     var box = pomoBox(k), st = POMO[k];
