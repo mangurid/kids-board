@@ -1538,11 +1538,13 @@
       if(!v || typeof v !== 'object') v = {};
       var total = (typeof v.total === 'number' && v.total > 0) ? Math.floor(v.total) : 0;
       if(v.date !== TODAY){
-        return cleanState({ date: TODAY, total: total, morning: {}, evening: {}, bonus: {} });
+        return cleanState({ date: TODAY, total: total, morning: {}, evening: {}, bonus: {}, gift: 0 });
       }
-      return cleanState({ date: v.date, total: total, morning: v.morning || {}, evening: v.evening || {}, bonus: normBonus(v.bonus) });
+      return cleanState({ date: v.date, total: total, morning: v.morning || {}, evening: v.evening || {},
+                          bonus: normBonus(v.bonus),
+                          gift: (typeof v.gift === 'number' && v.gift > 0) ? Math.floor(v.gift) : 0 });
     }catch(e){
-      return { date: TODAY, total: 0, morning: {}, evening: {}, bonus: {} };
+      return { date: TODAY, total: 0, morning: {}, evening: {}, bonus: {}, gift: 0 };
     }
   }
   function save(kid, st){
@@ -1574,8 +1576,10 @@
     Object.keys(b).forEach(function(k){ if(b[k]) sum += ptsOf(mode, k); });
     return sum;
   }
+  /* 오늘 모은 포인트 = 체크 항목 + 완주 보너스 + 신비한 카드 럭키 코인(gift) */
+  function giftOf(st){ return (st && typeof st.gift === 'number' && st.gift > 0) ? st.gift : 0; }
   function todayPoints(st){
-    return ptsDone(st, 'morning') + ptsDone(st, 'evening') + bonusSum(st);
+    return ptsDone(st, 'morning') + ptsDone(st, 'evening') + bonusSum(st) + giftOf(st);
   }
 
   function paintStars(kid, done, total){
@@ -2258,10 +2262,10 @@
     if(!st) return;
     if(kind === 'today'){
       var tp = todayPoints(st);
-      st.morning = {}; st.evening = {}; st.bonus = {};
+      st.morning = {}; st.evening = {}; st.bonus = {}; st.gift = 0;
       st.total = Math.max(0, (st.total || 0) - tp);
     } else {
-      st.morning = {}; st.evening = {}; st.bonus = {};
+      st.morning = {}; st.evening = {}; st.bonus = {}; st.gift = 0;
       st.total = 0;
     }
     st.date = TODAY;
@@ -2695,7 +2699,7 @@
      럭키 포인트는 +10P/+20P 세 장만 살짝 섞었다.
      kidOnly:'hong' = 초1 홍박사만(초3 슬이는 들어올리는 놀이 제외). */
   var MYSTERY_CARDS = [
-    /* 스킨십·애정 (22) */
+    /* 스킨십·애정 (20) */
     { c: 'love', e: '🤗', n: '엄마가 1분 동안 꼭 안아주기' },
     { c: 'love', e: '🤗', n: '아빠가 1분 동안 꼭 안아주기' },
     { c: 'love', e: '🫂', n: '다 같이 가족 포옹 30초' },
@@ -2710,14 +2714,12 @@
     { c: 'love', e: '🦶', n: '엄마·아빠가 발 주물러주기 1분' },
     { c: 'love', e: '💆', n: '아빠가 어깨 주물러주기 1분' },
     { c: 'love', e: '💆', n: '엄마가 어깨 주물러주기 1분' },
-    { c: 'love', e: '🫧', n: '엄마가 얼굴 쓰다듬어 주기 30초' },
     { c: 'love', e: '🤍', n: '엄마 품에 기대어 1분 조용히 있기' },
     { c: 'love', e: '🚶', n: '엄마랑 손잡고 거실 한 바퀴 천천히 걷기' },
     { c: 'love', e: '✋', n: '아빠랑 하이파이브 10번 하기' },
     { c: 'love', e: '👀', n: '엄마랑 손바닥 마주 대고 10초 눈 맞추기' },
     { c: 'love', e: '💪', n: '아빠랑 팔씨름 한 판 (아빠 봐주기 없음!)' },
     { c: 'love', e: '🫰', n: '엄마·아빠가 손하트 날려주기' },
-    { c: 'love', e: '🫶', n: '다 같이 손하트 만들고 10초 웃기' },
     /* 다정한 말 (13) */
     { c: 'words', e: '❤️', n: '엄마·아빠가 "사랑해" 3번 말해주기' },
     { c: 'words', e: '🤫', n: '엄마가 귀에 "사랑해" 속삭여주기' },
@@ -2743,10 +2745,12 @@
     { c: 'time', e: '🎒', n: '내일 등굣길 손잡고 걸어가기' },
     { c: 'time', e: '😄', n: '다 같이 오늘 웃긴 일 1가지씩 말하고 1분 웃기' },
     { c: 'time', e: '💃', n: '다 같이 좋아하는 노래에 맞춰 1분 춤추기' },
-    /* 럭키 포인트 (3) — 살짝만 */
-    { c: 'luck', e: '🪙', n: '럭키 코인 +10P 보너스', coin: 10 },
-    { c: 'luck', e: '🪙', n: '럭키 코인 +10P 보너스', coin: 10 },
-    { c: 'luck', e: '🪙', n: '럭키 코인 +20P 보너스', coin: 20 },
+    /* 대박 럭키 포인트 (5) — 50장 중 5장만, 뽑히면 바로 오늘·누적 포인트에 적립 */
+    { c: 'luck', e: '🪙', n: '행운의 보너스 +100P!', coin: 100 },
+    { c: 'luck', e: '🪙', n: '행운의 보너스 +100P!', coin: 100 },
+    { c: 'luck', e: '🪙', n: '럭키 보너스 +150P!', coin: 150 },
+    { c: 'luck', e: '💎', n: '대박 보너스 +200P!', coin: 200 },
+    { c: 'luck', e: '👑', n: '전설의 잭팟 +300P!!', coin: 300 },
     /* 홍박사(초1)만 — 들어올리는 놀이는 초3 슬이에게는 나오지 않는다 */
     { c: 'lift', e: '✈️', n: '아빠가 20초 비행기 태워주기', kidOnly: 'hong' },
     { c: 'lift', e: '🐴', n: '엄마·아빠 어부바 20초', kidOnly: 'hong' }
@@ -2907,10 +2911,11 @@
 
     if(card.coin > 0){
       var st = kidState(kid);
-      st.total = Math.max(0, (st.total || 0) + card.coin);
+      st.gift = (st.gift || 0) + card.coin;               /* 오늘 모은 포인트에도 */
+      st.total = Math.max(0, (st.total || 0) + card.coin); /* 누적(상점 잔액)에도 */
       st.date = TODAY;
       save(kid, st);
-      if(el.note) el.note.textContent = '🪙 ' + card.coin + 'P를 바로 누적 포인트에 넣었어요!';
+      if(el.note) el.note.textContent = '🪙 ' + card.coin + 'P를 오늘·누적 포인트에 바로 넣었어요!';
       playSparkle();
       playCoin();
     } else {
