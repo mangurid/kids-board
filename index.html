@@ -406,8 +406,59 @@
   .lockgate-pill:active{transform:scale(.98)}
   .lockgate-pill:focus-visible{outline:3px solid #F2C66B;outline-offset:2px}
   @keyframes lockPillIn{from{opacity:0;transform:translateY(-9px)}to{opacity:1;transform:translateY(0)}}
-  /* 잠긴 동안 보드·탭·카드·도구 버튼은 손가락을 받지 않는다 */
+  /* 잠긴 동안 보드·탭·카드·도구 버튼은 손가락을 받지 않는다
+     — 단, 상단의 🔓 버튼만은 잠금 배지(97)보다 위에서 눌러 풀 수 있게 남긴다 */
   body.screen-locked .app{pointer-events:none}
+  body.screen-locked .lock-btn{
+    pointer-events:auto;position:relative;z-index:98;
+    box-shadow:0 0 0 2px rgba(255,255,255,.9), 0 10px 24px -12px rgba(0,0,0,.6);
+  }
+  /* 잠금 배지: 손가락으로 누르기 쉽게 크게 */
+  .lockgate-pill{pointer-events:auto;cursor:pointer;touch-action:manipulation;min-height:44px}
+
+  /* ---------- 🔓 잠금 풀기 전용 창 (.app 바깥 · z-index 9999) ----------
+     태블릿에서 잠금이 안 풀리는 문제 대비: 어떤 오버레이보다도 위에 뜨고
+     입력칸 + 큼직한 숫자 키패드로 손가락만으로 풀 수 있게 한다. */
+  .unlock{
+    position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:4vmin;
+    background:rgba(15,23,42,.66);pointer-events:auto;
+  }
+  .unlock-card{
+    position:relative;width:min(92vw,470px);max-height:94dvh;overflow:auto;
+    display:flex;flex-direction:column;align-items:center;gap:clamp(7px,.7vw,13px);
+    background:#FFFFFF;color:var(--ink);border-radius:22px;padding:clamp(16px,1.5vw,26px);
+    box-shadow:0 40px 80px -30px rgba(0,0,0,.75);
+    pointer-events:auto;
+  }
+  .unlock-x{
+    position:absolute;top:8px;right:8px;appearance:none;cursor:pointer;font-family:inherit;
+    width:38px;height:38px;border-radius:50%;border:1px solid var(--line);
+    background:var(--card-2);color:var(--ink-soft);font-size:16px;font-weight:700;
+  }
+  .unlock-ic{margin:0;font-size:clamp(28px,2.6vw,42px);line-height:1}
+  .unlock-title{margin:0;font-size:clamp(17px,1.4vw,23px);font-weight:900;letter-spacing:-.03em}
+  .unlock-q{margin:0;font-size:clamp(26px,2.3vw,40px);font-weight:900;letter-spacing:-.02em;color:#4B3A78;font-variant-numeric:tabular-nums}
+  .unlock-note{margin:0;font-size:clamp(11px,.88vw,14px);font-weight:600;color:var(--ink-soft)}
+  .unlock-input{
+    width:100%;box-sizing:border-box;font-family:inherit;text-align:center;
+    font-size:clamp(24px,2vw,34px);font-weight:900;letter-spacing:.10em;
+    padding:clamp(8px,.7vw,12px);border-radius:14px;border:2px solid var(--line);
+    background:#FFFFFF;color:var(--ink);
+  }
+  .unlock-input:focus{outline:3px solid #F2C66B;outline-offset:1px;border-color:#E8C97A}
+  .unlock-pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,.6vw,10px);width:100%}
+  .unlock-pad button{
+    appearance:none;font-family:inherit;cursor:pointer;touch-action:manipulation;
+    min-height:clamp(46px,6.2vh,64px);border-radius:14px;border:1px solid var(--line);
+    background:var(--card-2);color:var(--ink);
+    font-size:clamp(20px,1.7vw,28px);font-weight:800;letter-spacing:-.01em;
+  }
+  .unlock-pad button:active{transform:scale(.97);background:#EDF2F8}
+  .unlock-pad button:focus-visible{outline:3px solid #F2C66B;outline-offset:2px}
+  .unlock-pad .pad-fn{font-size:clamp(13px,1vw,17px);color:var(--ink-soft)}
+  .unlock-pad .pad-ok{background:#2E7D5B;color:#FFFFFF;border-color:transparent;font-size:clamp(16px,1.3vw,21px)}
+  .unlock-pad .pad-ok:active{background:#26694C}
+  .unlock-err{margin:0;min-height:1.1em;font-size:clamp(11px,.9vw,14px);font-weight:800;color:var(--red-ink);text-align:center}
   /* 잠금 배지와 겹치지 않게 정시 알람 글씨는 조금 아래로 */
   body.screen-locked .alarm{padding-top:calc(clamp(10px,.9vw,16px) + clamp(30px,3.4vh,48px))}
   /* 잠금을 풀 때 뜨는 부모님 확인 창에는 구구단 상자만 보인다 */
@@ -1050,6 +1101,33 @@
 <!-- 🔒 전체 화면 잠금: 보드는 그대로 보이고, 이 배지 말고는 아무것도 눌리지 않는다 -->
 <div class="lockgate" id="lock-gate" hidden>
   <button class="lockgate-pill" type="button" id="lock-gate-btn" aria-label="화면 잠금 풀기 (부모님 구구단 확인)"><span class="lg-ic" aria-hidden="true">🔒</span><span class="lg-tx">화면 잠금 중 · 풀려면 누르세요</span></button>
+</div>
+
+<!-- 🔓 잠금 풀기 전용 창: .app 바깥 · 잠금 배지(97)보다 훨씬 위(z 9999) -->
+<div class="unlock" id="unlock-modal" role="dialog" aria-modal="true" aria-labelledby="unlock-title" hidden>
+  <div class="unlock-card">
+    <button class="unlock-x" type="button" id="unlock-cancel" aria-label="잠금 풀기 닫기">✕</button>
+    <p class="unlock-ic" aria-hidden="true">🔓</p>
+    <h2 class="unlock-title" id="unlock-title">부모님 확인</h2>
+    <p class="unlock-q" id="unlock-q">7 × 8 = ?</p>
+    <p class="unlock-note">답을 넣으면 화면 잠금이 풀려요</p>
+    <input class="unlock-input" id="unlock-input" type="text" inputmode="numeric" autocomplete="off" aria-label="부모님 확인 답" placeholder="답">
+    <div class="unlock-pad" id="unlock-pad" aria-label="숫자 키패드">
+      <button type="button" data-digit="1">1</button>
+      <button type="button" data-digit="2">2</button>
+      <button type="button" data-digit="3">3</button>
+      <button type="button" data-digit="4">4</button>
+      <button type="button" data-digit="5">5</button>
+      <button type="button" data-digit="6">6</button>
+      <button type="button" data-digit="7">7</button>
+      <button type="button" data-digit="8">8</button>
+      <button type="button" data-digit="9">9</button>
+      <button class="pad-fn" type="button" data-digit="clear" id="unlock-clear">지우기</button>
+      <button type="button" data-digit="0">0</button>
+      <button class="pad-ok" type="button" data-digit="ok" id="unlock-ok">확인</button>
+    </div>
+    <p class="unlock-err" id="unlock-err"></p>
+  </div>
 </div>
 
 <div class="sheet" id="settings" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
@@ -2293,23 +2371,82 @@
     closeSheet();
     closeHw();
     closeMystery();                       /* 잠그면 신비한 카드 팝업도 닫는다 */
+    closeUnlockModal();                   /* 열려 있던 잠금 풀기 창도 닫는다 */
     setScreenLock(true, true);
   }
   function unlockScreen(){
     setScreenLock(false, true);
     toast('🔓 화면 잠금을 풀었어요');
   }
-  /* 잠금 배지를 누르면 부모님 구구단 확인 창이 뜬다 (오답이면 절대 안 풀림) */
-  function askUnlock(){
-    openSheet();
-    if(sheet) sheet.classList.add('unlock-only');
-    var t = document.getElementById('settings-title');
-    if(t){ t.dataset.prev = t.textContent; t.textContent = '🔓 화면 잠금 풀기 · 부모님 확인'; }
-    askLock({ type: 'unlock' },
-            '화면 잠금을 풀려면 계산한 답을 넣어 주세요. (아이가 마구 눌러도 풀리지 않아요)');
+  /* 🔓 잠금 풀기: .app 바깥의 전용 창(z-index 9999)에서 구구단 + 숫자 키패드로 푼다.
+     잠금 배지(97)·설정 창(100)보다 항상 위에 떠서 터치가 가려지지 않고,
+     오답이면 절대 안 풀리며 정답일 때만 unlockScreen() 이 불린다. */
+  var unlockModal = document.getElementById('unlock-modal');
+  var unlockQ = document.getElementById('unlock-q');
+  var unlockInput = document.getElementById('unlock-input');
+  var unlockErr = document.getElementById('unlock-err');
+  var unlockAnswer = 0;
+
+  function openUnlockModal(){
+    if(!unlockModal) return;
+    var pairs = [[8,7],[6,9],[7,8],[9,6],[7,7],[8,8],[6,8]];
+    var p = pairs[Math.floor(Math.random() * pairs.length)];
+    unlockAnswer = p[0] * p[1];
+    if(unlockQ) unlockQ.textContent = p[0] + ' × ' + p[1] + ' = ?';
+    if(unlockInput) unlockInput.value = '';
+    if(unlockErr) unlockErr.textContent = '';
+    unlockModal.hidden = false;
+    /* 태블릿에서 바로 키패드/입력칸에 손이 가도록 (실패해도 숫자 키패드가 있으니 괜찮다) */
+    setTimeout(function(){
+      if(!unlockInput) return;
+      try{ unlockInput.focus({ preventScroll: true }); }
+      catch(e){ try{ unlockInput.focus(); }catch(e2){} }
+    }, 80);
   }
+  function closeUnlockModal(){
+    if(!unlockModal) return;
+    unlockModal.hidden = true;
+    if(unlockInput) unlockInput.value = '';
+    if(unlockErr) unlockErr.textContent = '';
+  }
+  function tryUnlockAnswer(){
+    var v = unlockInput ? String(unlockInput.value).replace(/[^0-9]/g, '') : '';
+    if(v && v === String(unlockAnswer)){
+      closeUnlockModal();
+      unlockScreen();                  /* 정답일 때만 잠금이 풀린다 */
+      return true;
+    }
+    if(unlockErr) unlockErr.textContent = '정답이 아니에요. 다시 계산해 보세요!';
+    if(unlockInput) unlockInput.value = '';
+    var card = unlockModal ? unlockModal.querySelector('.unlock-card') : null;
+    if(card){ card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); }
+    return false;
+  }
+  function askUnlock(){ openUnlockModal(); }
+
+  /* 숫자 키패드: 손가락으로 1~9·0, 지우기, 확인 */
+  Array.prototype.slice.call(document.querySelectorAll('[data-digit]')).forEach(function(b){
+    b.addEventListener('click', function(){
+      var k = b.dataset.digit;
+      if(k === 'ok'){ tryUnlockAnswer(); return; }
+      if(k === 'clear'){
+        if(unlockInput) unlockInput.value = String(unlockInput.value).slice(0, -1);
+        return;
+      }
+      if(unlockInput && String(unlockInput.value).length < 3) unlockInput.value = String(unlockInput.value) + k;
+    });
+  });
+  if(unlockInput) unlockInput.addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); tryUnlockAnswer(); }
+  });
+  var unlockCancelBtn = document.getElementById('unlock-cancel');
+  if(unlockCancelBtn) unlockCancelBtn.addEventListener('click', closeUnlockModal);
+  if(unlockModal) unlockModal.addEventListener('click', function(e){
+    if(e.target === unlockModal) closeUnlockModal();
+  });
+
   if(lockBtn) lockBtn.addEventListener('click', function(){
-    if(screenLocked) return;            /* 잠긴 뒤엔 이 버튼이 배지 아래라 눌리지 않는다 */
+    if(screenLocked){ openUnlockModal(); return; }   /* 잠긴 뒤에도 상단 🔓 버튼으로 풀 수 있다 */
     lockScreen();
   });
   if(lockGateBtn) lockGateBtn.addEventListener('click', askUnlock);
