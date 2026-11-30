@@ -216,7 +216,7 @@
     position:absolute;width:1px;height:1px;overflow:hidden;
     clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;
   }
-  /* 할 일 타일 — 아침은 4열 × 2줄(8칸), 저녁은 3열 × 2줄 + 마지막 책 카드 한 줄(7칸) */
+  /* 할 일 타일 — 아침·저녁 모두 4열 × 2줄(8칸) */
   .rt-list{
     flex:1 1 auto;min-height:0;
     display:grid;gap:clamp(7px,.7vw,14px);
@@ -224,11 +224,9 @@
     grid-auto-rows:minmax(0,1fr);
     list-style:none;margin:0;padding:0;
   }
-  .rt-list[data-mode="morning"]{grid-template-columns:repeat(4,minmax(0,1fr))}
-  /* 저녁 7칸: 앞 6칸은 3열 × 2줄, 맨 끝 📚 책 2권 보기는 폭을 다 쓰는 골드 마무리 카드
-     (7칸을 3열에 그대로 넣으면 마지막 줄에 칸 하나만 남아 어색해진다) */
-  .rt-list[data-mode="evening"] > li:nth-child(7){grid-column:1 / -1}
-  .rt-list[data-mode="evening"] > li:nth-child(7) .rt{flex-direction:row;flex-wrap:wrap;gap:clamp(6px,.7vw,14px)}
+  .rt-list[data-mode="morning"],
+  .rt-list[data-mode="evening"]{grid-template-columns:repeat(4,minmax(0,1fr))}
+  /* 저녁 8칸도 4열 × 2줄 — 빈칸 없이 꽉 차고, 마지막 📚 책 2권 보기는 골드 카드 그대로 */
   .rt-list > li{min-width:0;min-height:0;display:flex;position:relative}
   .rt{
     appearance:none;font-family:inherit;cursor:pointer;
@@ -303,7 +301,7 @@
   .rt.done .l{color:#6E7A87;font-weight:600;text-decoration:line-through;text-decoration-color:rgba(110,122,135,.75);text-decoration-thickness:clamp(1.5px,.12vw,3px)}
   .rt.done .e{opacity:.55;filter:grayscale(.45)}
   .rt.done .pts{color:#9AA5B1;font-weight:600}
-  /* ⑦ 책 2권 보기 = 유일한 골드 포인트 배지 (저녁 마지막 칸) */
+  /* ⑧ 책 2권 보기 = 유일한 골드 포인트 배지 (저녁 마지막 칸) */
   .rt.rt-big{border-color:var(--amber-line);background:#FFFCF4}
   .rt-big .lt{
     font-size:clamp(11px,.9vw,16px);font-weight:800;color:var(--amber-ink);
@@ -379,6 +377,22 @@
   }
   .sheet-row input[type="text"]:focus{outline:3px solid #F2C66B;outline-offset:1px}
   .sheet-close{position:absolute;top:8px;right:8px}
+  /* 🎯 포인트 배점 설정 — 주간 예산 안에서 항목별로 나눠 준다 */
+  .pts-editor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .pts-sec{grid-column:1 / -1;font-size:clamp(10px,.8vw,13px);font-weight:800;color:var(--ink-faint);padding:2px 2px 0;letter-spacing:-.01em}
+  .pts-cell{display:flex;align-items:center;gap:6px;background:var(--card-2);border:1px solid var(--line);border-radius:10px;padding:5px 8px;min-width:0}
+  .pts-cell .who{flex:1 1 auto;min-width:0;font-weight:700;font-size:clamp(10px,.8vw,13.5px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pts-cell i{font-style:normal;color:var(--ink-faint);font-weight:700;font-size:clamp(9.5px,.74vw,12.5px);flex:none}
+  .pts-cell input{flex:none;width:4.2em;text-align:right;font-family:inherit;font-weight:800;font-size:clamp(11px,.88vw,15px);padding:3px 6px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+  .pts-cell input:focus{outline:3px solid #F2C66B;outline-offset:1px}
+  .note.over{color:var(--red-ink);font-weight:800}
+  @media (max-width:520px){ .pts-editor{grid-template-columns:minmax(0,1fr)} }
+  /* 아이별 관리 박스 — 위줄 이름·누적 리셋, 아랬줄 ±포인트를 한 줄에 */
+  .sheet-row.kid-admin{flex-direction:column;align-items:stretch;gap:6px}
+  .ka-top{display:flex;align-items:center;gap:8px}
+  .ka-top .who{flex:1 1 auto}
+  .ka-pts{display:flex;gap:4px;flex-wrap:nowrap;min-width:0}
+  .ka-pts .mini{flex:1 1 0;min-width:0;text-align:center;padding:4px 2px;white-space:nowrap}
   .lock{display:flex;flex-direction:column;gap:7px;background:var(--card-2);border:1px solid var(--red-line);border-radius:12px;padding:12px}
   .lock .q{margin:0;font-size:clamp(16px,1.3vw,23px);font-weight:800;letter-spacing:-.02em}
   .lock input{
@@ -781,11 +795,17 @@
   }
   body.morning .pomo{display:flex}
   body.evening .pomo{display:none}
-  /* 빨간 원형 타이머 — 남은 시간만큼 빨간 부채꼴이 줄어든다 (Time Timer 모양) */
+  /* 빨간 원형 타이머 — 남은 시간만큼 빨간 부채꼴이 줄어든다 (Time Timer 모양)
+     작은 시계를 톡 누르면 같은 타이머가 화면 가운데에 크게 열린다. */
   .pomo-viz{
-    position:relative;flex:none;
+    position:relative;flex:none;display:block;
     width:clamp(72px,10vh,124px);height:clamp(72px,10vh,124px);
+    appearance:none;-webkit-appearance:none;font-family:inherit;cursor:pointer;
+    padding:0;border:0;background:transparent;border-radius:50%;
+    transition:transform .15s ease;
   }
+  .pomo-viz:active{transform:scale(.97)}
+  .pomo-viz:focus-visible{outline:3px solid #F2C66B;outline-offset:3px}
   .pomo-dial{width:100%;height:100%;display:block;overflow:visible}
   .pomo-track{fill:#FFFFFF;stroke:#EEF2F7;stroke-width:7}
   .pomo-arc{fill:#EF5350;stroke:#E53935;stroke-width:.6;transition:fill .25s ease}
@@ -800,6 +820,7 @@
   }
   .pomo.done .pomo-time{color:var(--mint-ink);animation:pomoDone .5s ease}
   .pomo-side{display:flex;flex-direction:column;gap:clamp(3px,.4vh,7px);min-width:0}
+  .pomo-side-top{display:flex;align-items:center;gap:clamp(4px,.4vw,9px);min-width:0;flex-wrap:wrap}
   .pomo-chips{display:flex;gap:3px;flex:none;padding:3px;border-radius:999px;background:#EEF2F7;border:1px solid #E3E9F1}
   .pomo-chip{
     appearance:none;font-family:inherit;cursor:pointer;border:0;background:transparent;
@@ -809,19 +830,60 @@
   }
   .pomo-chip.on{background:#E53935;color:#FFFFFF;box-shadow:0 2px 6px -2px rgba(229,57,53,.66)}
   .pomo-chip:active{transform:scale(.97)}
-  .pomo-chip:focus-visible,.pomo-btn:focus-visible{outline:3px solid #F2C66B;outline-offset:1px}
-  .pomo-btns{display:flex;gap:clamp(4px,.4vw,8px);flex:none}
-  .pomo-btn{
+  .pomo-chip:focus-visible{outline:3px solid #F2C66B;outline-offset:1px}
+  /* ↺ 리셋 — 글자 없이 작은 아이콘 하나만 (포모도로 위쪽) */
+  .pomo-reset{
+    appearance:none;-webkit-appearance:none;font-family:inherit;cursor:pointer;
+    display:grid;place-items:center;flex:none;
+    width:clamp(24px,2.2vh,31px);height:clamp(24px,2.2vh,31px);
+    padding:0;border:1px solid var(--line);border-radius:999px;background:#FFFFFF;
+    color:var(--ink-soft);font-size:clamp(13px,1vw,17px);line-height:1;
+    transition:transform .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .pomo-reset:active{transform:scale(.93)}
+  .pomo-reset:focus-visible{outline:3px solid #F2C66B;outline-offset:2px}
+  @keyframes pomoDone{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
+
+  /* ---------- ⏱️ 포모도로 크게 보기 (작은 시계를 누르면 화면 가운데에 열린다) ---------- */
+  .pomo-big{
+    position:fixed;inset:0;z-index:125;display:grid;place-items:center;padding:3vmin;
+    background:rgba(23,30,42,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+  }
+  .pomo-big-card{
+    position:relative;width:min(92vw,560px);max-height:94dvh;overflow:auto;
+    display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.4vh,18px);
+    background:var(--card);color:var(--ink);border-radius:24px;
+    box-shadow:0 34px 70px -26px rgba(0,0,0,.66);
+    padding:clamp(16px,2.6vmin,30px) clamp(16px,3vmin,34px) clamp(18px,2.6vmin,30px);
+  }
+  .pomo-big-card h2{margin:0;font-size:clamp(16px,2.6vmin,24px);font-weight:800;letter-spacing:-.02em;text-align:center}
+  .pomo-big-note{margin:0;font-size:clamp(11px,1.5vmin,14px);font-weight:600;color:var(--ink-soft);text-align:center}
+  .pomo-big-viz{position:relative;display:block;flex:none;width:min(62vmin,340px);height:min(62vmin,340px);margin:2px auto}
+  .pomo-big-time{
+    position:absolute;inset:0;display:grid;place-items:center;
+    font-size:clamp(44px,13vmin,84px);font-weight:900;line-height:1;letter-spacing:-.04em;
+    font-variant-numeric:tabular-nums;color:#B3261E;pointer-events:none;
+  }
+  .pomo-big-card.done .pomo-big-time{color:var(--mint-ink);animation:pomoDone .5s ease}
+  .pomo-big-card.running .pomo-arc{fill:#E53935}
+  .pomo-big-card.done .pomo-arc{fill:#C9E7D6;stroke:#8FCFAE}
+  .pomo-big-chips{display:flex;gap:clamp(6px,1vmin,12px);flex:none;padding:4px;border-radius:999px;background:#EEF2F7;border:1px solid #E3E9F1}
+  .pomo-big-chips .pomo-chip{font-size:clamp(16px,2.4vmin,24px);padding:clamp(8px,1.2vmin,13px) clamp(18px,2.8vmin,32px)}
+  .pomo-big-acts{display:flex;gap:clamp(8px,1.4vmin,14px);flex-wrap:wrap;justify-content:center}
+  .pomo-big-act{
     appearance:none;font-family:inherit;cursor:pointer;white-space:nowrap;
-    border:1px solid var(--line);border-radius:clamp(9px,.75vw,12px);background:#FFFFFF;
-    color:var(--ink);font-weight:800;letter-spacing:-.02em;
-    font-size:clamp(13px,1.05vw,18px);padding:clamp(7px,.62vh,12px) clamp(12px,1vw,20px);
+    border:1px solid var(--line);border-radius:999px;background:#FFFFFF;color:var(--ink);
+    font-weight:800;letter-spacing:-.02em;font-size:clamp(14px,2vmin,20px);
+    padding:clamp(9px,1.3vmin,14px) clamp(20px,3vmin,34px);
     transition:transform .15s ease, background .15s ease;
   }
-  .pomo-btn.pomo-go{background:#E53935;border-color:#E53935;color:#FFFFFF}
-  .pomo-btn.pomo-go:active{background:#C62828}
-  .pomo-btn:active{transform:scale(.97)}
-  @keyframes pomoDone{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
+  .pomo-big-act:active{transform:scale(.97)}
+  .pomo-big-act:focus-visible{outline:3px solid #F2C66B;outline-offset:2px}
+  .pomo-big-toggle{background:#E53935;border-color:#E53935;color:#FFFFFF}
+  .pomo-big-toggle:active{background:#C62828}
+  @media (max-width:640px){
+    .pomo-big-viz{width:min(64vmin,280px);height:min(64vmin,280px)}
+  }
 
   /* ---------- 보기 전환 ---------- */
   .board[data-view="hong"] .kid-seul,
@@ -858,19 +920,25 @@
   @media (max-width:380px){
     .rt-list{grid-template-columns:minmax(0,1fr)}
   }
-  /* 아침 8칸: 패널이 좁아지면 4×2 → 2×4 로 */
+  /* 아침·저녁 8칸: 패널이 좁아지면 4×2 → 2×4 로 */
   @media (max-width:1100px){
-    .rt-list[data-mode="morning"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .rt-list[data-mode="morning"],
+    .rt-list[data-mode="evening"]{grid-template-columns:repeat(2,minmax(0,1fr))}
   }
-  /* 좁은 화면의 아침 8칸은 4줄이라 글씨를 한 단계 줄여 잘리지 않게 */
+  /* 좁은 화면의 8칸은 4줄이라 글씨를 한 단계 줄여 잘리지 않게 */
   @media (max-width:759px){
-    .rt-list[data-mode="morning"] .e{font-size:clamp(20px,5.6vw,30px)}
-    .rt-list[data-mode="morning"] .l{font-size:clamp(12px,3.1vw,17px)}
-    .rt-list[data-mode="morning"] .pts{font-size:clamp(11px,2.9vw,15px)}
-    .rt-list[data-mode="morning"] .lt{display:none}
+    .rt-list[data-mode="morning"] .e,
+    .rt-list[data-mode="evening"] .e{font-size:clamp(20px,5.6vw,30px)}
+    .rt-list[data-mode="morning"] .l,
+    .rt-list[data-mode="evening"] .l{font-size:clamp(12px,3.1vw,17px)}
+    .rt-list[data-mode="morning"] .pts,
+    .rt-list[data-mode="evening"] .pts{font-size:clamp(11px,2.9vw,15px)}
+    .rt-list[data-mode="morning"] .lt,
+    .rt-list[data-mode="evening"] .lt{display:none}
   }
   @media (max-width:380px){
-    .rt-list[data-mode="morning"]{grid-template-columns:minmax(0,1fr)}
+    .rt-list[data-mode="morning"],
+    .rt-list[data-mode="evening"]{grid-template-columns:minmax(0,1fr)}
   }
   /* 대형 TV(1600px 이상): 멀리서도 보이게 크게 */
   @media (min-width:1600px){
@@ -1087,22 +1155,21 @@
 
       <!-- ⏱️ 아침 전용 포모도로 (홍박사 · 저녁에는 숨김) -->
       <div class="pomo" data-pomo="hong" aria-label="홍박사 포모도로 타이머">
-        <div class="pomo-viz">
+        <button class="pomo-viz" type="button" data-pomo-open="hong" aria-haspopup="dialog" aria-label="홍박사 타이머 크게 보기">
           <svg class="pomo-dial" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
             <circle class="pomo-track" cx="50" cy="50" r="43.5"></circle>
             <path class="pomo-arc" data-pomo-arc="hong" fill-rule="evenodd" d=""></path>
           </svg>
           <span class="pomo-time" data-pomo-time>05:00</span>
-        </div>
+        </button>
         <div class="pomo-side">
-          <div class="pomo-chips" role="group" aria-label="몇 분 동안">
-            <button class="pomo-chip on" type="button" data-min="5">5분</button>
-            <button class="pomo-chip" type="button" data-min="10">10분</button>
-            <button class="pomo-chip" type="button" data-min="15">15분</button>
-          </div>
-          <div class="pomo-btns">
-            <button class="pomo-btn pomo-go" type="button" data-pomo-start aria-label="시작">▶ 시작</button>
-            <button class="pomo-btn" type="button" data-pomo-reset aria-label="다시">↺ 다시</button>
+          <div class="pomo-side-top">
+            <div class="pomo-chips" role="group" aria-label="몇 분 동안">
+              <button class="pomo-chip on" type="button" data-min="5" aria-pressed="true">5분</button>
+              <button class="pomo-chip" type="button" data-min="10" aria-pressed="false">10분</button>
+              <button class="pomo-chip" type="button" data-min="15" aria-pressed="false">15분</button>
+            </div>
+            <button class="pomo-reset" type="button" data-pomo-reset aria-label="타이머 리셋" title="타이머 리셋">↺</button>
           </div>
         </div>
       </div>
@@ -1130,7 +1197,8 @@
           <li><button class="rt" type="button" aria-pressed="false" aria-label="4번 스마트올" data-id="ev4" data-pts="20"><span class="n" aria-hidden="true">4</span><span class="e" aria-hidden="true">💻</span><span class="l">스마트올</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+20P</span><span class="s" aria-hidden="true">✓</span></button></li>
           <li><button class="rt" type="button" aria-pressed="false" aria-label="5번 세수·양치하기" data-id="ev5" data-pts="20"><span class="n" aria-hidden="true">5</span><span class="e" aria-hidden="true">🪥</span><span class="l">세수·양치하기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+20P</span><span class="s" aria-hidden="true">✓</span></button></li>
           <li><button class="rt" type="button" aria-pressed="false" aria-label="6번 방 정리" data-id="ev7" data-pts="20"><span class="n" aria-hidden="true">6</span><span class="e" aria-hidden="true">🧹</span><span class="l">방 정리</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+20P</span><span class="s" aria-hidden="true">✓</span></button></li>
-          <li><button class="rt rt-big" type="button" aria-pressed="false" aria-label="7번 책 2권 보기 · +50P" data-id="ev6" data-pts="50"><span class="n" aria-hidden="true">7</span><span class="e" aria-hidden="true">📚</span><span class="l">책 2권 보기</span><span class="lt">🪙 +50P</span><span class="go">눌러서 완료</span><span class="s" aria-hidden="true">✓</span></button></li>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="7번 내일 가방·옷 챙기기" data-id="ev8" data-pts="20"><span class="n" aria-hidden="true">7</span><span class="e" aria-hidden="true">👕</span><span class="l">내일 가방·옷 챙기기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+20P</span><span class="s" aria-hidden="true">✓</span></button></li>
+          <li><button class="rt rt-big" type="button" aria-pressed="false" aria-label="8번 책 2권 보기 · +40P" data-id="ev6" data-pts="40"><span class="n" aria-hidden="true">8</span><span class="e" aria-hidden="true">📚</span><span class="l">책 2권 보기</span><span class="lt">🪙 +40P</span><span class="go">눌러서 완료</span><span class="s" aria-hidden="true">✓</span></button></li>
         </ul>
       </div>
     </section>
@@ -1159,22 +1227,21 @@
 
       <!-- ⏱️ 아침 전용 포모도로 (슬 · 저녁에는 숨김) -->
       <div class="pomo" data-pomo="seul" aria-label="슬 포모도로 타이머">
-        <div class="pomo-viz">
+        <button class="pomo-viz" type="button" data-pomo-open="seul" aria-haspopup="dialog" aria-label="슬 타이머 크게 보기">
           <svg class="pomo-dial" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
             <circle class="pomo-track" cx="50" cy="50" r="43.5"></circle>
             <path class="pomo-arc" data-pomo-arc="seul" fill-rule="evenodd" d=""></path>
           </svg>
           <span class="pomo-time" data-pomo-time>05:00</span>
-        </div>
+        </button>
         <div class="pomo-side">
-          <div class="pomo-chips" role="group" aria-label="몇 분 동안">
-            <button class="pomo-chip on" type="button" data-min="5">5분</button>
-            <button class="pomo-chip" type="button" data-min="10">10분</button>
-            <button class="pomo-chip" type="button" data-min="15">15분</button>
-          </div>
-          <div class="pomo-btns">
-            <button class="pomo-btn pomo-go" type="button" data-pomo-start aria-label="시작">▶ 시작</button>
-            <button class="pomo-btn" type="button" data-pomo-reset aria-label="다시">↺ 다시</button>
+          <div class="pomo-side-top">
+            <div class="pomo-chips" role="group" aria-label="몇 분 동안">
+              <button class="pomo-chip on" type="button" data-min="5" aria-pressed="true">5분</button>
+              <button class="pomo-chip" type="button" data-min="10" aria-pressed="false">10분</button>
+              <button class="pomo-chip" type="button" data-min="15" aria-pressed="false">15분</button>
+            </div>
+            <button class="pomo-reset" type="button" data-pomo-reset aria-label="타이머 리셋" title="타이머 리셋">↺</button>
           </div>
         </div>
       </div>
@@ -1202,7 +1269,8 @@
           <li><button class="rt" type="button" aria-pressed="false" aria-label="4번 스마트올" data-id="ev4" data-pts="20"><span class="n" aria-hidden="true">4</span><span class="e" aria-hidden="true">💻</span><span class="l">스마트올</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+20P</span><span class="s" aria-hidden="true">✓</span></button></li>
           <li><button class="rt" type="button" aria-pressed="false" aria-label="5번 세수·양치하기" data-id="ev5" data-pts="20"><span class="n" aria-hidden="true">5</span><span class="e" aria-hidden="true">🪥</span><span class="l">세수·양치하기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+20P</span><span class="s" aria-hidden="true">✓</span></button></li>
           <li><button class="rt" type="button" aria-pressed="false" aria-label="6번 방 정리" data-id="ev7" data-pts="20"><span class="n" aria-hidden="true">6</span><span class="e" aria-hidden="true">🧹</span><span class="l">방 정리</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+20P</span><span class="s" aria-hidden="true">✓</span></button></li>
-          <li><button class="rt rt-big" type="button" aria-pressed="false" aria-label="7번 책 2권 보기 · +50P" data-id="ev6" data-pts="50"><span class="n" aria-hidden="true">7</span><span class="e" aria-hidden="true">📚</span><span class="l">책 2권 보기</span><span class="lt">🪙 +50P</span><span class="go">눌러서 완료</span><span class="s" aria-hidden="true">✓</span></button></li>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="7번 내일 가방·옷 챙기기" data-id="ev8" data-pts="20"><span class="n" aria-hidden="true">7</span><span class="e" aria-hidden="true">👕</span><span class="l">내일 가방·옷 챙기기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+20P</span><span class="s" aria-hidden="true">✓</span></button></li>
+          <li><button class="rt rt-big" type="button" aria-pressed="false" aria-label="8번 책 2권 보기 · +40P" data-id="ev6" data-pts="40"><span class="n" aria-hidden="true">8</span><span class="e" aria-hidden="true">📚</span><span class="l">책 2권 보기</span><span class="lt">🪙 +40P</span><span class="go">눌러서 완료</span><span class="s" aria-hidden="true">✓</span></button></li>
         </ul>
       </div>
     </section>
@@ -1353,33 +1421,33 @@
       <button class="mini" type="button" id="title-save">저장</button>
     </div>
     <p class="note">위쪽 큰 제목과 브라우저 탭 이름이 함께 바뀌어요 · 비우면 ‘후추 알림판’</p>
-    <div class="sheet-row">
-      <span class="who">🐶 홍박사</span>
-      <button class="mini btn-warn" type="button" data-reset="today" data-kid="hong">오늘 초기화</button>
-      <button class="mini btn-danger" type="button" data-reset="total" data-kid="hong">누적 리셋</button>
+    <div class="sheet-row kid-admin">
+      <div class="ka-top">
+        <span class="who">🐶 홍박사</span>
+        <button class="mini btn-danger" type="button" data-reset="total" data-kid="hong">누적 리셋</button>
+      </div>
+      <div class="ka-pts">
+        <button class="mini" type="button" data-pts="10" data-kid="hong">+10P</button>
+        <button class="mini" type="button" data-pts="50" data-kid="hong">+50P</button>
+        <button class="mini" type="button" data-pts="100" data-kid="hong">+100P</button>
+        <button class="mini" type="button" data-pts="-10" data-kid="hong">-10P</button>
+        <button class="mini" type="button" data-pts="-50" data-kid="hong">-50P</button>
+      </div>
     </div>
-    <div class="sheet-row pts-row">
-      <span class="who">🐶 홍박사 포인트</span>
-      <button class="mini" type="button" data-pts="10" data-kid="hong">+10P</button>
-      <button class="mini" type="button" data-pts="50" data-kid="hong">+50P</button>
-      <button class="mini" type="button" data-pts="100" data-kid="hong">+100P</button>
-      <button class="mini" type="button" data-pts="-10" data-kid="hong">-10P</button>
-      <button class="mini" type="button" data-pts="-50" data-kid="hong">-50P</button>
+    <div class="sheet-row kid-admin">
+      <div class="ka-top">
+        <span class="who">🦊 슬</span>
+        <button class="mini btn-danger" type="button" data-reset="total" data-kid="seul">누적 리셋</button>
+      </div>
+      <div class="ka-pts">
+        <button class="mini" type="button" data-pts="10" data-kid="seul">+10P</button>
+        <button class="mini" type="button" data-pts="50" data-kid="seul">+50P</button>
+        <button class="mini" type="button" data-pts="100" data-kid="seul">+100P</button>
+        <button class="mini" type="button" data-pts="-10" data-kid="seul">-10P</button>
+        <button class="mini" type="button" data-pts="-50" data-kid="seul">-50P</button>
+      </div>
     </div>
-    <div class="sheet-row">
-      <span class="who">🦊 슬</span>
-      <button class="mini btn-warn" type="button" data-reset="today" data-kid="seul">오늘 초기화</button>
-      <button class="mini btn-danger" type="button" data-reset="total" data-kid="seul">누적 리셋</button>
-    </div>
-    <div class="sheet-row pts-row">
-      <span class="who">🦊 슬 포인트</span>
-      <button class="mini" type="button" data-pts="10" data-kid="seul">+10P</button>
-      <button class="mini" type="button" data-pts="50" data-kid="seul">+50P</button>
-      <button class="mini" type="button" data-pts="100" data-kid="seul">+100P</button>
-      <button class="mini" type="button" data-pts="-10" data-kid="seul">-10P</button>
-      <button class="mini" type="button" data-pts="-50" data-kid="seul">-50P</button>
-    </div>
-    <p class="note">칭찬·벌칙은 여기서 바로 조정해요 · 오른쪽 위 누적 숫자와 상점 잔액이 함께 바뀝니다.</p>
+    <p class="note">칭찬·벌칙은 여기서 바로 조정해요 · 오늘 체크는 보드에서 하나씩 다시 눌러 취소하면 돼요 · 오른쪽 위 누적 숫자와 상점 잔액이 함께 바뀝니다.</p>
 
     <div class="sheet-row">
       <span class="who">🔔 정시 알람</span>
@@ -1388,11 +1456,35 @@
     <p class="note">🔔 07:50 · 20:00 · 20:20 · 21:00 · 21:20 · 21:30 에 띵동 하고 알려줘요. 소리가 꺼져 있거나 터치 전이면 화면 배너만 15초 떠요.</p>
 
     <div class="sheet-row">
-      <span class="who">🚀 8시 전 출발 보너스</span>
-      <input id="super-input" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="8시 전 출발 보너스 포인트" placeholder="100">
-      <button class="mini" type="button" id="super-save">저장</button>
+      <span class="who">🎯 주간 목표 포인트</span>
+      <input id="points-goal" type="text" inputmode="numeric" maxlength="5" autocomplete="off" aria-label="주간 최대 목표 포인트" placeholder="2500">
+      <button class="mini" type="button" id="points-reset">기본값 되둘리기</button>
+      <button class="mini" type="button" id="points-save">배점 저장</button>
     </div>
-    <p class="note">아침 마지막 <b>🚀 8시 전 출발!</b> 칸을 08:00 전에 누르면 주는 보너스예요 (지금 +<b id="super-now">100</b>P). 08:00을 넘겨 누르면 +20P, 주말 아침은 보너스 없이 항목 점수만.</p>
+    <p class="note" id="points-left">주간 목표 2,500P 중 현재 배정 2,320P · 남은 값 +180P</p>
+    <div class="pts-editor" id="points-editor" role="group" aria-label="항목별 포인트 배점">
+      <div class="pts-sec">☀️ 아침 (주 7일 · 출발 보너스는 평일 5회)</div>
+      <label class="pts-cell"><span class="who">📞 06:40 모닝콜 영어</span><input id="pt-m1" data-pt-id="m1" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="06:40 모닝콜 영어 포인트"><i>P</i></label>
+      <label class="pts-cell"><span class="who">🛏️ 이불 개기</span><input id="pt-m2" data-pt-id="m2" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="이불 개기 포인트"><i>P</i></label>
+      <label class="pts-cell"><span class="who">🧴 세수·로션</span><input id="pt-m3" data-pt-id="m3" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="세수·로션 포인트"><i>P</i></label>
+      <label class="pts-cell"><span class="who">👕 옷 입기</span><input id="pt-m7" data-pt-id="m7" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="옷 입기 포인트"><i>P</i></label>
+      <label class="pts-cell"><span class="who">🍚 아침밥 먹기</span><input id="pt-m4" data-pt-id="m4" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="아침밥 먹기 포인트"><i>P</i></label>
+      <label class="pts-cell"><span class="who">🪥 양치하기</span><input id="pt-m5" data-pt-id="m5" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="양치하기 포인트"><i>P</i></label>
+      <label class="pts-cell"><span class="who">🎒 가방·겉옷 챙기기</span><input id="pt-m6" data-pt-id="m6" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="가방·겉옷 챙기기 포인트"><i>P</i></label>
+      <label class="pts-cell"><span class="who">🚀 8시 전 출발</span><input id="pt-super" data-pt-key="departSuper" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="8시 전 출발 보너스 포인트"><i>P</i></label>
+      <label class="pts-cell"><span class="who">🚀 8시 지나 출발</span><input id="pt-late" data-pt-key="departLate" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="8시 지나 출발 보너스 포인트"><i>P</i></label>
+      <div class="pts-sec">🌙 저녁 (주 7일)</div>
+      <label class="pts-cell"><span class="who">🎒 가방·옷 정리</span><input id="pt-ev1" data-pt-id="ev1" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="가방·옷 정리 포인트"><i>P</i></label>
+      <label class="pts-cell"><span class="who">✏️ 숙제하기</span><input id="pt-ev2" data-pt-id="ev2" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="숙제하기 포인트"><i>P</i></label>
+      <label class="pts-cell"><span class="who">📱 슈퍼팟</span><input id="pt-ev3" data-pt-id="ev3" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="슈퍼팟 포인트"><i>P</i></label>
+      <label class="pts-cell"><span class="who">💻 스마트올</span><input id="pt-ev4" data-pt-id="ev4" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="스마트올 포인트"><i>P</i></label>
+      <label class="pts-cell"><span class="who">🪥 세수·양치하기</span><input id="pt-ev5" data-pt-id="ev5" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="세수·양치하기 포인트"><i>P</i></label>
+      <label class="pts-cell"><span class="who">🧹 방 정리</span><input id="pt-ev7" data-pt-id="ev7" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="방 정리 포인트"><i>P</i></label>
+      <label class="pts-cell"><span class="who">👕 내일 가방·옷 챙기기</span><input id="pt-ev8" data-pt-id="ev8" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="내일 가방·옷 챙기기 포인트"><i>P</i></label>
+      <label class="pts-cell"><span class="who">📚 책 2권 보기</span><input id="pt-ev6" data-pt-id="ev6" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="책 2권 보기 포인트"><i>P</i></label>
+      <label class="pts-cell"><span class="who">🎉 저녁 완주 보너스</span><input id="pt-evebonus" data-pt-key="eveBonus" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="저녁 완주 보너스 포인트"><i>P</i></label>
+    </div>
+    <p class="note">숫자를 바꾸면 위 <b>남은 값</b>이 바로 줄거나 늘어나요 · 주말 아침은 출발 보너스가 없어요 · <b>배점 저장</b>을 누르면 보드 카드의 +10P·+20P 와 클라우드 동기화까지 함께 바뀝니다 (이미 받은 오늘 점수는 그대로).</p>
 
     <div class="sheet-row">
       <span class="who">🔄 패드 · TV 동기화</span>
@@ -1491,7 +1583,7 @@
 <div class="mystery" id="mystery-modal" role="dialog" aria-modal="true" aria-labelledby="mystery-title" hidden>
   <div class="mystery-card">
     <h2 class="mystery-title" id="mystery-title">✨ 신비한 카드를 골라 보세요!</h2>
-    <p class="mystery-sub" id="mystery-sub">오늘 할 일 7개를 모두 끝냈어요! 카드 6장 중 1장을 톡 눌러요</p>
+    <p class="mystery-sub" id="mystery-sub">오늘 할 일 8개를 모두 끝냈어요! 카드 6장 중 1장을 톡 눌러요</p>
     <div class="mystery-cards" id="mystery-cards">
       <button class="mcard" type="button" data-pick="0" aria-pressed="false" aria-label="1번째 신비한 카드"><span class="mc-back" aria-hidden="true"><svg class="mc-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.4l2.94 5.96 6.58.96-4.76 4.64 1.12 6.55L12 17.42 6.12 20.51l1.12-6.55L2.48 9.32l6.58-.96z" fill="#F7D57E" stroke="#FFF8E1" stroke-width=".8" stroke-linejoin="round"/></svg><i>?</i></span><span class="mc-face"><b class="mc-e" aria-hidden="true"></b><span class="mc-n"></span></span></button>
       <button class="mcard" type="button" data-pick="1" aria-pressed="false" aria-label="2번째 신비한 카드"><span class="mc-back" aria-hidden="true"><svg class="mc-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.4l2.94 5.96 6.58.96-4.76 4.64 1.12 6.55L12 17.42 6.12 20.51l1.12-6.55L2.48 9.32l6.58-.96z" fill="#F7D57E" stroke="#FFF8E1" stroke-width=".8" stroke-linejoin="round"/></svg><i>?</i></span><span class="mc-face"><b class="mc-e" aria-hidden="true"></b><span class="mc-n"></span></span></button>
@@ -1506,6 +1598,31 @@
       <p class="mr-n" id="mr-n"></p>
       <p class="mr-note" id="mr-note"></p>
       <button class="mr-close" type="button" id="mystery-close">좋아! 확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- ⏱️ 포모도로 크게 보기 — 작은 원형 타이머를 톡 누르면 화면 가운데에 크게 열린다 -->
+<div class="pomo-big" id="pomo-modal" role="dialog" aria-modal="true" aria-labelledby="pomo-big-title" hidden>
+  <div class="pomo-big-card">
+    <button class="mini sheet-close" type="button" id="pomo-close" aria-label="타이머 창 닫기">✕</button>
+    <h2 id="pomo-big-title">⏱️ 홍박사 타이머</h2>
+    <p class="pomo-big-note" id="pomo-big-note">5분·10분·15분을 누르면 바로 시작해요 · 같은 칸을 다시 누르면 잠깐 멈춰요</p>
+    <div class="pomo-big-viz" data-pomo-big-viz>
+      <svg class="pomo-dial" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+        <circle class="pomo-track" cx="50" cy="50" r="43.5"></circle>
+        <path class="pomo-arc" data-pomo-big-arc fill-rule="evenodd" d=""></path>
+      </svg>
+      <span class="pomo-big-time" data-pomo-big-time>05:00</span>
+    </div>
+    <div class="pomo-big-chips" role="group" aria-label="몇 분 동안">
+      <button class="pomo-chip on" type="button" data-big-min="5" aria-pressed="true">5분</button>
+      <button class="pomo-chip" type="button" data-big-min="10" aria-pressed="false">10분</button>
+      <button class="pomo-chip" type="button" data-big-min="15" aria-pressed="false">15분</button>
+    </div>
+    <div class="pomo-big-acts">
+      <button class="pomo-big-act pomo-big-toggle" type="button" id="pomo-big-toggle" data-pomo-big-toggle aria-label="일시정지">⏸ 일시정지</button>
+      <button class="pomo-big-act" type="button" id="pomo-big-reset" data-pomo-big-reset aria-label="타이머 리셋">↺ 리셋</button>
     </div>
   </div>
 </div>
@@ -1559,7 +1676,7 @@
     evening: {
       doc: 'ㅎ 후추의 저녁 알림판',
       rt: '저녁 할 일 체크',
-      hint: '눌러서 별 받기 · 7개 다 하면 +10P ⭐'
+      hint: '눌러서 별 받기 · 8개 다 하면 +10P ⭐'
     }
   };
 
@@ -1600,7 +1717,7 @@
     if(metaTheme) metaTheme.setAttribute('content', currentMode === 'evening' ? '#2E3440' : '#3B4252');
     document.querySelectorAll('[data-rt-title]').forEach(function(el){ el.textContent = c.rt; });
     document.querySelectorAll('[data-hint]').forEach(function(el){
-      el.textContent = (currentMode === 'morning') ? morningHint() : c.hint;
+      el.textContent = (currentMode === 'morning') ? morningHint() : eveningHint();
     });
     document.querySelectorAll('.rt-list').forEach(function(ul){
       ul.hidden = ul.dataset.mode !== currentMode;
@@ -1771,23 +1888,18 @@
 
   /* ---------- 체크리스트 + 포인트 ---------- */
   var KEYS = { hong: 'hoochu-board-hong-v2', seul: 'hoochu-board-seul-v2' };
-  /* 주간 한 아이 최대 ≈ 2,250P (평일 350P×5 + 주말 250P×2) — 신비한 카드 럭키까지 2,500P 안쪽
+  /* 주간 한 아이 기본 배정 ≈ 2,320P — 신비한 카드 럭키(+150P)까지 2,500P 안쪽 (관리 창에서 배분 변경 가능)
      · 아침: 7개 × 10P = 70P + 08:00 전 🚀 출발 +100P = 170P (주말 아침은 보너스 없이 70P)
-     · 저녁: 6개 × 20P = 120P + 책 2권 50P + 완주 보너스 10P = 180P */
+     · 저녁: 일반 7개 × 20P = 140P + 책 2권 40P + 완주 보너스 10P = 190P */
   var P_ITEM = 10;
   var P_BONUS_M = 20;        /* 아침: 🚀 출발 칸을 08:00 넘겨 눌렀을 때 */
-  var P_BONUS_EVE = 10;      /* 저녁: 7칸 완주 */
-  /* 🚀 08:00 전에 출발 칸을 누르면 주는 큰 보너스 — 부모님이 관리 창에서 바꿀 수 있다 */
-  var SUPER_KEY = 'hoochu-super-v1';
+  var P_BONUS_EVE = 10;      /* 저녁: 8칸 완주 */
+  /* 🚀 08:00 전에 출발 칸을 누르면 주는 큰 보너스 — 관리 창 '포인트 배점'에서 바꾼다 */
+  var SUPER_KEY = 'hoochu-super-v1';       /* 예전 값 — 새 배점이 없을 때만 이어받는다 */
   var P_SUPER_DEFAULT = 100;
-  function loadSuper(){
-    try{
-      var v = parseInt(localStorage.getItem(SUPER_KEY) || '', 10);
-      return (v >= 20 && v <= 1000) ? v : P_SUPER_DEFAULT;
-    }catch(e){ return P_SUPER_DEFAULT; }
-  }
-  var P_SUPER = loadSuper();
+  var P_SUPER = P_SUPER_DEFAULT;
   function morningHint(){ return '눌러서 별 받기 · 08:00 전에 🚀 출발 누르면 +' + P_SUPER + 'P ⭐'; }
+  function eveningHint(){ return '눌러서 별 받기 · 8개 다 하면 +' + P_BONUS_EVE + 'P ⭐'; }
   /* ⓴ 🚀 출발 칸에 "지금 누르면 받는 점수"를 보여 준다 (08:00 전 +100P · 넘기면 +20P · 주말 없음) */
   function departPtsText(){
     var d = kstNow(), wk = d.getDay();
@@ -1804,8 +1916,8 @@
   }
 
   /* 항목별 기본 포인트는 카드의 data-pts 에서 읽는다.
-     아침 7개 모두 10P · 저녁은 일반 6개(가방·옷 / 숙제 / 슈퍼팟 / 스마트올 / 세수·양치 / 방 정리) 20P, 책 2권 보기만 50P
-     → 저녁 170P + 7칸 완주 보너스 10P = 180P */
+     아침 7개 모두 10P · 저녁은 일반 7개(가방·옷 / 숙제 / 슈퍼팟 / 스마트올 / 세수·양치 / 방 정리 / 내일 가방·옷) 20P,
+     책 2권 보기만 40P → 저녁 180P + 8칸 완주 보너스 10P = 190P */
   var PTS = { morning: {}, evening: {} };
   (function initPts(){
     ['morning', 'evening'].forEach(function(m){
@@ -1825,6 +1937,171 @@
     return (typeof p === 'number' && p >= 0) ? p : P_ITEM;
   }
   function modeTotal(mode){ return Object.keys(PTS[mode] || {}).length; }
+  function paintHints(){
+    var hints = document.querySelectorAll('[data-hint]');
+    for(var i = 0; i < hints.length; i++){
+      hints[i].textContent = (currentMode === 'morning') ? morningHint() : eveningHint();
+    }
+  }
+
+  /* ---------- 🎯 포인트 배점 설정 (주간 목표 안에서 항목별로 나눠 준다) ----------
+     저장: hoochu-points-v1 · 예전 🚀 슈퍼 보너스 값(hoochu-super-v1)은 새 배점이 없을 때만 이어받는다. */
+  var PTS_KEY = 'hoochu-points-v1';
+  var GOAL_DEFAULT = 2500;
+  var MORNING_IDS = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'];
+  var EVENING_IDS = ['ev1', 'ev2', 'ev3', 'ev4', 'ev5', 'ev6', 'ev7', 'ev8'];
+  function intOf(v, d){ var n = parseInt(v, 10); return isFinite(n) ? n : d; }
+  function between(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
+  function copyPoints(c){
+    return { goal: c.goal, departSuper: c.departSuper, departLate: c.departLate,
+             eveBonus: c.eveBonus, items: JSON.parse(JSON.stringify(c.items)) };
+  }
+  var DEFAULT_POINTS = (function(){
+    var d = { goal: GOAL_DEFAULT, departSuper: P_SUPER_DEFAULT, departLate: P_BONUS_M, eveBonus: P_BONUS_EVE, items: {} };
+    ['morning', 'evening'].forEach(function(m){
+      Object.keys(PTS[m] || {}).forEach(function(id){ d.items[id] = PTS[m][id]; });
+    });
+    return d;
+  })();
+  function loadPoints(){
+    var d = copyPoints(DEFAULT_POINTS);
+    try{
+      var raw = JSON.parse(localStorage.getItem(PTS_KEY) || 'null');
+      if(raw && typeof raw === 'object'){
+        if(typeof raw.goal === 'number') d.goal = between(Math.floor(raw.goal), 100, 20000);
+        ['departSuper', 'departLate', 'eveBonus'].forEach(function(k){
+          if(typeof raw[k] === 'number' && raw[k] >= 0) d[k] = between(Math.floor(raw[k]), 0, 2000);
+        });
+        if(raw.items && typeof raw.items === 'object'){
+          Object.keys(d.items).forEach(function(id){
+            if(typeof raw.items[id] === 'number' && raw.items[id] >= 0){
+              d.items[id] = between(Math.floor(raw.items[id]), 0, 2000);
+            }
+          });
+        }
+      } else {
+        var old = parseInt(localStorage.getItem(SUPER_KEY) || '', 10);
+        if(old >= 20 && old <= 1000) d.departSuper = old;
+      }
+    }catch(e){}
+    return d;
+  }
+  var POINTS = loadPoints();
+  /* 주간 배정 = 아침 항목 × 7일 + 출발 보너스 × 평일 5일 + (저녁 항목 + 완주 보너스) × 7일 */
+  function weeklyAssigned(c){
+    var m = 0, e = 0;
+    MORNING_IDS.forEach(function(id){ m += intOf(c.items[id], 0); });
+    EVENING_IDS.forEach(function(id){ e += intOf(c.items[id], 0); });
+    return m * 7 + intOf(c.departSuper, 0) * 5 + (e + intOf(c.eveBonus, 0)) * 7;
+  }
+  function fmtP(n){ return ('' + n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  /* 카드에 보이는 +10P · +20P · 🪙 +40P 를 지금 배점으로 다시 쓴다 */
+  function paintPtsText(){
+    ['morning', 'evening'].forEach(function(m){
+      var ul = document.querySelector('.rt-list[data-mode="' + m + '"]');
+      if(!ul) return;
+      Array.prototype.slice.call(ul.querySelectorAll('.rt')).forEach(function(b){
+        if(b.dataset.depart) return;              /* 출발 칸은 paintDepartPts 가 따로 */
+        var p = ptsOf(m, b.dataset.id);
+        var el = b.querySelector('.pts');
+        if(el) el.textContent = '+' + p + 'P';
+        if(b.dataset.id === 'ev6'){
+          var lt = b.querySelector('.lt');
+          if(lt) lt.textContent = '🪙 +' + p + 'P';
+          var n = b.querySelector('.n');
+          b.setAttribute('aria-label', (n ? n.textContent : '8') + '번 책 2권 보기 · +' + p + 'P');
+        }
+      });
+    });
+  }
+  function applyPointsConfig(){
+    P_SUPER = POINTS.departSuper;
+    P_BONUS_M = POINTS.departLate;
+    P_BONUS_EVE = POINTS.eveBonus;
+    ['morning', 'evening'].forEach(function(m){
+      Object.keys(PTS[m] || {}).forEach(function(id){
+        if(typeof POINTS.items[id] === 'number') PTS[m][id] = POINTS.items[id];
+      });
+    });
+    paintPtsText();
+    paintDepartPts();
+    paintHints();
+  }
+
+  /* 관리 창의 배점 표 — 입력칸을 읽어 남은 값을 실시간으로 다시 계산한다 */
+  var pointsGoalInput = document.getElementById('points-goal');
+  var pointsLeftEl = document.getElementById('points-left');
+  var pointsEditorEl = document.getElementById('points-editor');
+  var pointsSaveBtn = document.getElementById('points-save');
+  var pointsResetBtn = document.getElementById('points-reset');
+  function pointsInputs(attr){
+    if(!pointsEditorEl) return [];
+    return Array.prototype.slice.call(pointsEditorEl.querySelectorAll('[' + attr + ']'));
+  }
+  function readPointsEditor(){
+    var p = copyPoints(DEFAULT_POINTS);
+    pointsInputs('data-pt-id').forEach(function(inp){
+      p.items[inp.dataset.ptId] = between(intOf(inp.value, 0), 0, 2000);
+    });
+    pointsInputs('data-pt-key').forEach(function(inp){
+      p[inp.dataset.ptKey] = between(intOf(inp.value, 0), 0, 2000);
+    });
+    p.goal = between(intOf(pointsGoalInput ? pointsGoalInput.value : GOAL_DEFAULT, GOAL_DEFAULT), 100, 20000);
+    return p;
+  }
+  function paintPointsLeft(){
+    if(!pointsLeftEl) return;
+    var p = readPointsEditor();
+    var used = weeklyAssigned(p), diff = p.goal - used;
+    pointsLeftEl.classList.toggle('over', diff < 0);
+    pointsLeftEl.textContent = '주간 목표 ' + fmtP(p.goal) + 'P 중 현재 배정 ' + fmtP(used) + 'P · ' +
+      (diff < 0 ? (fmtP(-diff) + 'P 초과!') : ('남은 값 +' + fmtP(diff) + 'P'));
+  }
+  function paintPointsEditor(){
+    pointsInputs('data-pt-id').forEach(function(inp){
+      var v = POINTS.items[inp.dataset.ptId];
+      inp.value = '' + (typeof v === 'number' ? v : 0);
+    });
+    pointsInputs('data-pt-key').forEach(function(inp){
+      var v = POINTS[inp.dataset.ptKey];
+      inp.value = '' + (typeof v === 'number' ? v : 0);
+    });
+    if(pointsGoalInput) pointsGoalInput.value = '' + POINTS.goal;
+    paintPointsLeft();
+  }
+  function savePoints(){
+    POINTS = readPointsEditor();
+    try{ localStorage.setItem(PTS_KEY, JSON.stringify(POINTS)); }catch(e){}
+    try{ localStorage.removeItem(SUPER_KEY); }catch(e){}
+    applyPointsConfig();
+    paintPointsEditor();
+    paintAll();
+    cloudTouch();
+    toast('🎯 포인트 배점을 저장했어요 · 주간 배정 ' + fmtP(weeklyAssigned(POINTS)) + 'P');
+  }
+  function resetPoints(){
+    POINTS = copyPoints(DEFAULT_POINTS);
+    try{ localStorage.removeItem(PTS_KEY); }catch(e){}
+    try{ localStorage.removeItem(SUPER_KEY); }catch(e){}
+    applyPointsConfig();
+    paintPointsEditor();
+    paintAll();
+    cloudTouch();
+    toast('🎯 배점을 기본값(주간 ' + fmtP(weeklyAssigned(POINTS)) + 'P)으로 되돌렸어요');
+  }
+  if(pointsSaveBtn) pointsSaveBtn.addEventListener('click', function(){
+    if(screenLocked) return;
+    savePoints();
+  });
+  if(pointsResetBtn) pointsResetBtn.addEventListener('click', function(){
+    if(screenLocked) return;
+    resetPoints();
+  });
+  if(pointsGoalInput) pointsGoalInput.addEventListener('input', paintPointsLeft);
+  pointsInputs('data-pt-id').forEach(function(inp){ inp.addEventListener('input', paintPointsLeft); });
+  pointsInputs('data-pt-key').forEach(function(inp){ inp.addEventListener('input', paintPointsLeft); });
+  applyPointsConfig();
+  paintPointsEditor();
   /* 저장된 체크 상태를 지금 카드 목록에 맞춘다.
      항목 id 가 바뀌었거나(예전 저녁 e1~e7) 없는 id 가 남아 있으면 버리고,
      다 채우지 못한 모드의 보너스도 함께 버려 오늘 포인트가 어긋나지 않게 한다. */
@@ -1962,7 +2239,7 @@
     if(cnt) cnt.textContent = done + ' / ' + buttons.length;
     kid.classList.toggle('all-done', buttons.length > 0 && done === buttons.length);
 
-    /* 7/7인데 아직 신비한 카드를 안 뽑았으면 머리에 🌟 칩을 보여 준다 */
+    /* 8/8인데 아직 신비한 카드를 안 뽑았으면 머리에 🌟 칩을 보여 준다 */
     var mchip = kid.querySelector('[data-mystery]');
     if(mchip){
       var mrec = mysteryFor(key, currentMode);
@@ -2015,7 +2292,7 @@
   function paintEveBanner(){
     var h = states.hong, s = states.seul;
     var hd = countDone(h, 'evening'), sd = countDone(s, 'evening');
-    var evTotal = modeTotal('evening') || 7;
+    var evTotal = modeTotal('evening') || 8;
     var pct = Math.round((hd + sd) / (evTotal * 2) * 100);
     if(eveFill) eveFill.style.width = pct + '%';
     if(eveRunners) eveRunners.style.left = Math.max(1.5, Math.min(98.5, pct)) + '%';
@@ -2545,7 +2822,7 @@
 
         paintKid(kid);
         paintEveBanner();
-        /* ✨ 7개를 모두 채운 순간 → 오늘 이 시간대 첫 완주면 신비한 카드 팝업 */
+        /* ✨ 8개를 모두 채운 순간 → 오늘 이 시간대 첫 완주면 신비한 카드 팝업 */
         var openedMystery = (allNow && !wasDone) ? maybeOpenMystery(key, mode) : false;
         /* 📖 책 2권을 완주하면 오늘 읽은 책 제목·한 줄 독후감을 가볍게 적게 한다.
            신비한 카드가 먼저 떴으면 그 창을 닫은 뒤에 이어서 연다. */
@@ -2600,7 +2877,7 @@
     sheet.classList.remove('unlock-only');
     sheetTitleNormal();
     paintTitleField();
-    paintSuperField();
+    paintPointsEditor();
     sheet.hidden = false;
   }
   function closeSheet(){
@@ -2661,36 +2938,6 @@
   });
   paintTitleField();
 
-  /* 🏅 08:00 전 완주 보너스 — 부모님이 관리 창에서 직접 바꿀 수 있다 */
-  var superInput = document.getElementById('super-input');
-  var superSave = document.getElementById('super-save');
-  var superNow = document.getElementById('super-now');
-  function paintSuperField(){
-    if(superInput && document.activeElement !== superInput) superInput.value = '' + P_SUPER;
-    if(superNow) superNow.textContent = P_SUPER;
-  }
-  function applySuper(){
-    var v = parseInt(superInput ? superInput.value : '', 10);
-    if(!(v >= 20 && v <= 1000)){
-      toast('20 ~ 1000 사이 숫자로 넣어 주세요 (예: 100)');
-      paintSuperField();
-      return;
-    }
-    P_SUPER = v;
-    try{ localStorage.setItem(SUPER_KEY, String(v)); }catch(e){}
-    cloudTouch();
-    paintSuperField();
-    setMode(currentMode);            /* 아침 안내 문구의 +100P 까지 함께 바뀐다 */
-    toast('🏅 08:00 전 완주 보너스를 +' + v + 'P로 바꿨아요');
-  }
-  if(superSave) superSave.addEventListener('click', function(){
-    if(screenLocked) return;
-    applySuper();
-  });
-  if(superInput) superInput.addEventListener('keydown', function(e){
-    if(e.key === 'Enter'){ e.preventDefault(); if(superSave) superSave.click(); }
-  });
-  paintSuperField();
   if(sheetClose) sheetClose.addEventListener('click', closeSheet);
   if(sheet) sheet.addEventListener('click', function(e){
     if(e.target === sheet) closeSheet();
@@ -3555,8 +3802,8 @@
     { c: 'luck', e: '🪙', n: '행운의 보너스 +100P!', coin: 100 },
     { c: 'luck', e: '🪙', n: '행운의 보너스 +100P!', coin: 100 },
     { c: 'luck', e: '🪙', n: '럭키 보너스 +150P!', coin: 150 },
-    { c: 'luck', e: '💎', n: '대박 보너스 +200P!', coin: 200 },
-    { c: 'luck', e: '👑', n: '전설의 잭팟 +200P!!', coin: 200 },
+    { c: 'luck', e: '💎', n: '대박 보너스 +150P!', coin: 150 },
+    { c: 'luck', e: '👑', n: '전설의 잭팟 +150P!!', coin: 150 },
     /* 홍박사(초1)만 — 들어올리는 놀이는 초3 슬이에게는 나오지 않는다 */
     { c: 'lift', e: '✈️', n: '아빠가 20초 비행기 태워주기', kidOnly: 'hong' },
     { c: 'lift', e: '🐴', n: '엄마·아빠 어부바 20초', kidOnly: 'hong' }
@@ -3632,7 +3879,7 @@
     };
   }
 
-  /* 7/7을 채운 순간: 오늘 그 시간대에 아직 안 뽑았으면 카드 6장을 보여 준다
+  /* 8/8을 채운 순간: 오늘 그 시간대에 아직 안 뽑았으면 카드 6장을 보여 준다
      → 실제로 팝업을 열었으면 true (책 2권 독서 기록을 미룰지 정하는 데 쓴다) */
   function maybeOpenMystery(kid, mode){
     if(mode !== 'evening') return false;     /* ✨ 신비한 카드는 저녁 완주에만 */
@@ -3672,7 +3919,7 @@
     if(el.rn) el.rn.textContent = '';
     if(el.note) el.note.textContent = '';
     el.modal.hidden = false;
-    /* 7/7 축하 팡파레(약 3초)는 카드 클릭에서 이미 울린다 — 겹치지 않게 아주 살짝만 */
+    /* 8/8 축하 팡파레(약 3초)는 카드 클릭에서 이미 울린다 — 겹치지 않게 아주 살짝만 */
     return true;
   }
 
@@ -3812,6 +4059,47 @@
            ' L' + ix.toFixed(2) + ',' + iy.toFixed(2) +
            ' A' + POMO_R_IN + ',' + POMO_R_IN + ' 0 ' + large + ' 0 50,' + (50 - POMO_R_IN) + ' Z';
   }
+  /* 크게 보기 창 — 한 번에 한 아이 타이머만 (작은 시계와 1초마다 같이 움직인다) */
+  var pomoBigEl = document.getElementById('pomo-modal');
+  var pomoBigKid = null;
+  function paintPomoBig(){
+    if(!pomoBigEl || pomoBigEl.hidden || !pomoBigKid) return;
+    var st = POMO[pomoBigKid], card = pomoBigEl.querySelector('.pomo-big-card');
+    if(!st) return;
+    var t = pomoBigEl.querySelector('[data-pomo-big-time]');
+    if(t) t.textContent = pad(Math.floor(st.left / 60)) + ':' + pad(st.left % 60);
+    var arc = pomoBigEl.querySelector('[data-pomo-big-arc]');
+    if(arc) arc.setAttribute('d', pomoSector(st.total > 0 ? (st.left / st.total) : 0));
+    var tg = pomoBigEl.querySelector('[data-pomo-big-toggle]');
+    if(tg){
+      var paused = (st.left < st.total && st.left > 0);
+      tg.textContent = st.running ? '⏸ 일시정지' : (paused ? '▶ 계속' : '▶ 시작');
+      tg.setAttribute('aria-label', st.running ? '일시정지' : (paused ? '계속' : '시작'));
+    }
+    if(card){
+      card.classList.toggle('running', !!st.running);
+      card.classList.toggle('done', st.left === 0);
+    }
+    Array.prototype.slice.call(pomoBigEl.querySelectorAll('.pomo-chip')).forEach(function(c){
+      var on = String(c.dataset.bigMin) === String(st.min);
+      c.classList.toggle('on', on);
+      c.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  function pomoBigOpen(k){
+    if(!pomoBigEl || !POMO[k]) return false;
+    pomoBigKid = k;
+    var title = document.getElementById('pomo-big-title');
+    if(title) title.textContent = '⏱️ ' + kidName(k) + ' 타이머';
+    pomoBigEl.hidden = false;
+    paintPomoBig();
+    return true;
+  }
+  function pomoBigClose(){
+    if(!pomoBigEl) return;
+    pomoBigEl.hidden = true;
+    pomoBigKid = null;
+  }
   function paintPomo(k){
     var box = pomoBox(k), st = POMO[k];
     if(!box || !st) return;
@@ -3819,19 +4107,47 @@
     if(t) t.textContent = pad(Math.floor(st.left / 60)) + ':' + pad(st.left % 60);
     var arc = box.querySelector('[data-pomo-arc]');
     if(arc) arc.setAttribute('d', pomoSector(st.total > 0 ? (st.left / st.total) : 0));
-    var btn = box.querySelector('[data-pomo-start]');
-    if(btn){
-      var label = st.running ? '⏸ 일시정지' : (st.left < st.total ? '▶ 계속' : '▶ 시작');
-      btn.textContent = label;
-      btn.setAttribute('aria-label', st.running ? '일시정지' : (st.left < st.total ? '계속' : '시작'));
-    }
     box.classList.toggle('running', st.running);
     Array.prototype.slice.call(box.querySelectorAll('.pomo-chip')).forEach(function(c){
-      c.classList.toggle('on', String(c.dataset.min) === String(st.min));
+      var on = String(c.dataset.min) === String(st.min);
+      c.classList.toggle('on', on);
+      c.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
+    if(pomoBigKid === k) paintPomoBig();     /* 크게 보기 창도 같은 초에 함께 바뀐다 */
   }
   function setPomo(k, min, run){
     POMO[k] = { min: min, left: min * 60, total: min * 60, running: !!run };
+    var box = pomoBox(k);
+    if(box) box.classList.remove('done');
+    paintPomo(k);
+  }
+  /* 5분·10분·15분 칸 = 누르는 즉시 그 시간으로 시작.
+     이미 그 시간이 돌고 있으면 같은 칸을 한 번 더 눌러 잠깐 멈추고(⏸), 다시 누르면 이어서(▶). */
+  function pomoChipTap(k, min){
+    var st = POMO[k];
+    if(!st) return;
+    if(st.min === min){
+      if(st.running){ st.running = false; paintPomo(k); return; }
+      if(st.left <= 0) st.left = st.total;     /* 다 끝난 뒤 같은 칸 = 처음부터 */
+      st.running = true;
+    } else {
+      POMO[k] = { min: min, left: min * 60, total: min * 60, running: true };
+    }
+    var box = pomoBox(k);
+    if(box) box.classList.remove('done');
+    playToggle();
+    paintPomo(k);
+  }
+  /* ▶ 계속 / ⏸ 일시정지 — 크게 보기 창의 한 버튼 */
+  function pomoToggle(k){
+    var st = POMO[k];
+    if(!st) return;
+    if(st.running){ st.running = false; }
+    else {
+      if(st.left <= 0) st.left = st.total;
+      st.running = true;
+      playToggle();
+    }
     var box = pomoBox(k);
     if(box) box.classList.remove('done');
     paintPomo(k);
@@ -3868,22 +4184,13 @@
     Array.prototype.slice.call(box.querySelectorAll('.pomo-chip')).forEach(function(b){
       b.addEventListener('click', function(){
         if(screenLocked) return;                 /* 잠긴 화면에서는 타이머 조작도 막는다 */
-        setPomo(k, parseInt(b.dataset.min, 10) || POMO_DEFAULT, false);
+        pomoChipTap(k, parseInt(b.dataset.min, 10) || POMO_DEFAULT);
       });
     });
-    var startBtn = box.querySelector('[data-pomo-start]');
-    if(startBtn) startBtn.addEventListener('click', function(){
+    var openBtn = box.querySelector('[data-pomo-open]');
+    if(openBtn) openBtn.addEventListener('click', function(){
       if(screenLocked) return;
-      var st = POMO[k];
-      if(st.running){ st.running = false; }
-      else {
-        if(st.left <= 0) st.left = st.total;   /* 0이 된 뒤 다시 시작하면 처음부터 */
-        st.running = true;
-        playToggle();
-      }
-      var bx = pomoBox(k);
-      if(bx) bx.classList.remove('done');
-      paintPomo(k);
+      pomoBigOpen(k);
     });
     var resetBtn = box.querySelector('[data-pomo-reset]');
     if(resetBtn) resetBtn.addEventListener('click', function(){
@@ -3892,10 +4199,34 @@
     });
     paintPomo(k);
   });
+  if(pomoBigEl){
+    Array.prototype.slice.call(pomoBigEl.querySelectorAll('.pomo-chip')).forEach(function(b){
+      b.addEventListener('click', function(){
+        if(screenLocked || !pomoBigKid) return;
+        pomoChipTap(pomoBigKid, parseInt(b.dataset.bigMin, 10) || POMO_DEFAULT);
+      });
+    });
+    var bigToggle = pomoBigEl.querySelector('[data-pomo-big-toggle]');
+    if(bigToggle) bigToggle.addEventListener('click', function(){
+      if(screenLocked || !pomoBigKid) return;
+      pomoToggle(pomoBigKid);
+    });
+    var bigReset = pomoBigEl.querySelector('[data-pomo-big-reset]');
+    if(bigReset) bigReset.addEventListener('click', function(){
+      if(screenLocked || !pomoBigKid) return;
+      setPomo(pomoBigKid, POMO[pomoBigKid].min, false);
+    });
+    var bigClose = document.getElementById('pomo-close');
+    if(bigClose) bigClose.addEventListener('click', pomoBigClose);
+    pomoBigEl.addEventListener('click', function(e){
+      if(e.target === pomoBigEl) pomoBigClose();   /* 바깥(어두운 곳)을 누르면 닫힌다 */
+    });
+  }
 
   /* 리모컨/키보드로 할 일 사이 이동 */
   document.addEventListener('keydown', function(e){
     var k = e.key;
+    if(k === 'Escape' && pomoBigEl && !pomoBigEl.hidden){ pomoBigClose(); return; }
     if(k === 'Escape' && document.getElementById('mystery-modal') &&
        !document.getElementById('mystery-modal').hidden){ closeMystery(); return; }
     if(k === 'Escape' && hwSheet && !hwSheet.hidden){ closeHw(); return; }
@@ -3932,6 +4263,7 @@
       exportedAt: new Date().toISOString(),
       title: boardName,
       super: P_SUPER,
+      points: POINTS,
       states: { hong: states.hong, seul: states.seul },
       coupons: coupons,
       mystery: mysteryLog,
@@ -3965,7 +4297,9 @@
       if(typeof data.title === 'string' && data.title){
         keys.push([TITLE_KEY, data.title.slice(0, 20)]);
       }
-      if(typeof data.super === 'number' && data.super >= 20 && data.super <= 1000){
+      if(data.points && typeof data.points === 'object'){
+        keys.push([PTS_KEY, JSON.stringify(data.points)]);
+      } else if(typeof data.super === 'number' && data.super >= 20 && data.super <= 1000){
         keys.push([SUPER_KEY, String(data.super)]);
       }
       if(data.states && typeof data.states === 'object'){
@@ -4000,8 +4334,9 @@
     coupons = loadCoupons();
     mysteryLog = loadMystery();
     reading = { hong: loadReading('hong'), seul: loadReading('seul') };
-    P_SUPER = loadSuper();
-    paintSuperField();
+    POINTS = loadPoints();
+    applyPointsConfig();
+    paintPointsEditor();
     prevDone = { hong: 0, seul: 0 };
     paintAll();
     paintShop();
