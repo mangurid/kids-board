@@ -1715,8 +1715,13 @@
         out.sub = '이불 개기 → 세수·로션·옷 입기 → 아침밥 → 양치 → 가방·겉옷 순서로!';
       }
     } else if(t < LEAVE_END){                           /* 08:00 ~ 08:19 */
+      /* 08:00 을 넘겼으면 몇 분 지났는지 1초마다 같이 보여 준다 */
+      left = t - DEPART;
+      mm = Math.floor(left / 60); ss = left % 60;
       out.cls = 'urgent';
-      out.main = '🏃 지금 바로 나가자!<span class="cd-note">08:00 지남 · 08:15까지 꼭 출발!</span>';
+      out.main = '🏃 지금 바로 나가자!<span class="cd-note">08:00에서 ' +
+                 (mm > 0 ? '<span class="num">' + mm + '분</span> 지남' : '<span class="num">' + ss + '초</span> 지남') +
+                 ' · 08:15까지 꼭 출발!</span>';
       out.sub = '가방·겉옷만 챙겨서 바로 현관으로!';
       out.fill = 100;
     } else if(t < 12 * 3600){                           /* 08:20 ~ 11:59 */
