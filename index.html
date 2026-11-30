@@ -758,38 +758,53 @@
     .mcard .mc-back{font-size:clamp(26px,9vw,40px)}
   }
 
-  /* ---------- ⏱️ 아침 전용 포모도로 (아이별 독립) ---------- */
-  .pomo{display:none;flex:none;flex-direction:column;gap:clamp(3px,.35vh,6px);margin-top:1px}
+  /* ---------- ⏱️ 아침 전용 포모도로 (아이별 독립 · 빨간 타임타이머 그림) ---------- */
+  .pomo{
+    display:none;flex:none;align-items:center;flex-wrap:wrap;
+    gap:clamp(6px,.7vw,14px);margin-top:2px;min-width:0;
+  }
   body.morning .pomo{display:flex}
   body.evening .pomo{display:none}
-  .pomo-top{display:flex;align-items:center;gap:clamp(5px,.55vw,12px);min-width:0}
-  .pomo-chips{display:flex;gap:2px;flex:none;padding:2px;border-radius:999px;background:#EEF2F7;border:1px solid #E3E9F1}
+  /* 빨간 원형 타이머 — 남은 시간만큼 빨간 부채꼴이 줄어든다 (Time Timer 모양) */
+  .pomo-viz{
+    position:relative;flex:none;
+    width:clamp(58px,7.4vh,96px);height:clamp(58px,7.4vh,96px);
+  }
+  .pomo-dial{width:100%;height:100%;display:block;overflow:visible}
+  .pomo-track{fill:#FFFFFF;stroke:#E9EEF4;stroke-width:2}
+  .pomo-arc{fill:#EF5350;stroke:#E53935;stroke-width:1;transition:fill .25s ease}
+  .pomo.running .pomo-arc{fill:#E53935}
+  .pomo.done .pomo-arc{fill:#C9E7D6;stroke:#8FCFAE}
+  .pomo-time{
+    position:absolute;inset:0;display:grid;place-items:center;
+    font-size:clamp(12px,1.1vw,19px);font-weight:900;line-height:1;
+    letter-spacing:-.03em;font-variant-numeric:tabular-nums;
+    color:#FFFFFF;text-shadow:0 1px 3px rgba(120,25,15,.5);
+    pointer-events:none;
+  }
+  .pomo.done .pomo-time{color:var(--mint-ink);text-shadow:none;animation:pomoDone .5s ease}
+  .pomo-side{display:flex;flex-direction:column;gap:clamp(3px,.4vh,7px);min-width:0}
+  .pomo-chips{display:flex;gap:3px;flex:none;padding:3px;border-radius:999px;background:#EEF2F7;border:1px solid #E3E9F1}
   .pomo-chip{
     appearance:none;font-family:inherit;cursor:pointer;border:0;background:transparent;
     color:var(--ink-soft);font-weight:800;letter-spacing:-.02em;
-    font-size:clamp(10px,.78vw,13.5px);padding:clamp(3px,.3vh,5px) clamp(7px,.6vw,12px);
+    font-size:clamp(12px,.92vw,16px);padding:clamp(4px,.4vh,7px) clamp(9px,.75vw,14px);
     border-radius:999px;transition:background .15s ease, color .15s ease;
   }
-  .pomo-chip.on{background:#FFFFFF;color:var(--ink);box-shadow:0 1px 2px rgba(15,23,42,.14)}
+  .pomo-chip.on{background:#E53935;color:#FFFFFF;box-shadow:0 2px 6px -2px rgba(229,57,53,.66)}
   .pomo-chip:active{transform:scale(.97)}
   .pomo-chip:focus-visible,.pomo-btn:focus-visible{outline:3px solid #F2C66B;outline-offset:1px}
-  .pomo-time{
-    margin-left:auto;font-size:clamp(19px,1.75vw,31px);font-weight:900;line-height:1;
-    letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap;
-  }
-  .pomo.running .pomo-time{color:var(--kid)}
-  .pomo-btns{display:flex;gap:clamp(3px,.3vw,6px);flex:none}
+  .pomo-btns{display:flex;gap:clamp(4px,.4vw,8px);flex:none}
   .pomo-btn{
     appearance:none;font-family:inherit;cursor:pointer;white-space:nowrap;
-    border:1px solid var(--line);border-radius:clamp(8px,.7vw,11px);background:#FFFFFF;
+    border:1px solid var(--line);border-radius:clamp(9px,.75vw,12px);background:#FFFFFF;
     color:var(--ink);font-weight:800;letter-spacing:-.02em;
-    font-size:clamp(10px,.8vw,13.5px);padding:clamp(4px,.4vh,7px) clamp(8px,.7vw,13px);
+    font-size:clamp(12px,.95vw,16px);padding:clamp(5px,.45vh,9px) clamp(10px,.9vw,16px);
     transition:transform .15s ease, background .15s ease;
   }
-  .pomo-btn:active{transform:scale(.97);background:#F1F5F9}
-  .pomo-bar{height:clamp(3px,.35vh,5px);border-radius:999px;background:#E6EBF1;overflow:hidden}
-  .pomo-fill{height:100%;width:0;border-radius:999px;background:var(--kid);transition:width .35s linear}
-  .pomo.done .pomo-time{color:var(--mint-ink);animation:pomoDone .5s ease}
+  .pomo-btn.pomo-go{background:#E53935;border-color:#E53935;color:#FFFFFF}
+  .pomo-btn.pomo-go:active{background:#C62828}
+  .pomo-btn:active{transform:scale(.97)}
   @keyframes pomoDone{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
 
   /* ---------- 보기 전환 ---------- */
@@ -985,6 +1000,7 @@
       <button class="icon-btn fs-btn" type="button" id="fs-toggle" aria-pressed="false" aria-label="전체화면" title="전체화면"><span class="ic fs-ic" aria-hidden="true">⛶</span><span class="tx fs-tx">전체화면</span></button>
       <button class="icon-btn lock-btn" type="button" id="lock-toggle" aria-pressed="false" aria-label="화면 잠금" title="화면 잠금 (아기 손 막기)"><span class="ic lock-ic" aria-hidden="true">🔒</span><span class="tx">잠금</span></button>
       <button class="icon-btn gear-btn" type="button" id="gear-toggle" aria-haspopup="dialog" aria-label="관리 (부모님용)" title="관리 (부모님용)"><span class="ic" aria-hidden="true">⚙️</span><span class="tx">관리</span></button>
+      <button class="icon-btn sync-btn" type="button" id="sync-btn" aria-label="동기화 (지금 맞추기)" title="패드·TV 동기화 (지금 맞추기)"><span class="ic" aria-hidden="true">🔄</span><span class="tx">동기화</span></button>
     </div>
   </header>
 
@@ -1038,19 +1054,24 @@
 
       <!-- ⏱️ 아침 전용 포모도로 (홍박사 · 저녁에는 숨김) -->
       <div class="pomo" data-pomo="hong" aria-label="홍박사 포모도로 타이머">
-        <div class="pomo-top">
+        <div class="pomo-viz">
+          <svg class="pomo-dial" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+            <circle class="pomo-track" cx="50" cy="50" r="47"></circle>
+            <path class="pomo-arc" data-pomo-arc="hong" d=""></path>
+          </svg>
+          <span class="pomo-time" data-pomo-time>05:00</span>
+        </div>
+        <div class="pomo-side">
           <div class="pomo-chips" role="group" aria-label="몇 분 동안">
             <button class="pomo-chip on" type="button" data-min="5">5분</button>
             <button class="pomo-chip" type="button" data-min="10">10분</button>
             <button class="pomo-chip" type="button" data-min="15">15분</button>
           </div>
-          <span class="pomo-time" data-pomo-time>05:00</span>
           <div class="pomo-btns">
-            <button class="pomo-btn" type="button" data-pomo-start aria-label="시작">▶ 시작</button>
-            <button class="pomo-btn" type="button" data-pomo-reset aria-label="처음으로">↺</button>
+            <button class="pomo-btn pomo-go" type="button" data-pomo-start aria-label="시작">▶ 시작</button>
+            <button class="pomo-btn" type="button" data-pomo-reset aria-label="다시">↺ 다시</button>
           </div>
         </div>
-        <div class="pomo-bar" role="progressbar" aria-label="홍박사 포모도로 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="pomo-fill"></div></div>
       </div>
 
       <div class="rt-wrap">
@@ -1102,19 +1123,24 @@
 
       <!-- ⏱️ 아침 전용 포모도로 (슬 · 저녁에는 숨김) -->
       <div class="pomo" data-pomo="seul" aria-label="슬 포모도로 타이머">
-        <div class="pomo-top">
+        <div class="pomo-viz">
+          <svg class="pomo-dial" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+            <circle class="pomo-track" cx="50" cy="50" r="47"></circle>
+            <path class="pomo-arc" data-pomo-arc="seul" d=""></path>
+          </svg>
+          <span class="pomo-time" data-pomo-time>05:00</span>
+        </div>
+        <div class="pomo-side">
           <div class="pomo-chips" role="group" aria-label="몇 분 동안">
             <button class="pomo-chip on" type="button" data-min="5">5분</button>
             <button class="pomo-chip" type="button" data-min="10">10분</button>
             <button class="pomo-chip" type="button" data-min="15">15분</button>
           </div>
-          <span class="pomo-time" data-pomo-time>05:00</span>
           <div class="pomo-btns">
-            <button class="pomo-btn" type="button" data-pomo-start aria-label="시작">▶ 시작</button>
-            <button class="pomo-btn" type="button" data-pomo-reset aria-label="처음으로">↺</button>
+            <button class="pomo-btn pomo-go" type="button" data-pomo-start aria-label="시작">▶ 시작</button>
+            <button class="pomo-btn" type="button" data-pomo-reset aria-label="다시">↺ 다시</button>
           </div>
         </div>
-        <div class="pomo-bar" role="progressbar" aria-label="슬 포모도로 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="pomo-fill"></div></div>
       </div>
 
       <div class="rt-wrap">
@@ -1313,6 +1339,15 @@
     <p class="note">아침 할 일 6개를 08:00 전에 다 끝내면 주는 큰 보너스예요 (지금 +<b id="super-now">100</b>P). 08:00을 넘겨 끝내면 +20P, 주말 아침은 보너스 없이 항목 점수만.</p>
 
     <div class="sheet-row">
+      <span class="who">🔄 패드 · TV 동기화</span>
+      <input id="sync-room" type="text" maxlength="40" autocomplete="off" aria-label="가족 방 코드" placeholder="가족 방 코드">
+      <button class="mini" type="button" id="sync-save">방 코드 저장</button>
+      <button class="mini" type="button" id="sync-now">지금 동기화</button>
+    </div>
+    <p class="note" id="sync-note">🔄 켜져 있어요</p>
+    <p class="note">패드에서 체크한 것이 TV 새로고침(또는 10초마다)에 따라 나타나요 · 방 코드를 비우고 저장하면 동기화를 꼬요. 이름·전화번호 같은 개인정보는 올리지 않고, 연결이 안 되면 이 기기 기록(localStorage)만으로 그대로 동작해요.</p>
+
+    <div class="sheet-row">
       <span class="who">💾 백업 · 되살리기</span>
       <button class="mini" type="button" id="backup-save">💾 백업 파일</button>
       <button class="mini" type="button" id="backup-load">📂 되살리기</button>
@@ -1489,7 +1524,7 @@
   function applyTitle(name, save){
     boardName = ('' + (name || '')).replace(/\s+/g, ' ').trim().slice(0, 20) || DEFAULT_TITLE;
     paintTitle();
-    if(save){ try{ localStorage.setItem(TITLE_KEY, boardName); }catch(e){} }
+    if(save){ try{ localStorage.setItem(TITLE_KEY, boardName); }catch(e){} cloudTouch(); }
   }
   boardName = loadTitle();
   paintTitle();
@@ -1773,6 +1808,7 @@
   }
   function save(kid, st){
     try{ localStorage.setItem(KEYS[kid], JSON.stringify(st)); }catch(e){}
+    cloudTouch();                      /* 패드·TV 동기화 (꺼져 있으면 아무 일도 없음) */
   }
 
   var states = { hong: load('hong'), seul: load('seul') };
@@ -2543,6 +2579,7 @@
     }
     P_SUPER = v;
     try{ localStorage.setItem(SUPER_KEY, String(v)); }catch(e){}
+    cloudTouch();
     paintSuperField();
     setMode(currentMode);            /* 아침 안내 문구의 +100P 까지 함께 바뀐다 */
     toast('🏅 08:00 전 완주 보너스를 +' + v + 'P로 바꿨아요');
@@ -2802,6 +2839,7 @@
   }
   function saveReading(kid){
     try{ localStorage.setItem(READING_KEYS[kid], JSON.stringify(readingList(kid))); }catch(e){}
+    cloudTouch();
   }
   /* 제목이 있으면 오늘 날짜로 한 권 기록. 제목이 비어 있으면 아무것도 저장하지 않는다. */
   function addReading(kid, title, note){
@@ -3053,6 +3091,7 @@
   }
   function saveCoupons(){
     try{ localStorage.setItem(SHOP_KEY, JSON.stringify(coupons)); }catch(e){}
+    cloudTouch();
   }
   function openCouponCount(){
     var n = 0;
@@ -3356,6 +3395,7 @@
       while(keys.length > 60) delete mysteryLog[keys.shift()];   /* 오래된 기록만 정리 */
       localStorage.setItem(MYSTERY_KEY, JSON.stringify(mysteryLog));
     }catch(e){}
+    cloudTouch();
   }
   /* 오늘 + 아이 + 시간대 하나당 한 번만 — 체크를 풀었다 다시 해도 무한 뽑기 없음 */
   function mysterySeed(kid, mode){ return TODAY + ':' + kid + ':' + mode; }
@@ -3549,20 +3589,29 @@
     seul: { min: POMO_DEFAULT, left: POMO_DEFAULT * 60, total: POMO_DEFAULT * 60, running: false }
   };
   function pomoBox(k){ return document.querySelector('[data-pomo="' + k + '"]'); }
+  /* 남은 시간 비율만큼 12시에서 시계방향으로 채우는 빨간 부채꼴 (Time Timer 모양) */
+  function pomoSector(f){
+    f = Math.max(0, Math.min(1, f));
+    if(f <= 0.0005) return '';
+    if(f >= 0.9995) return 'M50,50 m-47,0 a47,47 0 1,0 94,0 a47,47 0 1,0 -94,0 Z';
+    var ang = f * Math.PI * 2;
+    var x = 50 + 47 * Math.sin(ang);
+    var y = 50 - 47 * Math.cos(ang);
+    var large = (f > 0.5) ? 1 : 0;
+    return 'M50,50 L50,3 A47,47 0 ' + large + ' 1 ' + x.toFixed(2) + ',' + y.toFixed(2) + ' Z';
+  }
   function paintPomo(k){
     var box = pomoBox(k), st = POMO[k];
     if(!box || !st) return;
     var t = box.querySelector('[data-pomo-time]');
     if(t) t.textContent = pad(Math.floor(st.left / 60)) + ':' + pad(st.left % 60);
-    var pct = st.total > 0 ? Math.round((1 - st.left / st.total) * 100) : 0;
-    var fill = box.querySelector('.pomo-fill');
-    if(fill) fill.style.width = pct + '%';
-    var bar = box.querySelector('.pomo-bar');
-    if(bar) bar.setAttribute('aria-valuenow', pct);
+    var arc = box.querySelector('[data-pomo-arc]');
+    if(arc) arc.setAttribute('d', pomoSector(st.total > 0 ? (st.left / st.total) : 0));
     var btn = box.querySelector('[data-pomo-start]');
     if(btn){
-      btn.textContent = st.running ? '⏸ 멈춤' : '▶ 시작';
-      btn.setAttribute('aria-label', st.running ? '멈춤' : '시작');
+      var label = st.running ? '⏸ 일시정지' : (st.left < st.total ? '▶ 계속' : '▶ 시작');
+      btn.textContent = label;
+      btn.setAttribute('aria-label', st.running ? '일시정지' : (st.left < st.total ? '계속' : '시작'));
     }
     box.classList.toggle('running', st.running);
     Array.prototype.slice.call(box.querySelectorAll('.pomo-chip')).forEach(function(c){
@@ -3765,7 +3814,7 @@
       fr.onload = function(){
         var ok = false;
         try{ ok = applyBackup(JSON.parse(String(fr.result))); }catch(e){ ok = false; }
-        toast(ok ? '📂 백업을 되살렸어요 · 포인트·쿠폰·독서장까지' : '이 파일은 백업 파일이 아니에요');
+        toast(ok ? '📂 백업을 되살렸어요 · 포인트·쿠폰·독서장까지' : '이 파일은 백업 파일이 아니어요');
         try{ backupFileInput.value = ''; }catch(e){}
         if(ok) closeSheet();
       };
@@ -3773,12 +3822,219 @@
     }catch(e){ toast('파일을 읽을 수 없어요'); }
   });
 
+  /* ---------- ☁️ 패드 ↔ TV 동기화 (가족 방 하나에 올리고 내려받기) ----------
+     무료·무인증 JSON 저장소에 방 하나를 두고, 체크·포인트·독서장·쿠폰을 맞춘다.
+     연결이 안 되면 localStorage 그대로 동작한다 (기존 기능이 깨지지 않음). */
+  var SYNC_API = 'https://api.restful-api.dev/objects/';
+  var SYNC_ROOM_KEY = 'hoochu-sync-room-v1';
+  var SYNC_ON_KEY = 'hoochu-sync-on-v1';
+  var SYNC_SEEN_KEY = 'hoochu-sync-seen-v1';
+  var SYNC_DEFAULT_ROOM = 'ff808181a2289a8e01a22e8f3c50363a';
+  var SYNC_POLL_MS = 10000;
+  var syncBusy = false, syncTimer = 0, syncLastPoll = 0, syncErr = '';
+
+  function syncUrlCode(){
+    try{
+      var m = /[?&]sync=([A-Za-z0-9-]{4,40})/.exec(window.location.search || '');
+      return m ? m[1] : '';
+    }catch(e){ return ''; }
+  }
+  var syncRoom = (function(){
+    var fromUrl = syncUrlCode();
+    if(fromUrl){ try{ localStorage.setItem(SYNC_ROOM_KEY, fromUrl); }catch(e){} return fromUrl; }
+    try{ return localStorage.getItem(SYNC_ROOM_KEY) || SYNC_DEFAULT_ROOM; }catch(e){ return SYNC_DEFAULT_ROOM; }
+  })();
+  var syncOn = (function(){
+    if(syncUrlCode()) return true;
+    try{ var v = localStorage.getItem(SYNC_ON_KEY); return v === null ? true : v === '1'; }catch(e){ return true; }
+  })();
+  var syncSeen = (function(){
+    try{ return parseInt(localStorage.getItem(SYNC_SEEN_KEY) || '0', 10) || 0; }catch(e){ return 0; }
+  })();
+  function saveSyncSeen(v){
+    syncSeen = v || 0;
+    try{ localStorage.setItem(SYNC_SEEN_KEY, String(syncSeen)); }catch(e){}
+  }
+
+  function syncPayload(){
+    var p = backupPayload();
+    p.updatedAt = Date.now();
+    p.sync = { updatedAt: Date.now(), at: dateKey(kstNow()) + ' ' + hhmmShort(kstNow()) };
+    return p;
+  }
+  /* fetch 결과를 콜백으로 받는다 (.then 두 갈래만 쓴다) */
+  function syncReq(method, url, body, cb){
+    var done = false;
+    function fin(ok, status, data){ if(done) return; done = true; cb(ok, status || 0, data || null); }
+    try{
+      var opt = { method: method, cache: 'no-store' };
+      if(body !== null && body !== undefined){
+        opt.headers = { 'Content-Type': 'application/json' };
+        opt.body = JSON.stringify(body);
+      }
+      var pr = fetch(url, opt);
+      if(!pr || typeof pr.then !== 'function'){ fin(false, 0, null); return; }
+      pr.then(function(res){
+        if(!res || !res.ok){ fin(false, res ? res.status : 0, null); return; }
+        if(method === 'PUT' || method === 'POST'){
+          if(typeof res.json !== 'function'){ fin(true, res.status, null); return; }
+          res.json().then(function(d){ fin(true, res.status, d); }, function(){ fin(true, res.status, null); });
+          return;
+        }
+        res.json().then(function(d){ fin(true, res.status, d); }, function(){ fin(false, res.status, null); });
+      }, function(){ fin(false, 0, null); });
+    }catch(e){ fin(false, 0, null); }
+  }
+
+  function syncPush(cb){
+    if(!syncOn || !syncRoom){ if(cb) cb(false); return; }
+    if(syncBusy){ if(cb) cb(false); return; }
+    syncBusy = true;
+    var payload = syncPayload();
+    syncReq('PUT', SYNC_API + syncRoom, { id: syncRoom, name: 'hoochu-family', data: payload },
+      function(ok, status, data){
+        if(ok){
+          syncBusy = false; syncErr = '';
+          saveSyncSeen(payload.updatedAt);
+          paintSyncState();
+          if(cb) cb(true);
+          return;
+        }
+        if(status === 404){
+          /* 방이 지워졌으면 새로 만들고, 새 코드를 화면에 보여 준다 */
+          syncReq('POST', SYNC_API, { name: 'hoochu-family', data: payload }, function(ok2, st2, d2){
+            syncBusy = false;
+            if(ok2 && d2 && d2.id){
+              syncRoom = String(d2.id);
+              try{ localStorage.setItem(SYNC_ROOM_KEY, syncRoom); }catch(e){}
+              saveSyncSeen(payload.updatedAt);
+              syncErr = '';
+              paintSyncState();
+              toast('🔄 새 가족 방을 만들었어요 · 다른 기기에 방 코드를 넣어 주세요');
+              if(cb) cb(true);
+            } else {
+              syncErr = '방을 만들지 못했어요';
+              paintSyncState();
+              if(cb) cb(false);
+            }
+          });
+          return;
+        }
+        syncBusy = false;
+        syncErr = '지금은 연결이 안 돼요';
+        paintSyncState();
+        if(cb) cb(false);
+      });
+  }
+
+  function syncPull(cb){
+    if(!syncOn || !syncRoom){ if(cb) cb(false); return; }
+    if(syncBusy){ if(cb) cb(false); return; }
+    syncBusy = true;
+    syncReq('GET', SYNC_API + syncRoom, null, function(ok, status, data){
+      syncBusy = false;
+      if(!ok){
+        syncErr = (status === 404) ? '아직 올린 기록이 없어요' : '지금은 연결이 안 돼요';
+        paintSyncState();
+        if(cb) cb(false);
+        return;
+      }
+      syncErr = '';
+      var remote = (data && data.data && typeof data.data === 'object') ? data.data : null;
+      var at = (remote && remote.sync && remote.sync.updatedAt) ? remote.sync.updatedAt : 0;
+      if(remote && at > syncSeen){
+        var applied = applyBackup(remote);
+        if(applied) saveSyncSeen(at);
+        paintSyncState();
+        if(cb) cb(true, applied);
+        return;
+      }
+      paintSyncState();
+      if(cb) cb(true, false);
+    });
+  }
+
+  /* 상태가 바뀌면 1.2초 쉬었다가 올린다 (연타·한 번에 여러 개 저장 대비) */
+  function cloudTouch(){
+    if(!syncOn || !syncRoom) return;
+    try{ clearTimeout(syncTimer); }catch(e){}
+    syncTimer = setTimeout(function(){ syncPush(); }, 1200);
+  }
+  function syncPoll(){
+    if(!syncOn || !syncRoom) return;
+    var now = Date.now();
+    if(now - syncLastPoll < SYNC_POLL_MS - 1500) return;   /* 10초에 한 번만 */
+    syncLastPoll = now;
+    syncPull();
+  }
+
+  var syncBtn = document.getElementById('sync-btn');
+  var syncRoomInput = document.getElementById('sync-room');
+  var syncSaveBtn = document.getElementById('sync-save');
+  var syncNowBtn = document.getElementById('sync-now');
+  var syncNote = document.getElementById('sync-note');
+
+  function paintSyncState(){
+    if(syncBtn){
+      syncBtn.classList.toggle('on', syncOn);
+      syncBtn.setAttribute('aria-label', syncOn ? '동기화 (지금 맞추기)' : '동기화 꺼짐');
+      syncBtn.setAttribute('title', syncOn ? ('지금 동기화 · 방 ' + syncRoom) : '동기화 꺼짐');
+    }
+    if(syncRoomInput && document.activeElement !== syncRoomInput) syncRoomInput.value = syncOn ? syncRoom : '';
+    if(syncNote){
+      var seen = '';
+      if(syncSeen){
+        var d = new Date(syncSeen);
+        seen = ' · 마지막 맞춤 ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+      }
+      syncNote.textContent = !syncOn ? '🔄 꺼져 있어요 · 방 코드를 넣고 저장하면 켜져요'
+        : (syncErr ? ('🔄 ' + syncErr + ' · 기록은 이 기기에 그대로 있어요')
+                   : ('🔄 켜져 있어요 · 방 ' + syncRoom + seen));
+    }
+  }
+  function syncNow(){
+    if(!syncOn){ openSheet(); toast('🔄 방 코드를 넣고 저장하면 켜져요'); return; }
+    toast('🔄 맞추는 중…');
+    syncPull(function(ok, applied){
+      if(!ok){ toast('🔄 지금은 연결이 안 돼요 · 이 기기 기록은 그대로예요'); return; }
+      toast(applied ? '🔄 다른 기기 기록으로 맞췄어요' : '🔄 이미 최신이에요');
+    });
+  }
+  if(syncBtn) syncBtn.addEventListener('click', function(){ if(screenLocked) return; syncNow(); });
+  if(syncNowBtn) syncNowBtn.addEventListener('click', function(){ if(screenLocked) return; syncNow(); });
+  if(syncSaveBtn) syncSaveBtn.addEventListener('click', function(){
+    if(screenLocked) return;
+    var code = ('' + (syncRoomInput ? syncRoomInput.value : '')).replace(/\s+/g, '').slice(0, 40);
+    if(!code){
+      syncOn = false;
+      try{ localStorage.setItem(SYNC_ON_KEY, '0'); }catch(e){}
+      paintSyncState();
+      toast('🔄 동기화를 껐어요 · 이 기기 기록만 쓸게요');
+      return;
+    }
+    syncRoom = code;
+    syncOn = true;
+    try{ localStorage.setItem(SYNC_ROOM_KEY, code); localStorage.setItem(SYNC_ON_KEY, '1'); }catch(e){}
+    saveSyncSeen(0);
+    paintSyncState();
+    toast('🔄 방 코드를 저장했어요 · 기록을 맞추는 중…');
+    syncPush(function(){ syncPull(function(ok, applied){
+      toast(applied ? '🔄 방 기록을 받아 왔어요' : '🔄 방에 기록을 올렸어요');
+    }); });
+  });
+  paintSyncState();
+
   /* ---------- 시작 ---------- */
   paintCountdown();
   setInterval(function(){ paintCountdown(); checkAlarms(); pomoTick(); }, 1000);
   setMode(autoMode(kstNow()));
   paintShop();
   checkAlarms();        /* 열자마자 정시(또는 2분 안)면 바로 알려준다 */
+
+  /* ☁️ 켜져 있으면 열자마자 한 번 맞추고, 10초마다 조용히 확인 */
+  paintSyncState();
+  if(syncOn) setTimeout(function(){ syncPull(); }, 800);
+  setInterval(syncPoll, SYNC_POLL_MS);
 
   /* 1분마다: 날짜가 바뀌면 새로, 수동 전환이 없으면 모드 자동 */
   setInterval(function(){
