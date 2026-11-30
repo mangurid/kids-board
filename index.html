@@ -373,7 +373,7 @@
      화면은 한 톨도 가리지 않는다(투명). 이 오버레이가 모든 터치를 먹고,
      위쪽 작은 배지만 누를 수 있다. 배지를 누르면 부모님 구구단 확인이 뜬다. */
   .lockgate{
-    position:fixed;inset:0;z-index:90;
+    position:fixed;inset:0;z-index:97;
     display:flex;justify-content:center;align-items:flex-start;
     padding-top:calc(4px + env(safe-area-inset-top,0px));
     background:transparent;
@@ -950,7 +950,7 @@
       <span class="who">🔔 정시 알람</span>
       <button class="mini" type="button" data-alarm-test>🔔 알람 소리 테스트</button>
     </div>
-    <p class="note">🔔 07:50 · 20:00 · 20:20 · 21:20 · 21:30 에 띵동 하고 알려줘요. 소리가 꺼져 있거나 터치 전이면 화면 배너만 15초 떠요.</p>
+    <p class="note">🔔 07:50 · 20:00 · 20:20 · 21:00 · 21:20 · 21:30 에 띵동 하고 알려줘요. 소리가 꺼져 있거나 터치 전이면 화면 배너만 15초 떠요.</p>
 
     <div class="lock" id="lock-box" hidden>
       <p class="q" id="lock-q">부모님 확인: 8 × 7 = ?</p>
@@ -1607,6 +1607,7 @@
     { k: '0750', t: 7 * 60 + 50,  snd: 'bright', msg: '🏫 출발 10분 전! 가방·겉옷 챙기고 나갈 준비해요!' },
     { k: '2000', t: 20 * 60,      snd: 'door',   msg: '📞 저녁 전화영어 시간이에요! (한 문장 10번 × 5문장)' },
     { k: '2020', t: 20 * 60 + 20, snd: 'door',   msg: '📺 EBS2(4-2번) 인물 한국사 시작할 시간이에요!' },
+    { k: '2100', t: 21 * 60,      snd: 'door',   msg: '🎒 9시! 내일 학교 가방 챙기고 방 정리 마무리할 시간이에요!' },
     { k: '2120', t: 21 * 60 + 20, snd: 'cozy',   msg: '🛏️ 잘 준비 시간! 세수·양치하고 잠옷 입어요!' },
     { k: '2130', t: 21 * 60 + 30, snd: 'bell',   msg: '📖 9시 30분! 이제 누워서 성경 읽을 시간이에요!' }
   ];
