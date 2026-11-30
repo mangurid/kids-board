@@ -287,19 +287,20 @@
     grid-column:1;grid-row:1 / span 2;
     display:grid;place-items:center;
     width:clamp(19px,1.4vw,27px);height:clamp(19px,1.4vw,27px);
-    border-radius:50%;background:var(--mint-soft);color:var(--mint-ink);
+    border-radius:50%;background:#EEF1F4;color:#7C8794;
     font-size:clamp(10px,.8vw,14px);font-weight:800;line-height:1;
     opacity:0;transform:scale(.5);
     transition:opacity .2s ease, transform .3s cubic-bezier(.3,1.6,.5,1);
   }
-  .rt.done{background:var(--mint-soft);border-color:var(--mint-line)}
+  /* 완료한 카드는 살짝 눌린 회색 — 아직 안 한 흰 카드만 눈에 들어온다 */
+  .rt.done{background:#E6EAEF;border-color:#D5DCE4}
   .rt.done .n{opacity:0}
   .rt.done .s{opacity:1;transform:scale(1)}
-  /* 완료 체크는 카드 배경과 겹치지 않게 민트 원 + 흰 체크 */
-  .rt.done .s{background:var(--mint);color:#FFFFFF}
-  .rt.done .l{color:#5B6F63;font-weight:600;text-decoration:line-through;text-decoration-color:rgba(91,111,99,.75);text-decoration-thickness:clamp(1.5px,.12vw,3px)}
-  .rt.done .e{opacity:.8}
-  .rt.done .pts{color:var(--ink-faint);font-weight:600}
+  /* 완료 체크는 단정한 세이지 회색 원 + 흰 체크 */
+  .rt.done .s{background:#9BA79F;color:#FFFFFF}
+  .rt.done .l{color:#6E7A87;font-weight:600;text-decoration:line-through;text-decoration-color:rgba(110,122,135,.75);text-decoration-thickness:clamp(1.5px,.12vw,3px)}
+  .rt.done .e{opacity:.55;filter:grayscale(.45)}
+  .rt.done .pts{color:#9AA5B1;font-weight:600}
   /* ⑥ 책 2권 보기 = 유일한 골드 포인트 배지 */
   .rt.rt-big{border-color:var(--amber-line);background:#FFFCF4}
   .rt-big .lt{
@@ -308,8 +309,8 @@
     background:var(--amber-soft);border:1px solid var(--amber-line);
     border-radius:999px;padding:2px 11px;white-space:nowrap;line-height:1.4;
   }
-  .rt.rt-big.done{background:var(--mint-soft);border-color:var(--mint-line)}
-  .rt.rt-big.done .lt{background:#FFFFFF;border-color:var(--mint-line);color:var(--mint-ink)}
+  .rt.rt-big.done{background:#E6EAEF;border-color:#D5DCE4}
+  .rt.rt-big.done .lt{background:#FFFFFF;border-color:#D5DCE4;color:#8A949F}
 
   .spark{position:absolute;left:50%;top:45%;font-size:clamp(12px,1vw,18px);pointer-events:none;animation:sparkfly .8s ease-out forwards}
   @keyframes sparkfly{
