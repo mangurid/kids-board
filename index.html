@@ -216,7 +216,7 @@
     position:absolute;width:1px;height:1px;overflow:hidden;
     clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;
   }
-  /* 할 일 타일 — 아침은 4열 × 2줄(8칸), 저녁은 3열 × 2줄(6칸) */
+  /* 할 일 타일 — 아침은 4열 × 2줄(8칸), 저녁은 3열 × 2줄 + 마지막 책 카드 한 줄(7칸) */
   .rt-list{
     flex:1 1 auto;min-height:0;
     display:grid;gap:clamp(7px,.7vw,14px);
@@ -225,6 +225,10 @@
     list-style:none;margin:0;padding:0;
   }
   .rt-list[data-mode="morning"]{grid-template-columns:repeat(4,minmax(0,1fr))}
+  /* 저녁 7칸: 앞 6칸은 3열 × 2줄, 맨 끝 📚 책 2권 보기는 폭을 다 쓰는 골드 마무리 카드
+     (7칸을 3열에 그대로 넣으면 마지막 줄에 칸 하나만 남아 어색해진다) */
+  .rt-list[data-mode="evening"] > li:nth-child(7){grid-column:1 / -1}
+  .rt-list[data-mode="evening"] > li:nth-child(7) .rt{flex-direction:row;flex-wrap:wrap;gap:clamp(6px,.7vw,14px)}
   .rt-list > li{min-width:0;min-height:0;display:flex;position:relative}
   .rt{
     appearance:none;font-family:inherit;cursor:pointer;
@@ -1120,12 +1124,13 @@
           <li><button class="rt rt-depart" type="button" aria-pressed="false" aria-label="8번 8시 전 출발! · 08:00 전에 누르면 +100P" data-id="m8" data-pts="0" data-depart="1"><span class="n" aria-hidden="true">8</span><span class="e" aria-hidden="true">🚀</span><span class="l">8시 전 출발!</span><span class="lt">현관 나갈 때</span><span class="pts" aria-hidden="true">+100P</span><span class="go">눌러서 완료</span><span class="s" aria-hidden="true">✓</span></button></li>
         </ul>
         <ul class="rt-list" data-mode="evening" hidden>
-          <li><button class="rt" type="button" aria-pressed="false" aria-label="1번 가방·옷·방 정리 · 매일 방 정리" data-id="ev1" data-pts="20"><span class="n" aria-hidden="true">1</span><span class="e" aria-hidden="true">🎒</span><span class="l">가방·옷·방 정리</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+20P</span><span class="s" aria-hidden="true">✓</span></button></li>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="1번 가방·옷 정리" data-id="ev1" data-pts="20"><span class="n" aria-hidden="true">1</span><span class="e" aria-hidden="true">🎒</span><span class="l">가방·옷 정리</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+20P</span><span class="s" aria-hidden="true">✓</span></button></li>
           <li><button class="rt" type="button" aria-pressed="false" aria-label="2번 숙제하기 · 그림일기 1편 쓰기 내일(12/1)까지 · 쓰담 걷기 12/2까지 · 받아쓰기 7~9급 20개 골라 쓰기 · 10칸 쓰기 공책 확인" data-id="ev2" data-pts="20"><span class="n" aria-hidden="true">2</span><span class="e" aria-hidden="true">✏️</span><span class="l">숙제하기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+20P</span><span class="s" aria-hidden="true">✓</span></button></li>
           <li><button class="rt" type="button" aria-pressed="false" aria-label="3번 슈퍼팟" data-id="ev3" data-pts="20"><span class="n" aria-hidden="true">3</span><span class="e" aria-hidden="true">📱</span><span class="l">슈퍼팟</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+20P</span><span class="s" aria-hidden="true">✓</span></button></li>
           <li><button class="rt" type="button" aria-pressed="false" aria-label="4번 스마트올" data-id="ev4" data-pts="20"><span class="n" aria-hidden="true">4</span><span class="e" aria-hidden="true">💻</span><span class="l">스마트올</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+20P</span><span class="s" aria-hidden="true">✓</span></button></li>
           <li><button class="rt" type="button" aria-pressed="false" aria-label="5번 세수·양치하기" data-id="ev5" data-pts="20"><span class="n" aria-hidden="true">5</span><span class="e" aria-hidden="true">🪥</span><span class="l">세수·양치하기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+20P</span><span class="s" aria-hidden="true">✓</span></button></li>
-          <li><button class="rt rt-big" type="button" aria-pressed="false" aria-label="6번 책 2권 보기 · +50P" data-id="ev6" data-pts="50"><span class="n" aria-hidden="true">6</span><span class="e" aria-hidden="true">📚</span><span class="l">책 2권 보기</span><span class="lt">🪙 +50P</span><span class="go">눌러서 완료</span><span class="s" aria-hidden="true">✓</span></button></li>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="6번 방 정리" data-id="ev7" data-pts="20"><span class="n" aria-hidden="true">6</span><span class="e" aria-hidden="true">🧹</span><span class="l">방 정리</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+20P</span><span class="s" aria-hidden="true">✓</span></button></li>
+          <li><button class="rt rt-big" type="button" aria-pressed="false" aria-label="7번 책 2권 보기 · +50P" data-id="ev6" data-pts="50"><span class="n" aria-hidden="true">7</span><span class="e" aria-hidden="true">📚</span><span class="l">책 2권 보기</span><span class="lt">🪙 +50P</span><span class="go">눌러서 완료</span><span class="s" aria-hidden="true">✓</span></button></li>
         </ul>
       </div>
     </section>
@@ -1191,12 +1196,13 @@
           <li><button class="rt rt-depart" type="button" aria-pressed="false" aria-label="8번 8시 전 출발! · 08:00 전에 누르면 +100P" data-id="m8" data-pts="0" data-depart="1"><span class="n" aria-hidden="true">8</span><span class="e" aria-hidden="true">🚀</span><span class="l">8시 전 출발!</span><span class="lt">현관 나갈 때</span><span class="pts" aria-hidden="true">+100P</span><span class="go">눌러서 완료</span><span class="s" aria-hidden="true">✓</span></button></li>
         </ul>
         <ul class="rt-list" data-mode="evening" hidden>
-          <li><button class="rt" type="button" aria-pressed="false" aria-label="1번 가방·옷·방 정리 · 매일 방 정리" data-id="ev1" data-pts="20"><span class="n" aria-hidden="true">1</span><span class="e" aria-hidden="true">🎒</span><span class="l">가방·옷·방 정리</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+20P</span><span class="s" aria-hidden="true">✓</span></button></li>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="1번 가방·옷 정리" data-id="ev1" data-pts="20"><span class="n" aria-hidden="true">1</span><span class="e" aria-hidden="true">🎒</span><span class="l">가방·옷 정리</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+20P</span><span class="s" aria-hidden="true">✓</span></button></li>
           <li><button class="rt" type="button" aria-pressed="false" aria-label="2번 숙제하기 · 수학 학습지 1장 풀기 · 남의 물건·몸 손대지 않기 · 바르고 고운 말" data-id="ev2" data-pts="20"><span class="n" aria-hidden="true">2</span><span class="e" aria-hidden="true">✏️</span><span class="l">숙제하기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+20P</span><span class="s" aria-hidden="true">✓</span></button></li>
           <li><button class="rt" type="button" aria-pressed="false" aria-label="3번 슈퍼팟" data-id="ev3" data-pts="20"><span class="n" aria-hidden="true">3</span><span class="e" aria-hidden="true">📱</span><span class="l">슈퍼팟</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+20P</span><span class="s" aria-hidden="true">✓</span></button></li>
           <li><button class="rt" type="button" aria-pressed="false" aria-label="4번 스마트올" data-id="ev4" data-pts="20"><span class="n" aria-hidden="true">4</span><span class="e" aria-hidden="true">💻</span><span class="l">스마트올</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+20P</span><span class="s" aria-hidden="true">✓</span></button></li>
           <li><button class="rt" type="button" aria-pressed="false" aria-label="5번 세수·양치하기" data-id="ev5" data-pts="20"><span class="n" aria-hidden="true">5</span><span class="e" aria-hidden="true">🪥</span><span class="l">세수·양치하기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+20P</span><span class="s" aria-hidden="true">✓</span></button></li>
-          <li><button class="rt rt-big" type="button" aria-pressed="false" aria-label="6번 책 2권 보기 · +50P" data-id="ev6" data-pts="50"><span class="n" aria-hidden="true">6</span><span class="e" aria-hidden="true">📚</span><span class="l">책 2권 보기</span><span class="lt">🪙 +50P</span><span class="go">눌러서 완료</span><span class="s" aria-hidden="true">✓</span></button></li>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="6번 방 정리" data-id="ev7" data-pts="20"><span class="n" aria-hidden="true">6</span><span class="e" aria-hidden="true">🧹</span><span class="l">방 정리</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+20P</span><span class="s" aria-hidden="true">✓</span></button></li>
+          <li><button class="rt rt-big" type="button" aria-pressed="false" aria-label="7번 책 2권 보기 · +50P" data-id="ev6" data-pts="50"><span class="n" aria-hidden="true">7</span><span class="e" aria-hidden="true">📚</span><span class="l">책 2권 보기</span><span class="lt">🪙 +50P</span><span class="go">눌러서 완료</span><span class="s" aria-hidden="true">✓</span></button></li>
         </ul>
       </div>
     </section>
@@ -1485,7 +1491,7 @@
 <div class="mystery" id="mystery-modal" role="dialog" aria-modal="true" aria-labelledby="mystery-title" hidden>
   <div class="mystery-card">
     <h2 class="mystery-title" id="mystery-title">✨ 신비한 카드를 골라 보세요!</h2>
-    <p class="mystery-sub" id="mystery-sub">오늘 할 일 6개를 모두 끝냈어요! 카드 6장 중 1장을 톡 눌러요</p>
+    <p class="mystery-sub" id="mystery-sub">오늘 할 일 7개를 모두 끝냈어요! 카드 6장 중 1장을 톡 눌러요</p>
     <div class="mystery-cards" id="mystery-cards">
       <button class="mcard" type="button" data-pick="0" aria-pressed="false" aria-label="1번째 신비한 카드"><span class="mc-back" aria-hidden="true"><svg class="mc-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.4l2.94 5.96 6.58.96-4.76 4.64 1.12 6.55L12 17.42 6.12 20.51l1.12-6.55L2.48 9.32l6.58-.96z" fill="#F7D57E" stroke="#FFF8E1" stroke-width=".8" stroke-linejoin="round"/></svg><i>?</i></span><span class="mc-face"><b class="mc-e" aria-hidden="true"></b><span class="mc-n"></span></span></button>
       <button class="mcard" type="button" data-pick="1" aria-pressed="false" aria-label="2번째 신비한 카드"><span class="mc-back" aria-hidden="true"><svg class="mc-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.4l2.94 5.96 6.58.96-4.76 4.64 1.12 6.55L12 17.42 6.12 20.51l1.12-6.55L2.48 9.32l6.58-.96z" fill="#F7D57E" stroke="#FFF8E1" stroke-width=".8" stroke-linejoin="round"/></svg><i>?</i></span><span class="mc-face"><b class="mc-e" aria-hidden="true"></b><span class="mc-n"></span></span></button>
@@ -1553,7 +1559,7 @@
     evening: {
       doc: 'ㅎ 후추의 저녁 알림판',
       rt: '저녁 할 일 체크',
-      hint: '눌러서 별 받기 · 6개 다 하면 +30P ⭐'
+      hint: '눌러서 별 받기 · 7개 다 하면 +10P ⭐'
     }
   };
 
@@ -1767,10 +1773,10 @@
   var KEYS = { hong: 'hoochu-board-hong-v2', seul: 'hoochu-board-seul-v2' };
   /* 주간 한 아이 최대 ≈ 2,250P (평일 350P×5 + 주말 250P×2) — 신비한 카드 럭키까지 2,500P 안쪽
      · 아침: 7개 × 10P = 70P + 08:00 전 🚀 출발 +100P = 170P (주말 아침은 보너스 없이 70P)
-     · 저녁: 5개 × 20P = 100P + 책 2권 50P + 완주 보너스 30P = 180P */
+     · 저녁: 6개 × 20P = 120P + 책 2권 50P + 완주 보너스 10P = 180P */
   var P_ITEM = 10;
   var P_BONUS_M = 20;        /* 아침: 🚀 출발 칸을 08:00 넘겨 눌렀을 때 */
-  var P_BONUS_EVE = 30;      /* 저녁: 6개 완주 */
+  var P_BONUS_EVE = 10;      /* 저녁: 7칸 완주 */
   /* 🚀 08:00 전에 출발 칸을 누르면 주는 큰 보너스 — 부모님이 관리 창에서 바꿀 수 있다 */
   var SUPER_KEY = 'hoochu-super-v1';
   var P_SUPER_DEFAULT = 100;
@@ -1798,8 +1804,8 @@
   }
 
   /* 항목별 기본 포인트는 카드의 data-pts 에서 읽는다.
-     아침 6개 모두 10P · 저녁은 ⑤까지 10P, ⑥ 책 2권 보기만 30P
-     → 저녁 80P + 6개 완주 보너스 20P = 100P */
+     아침 7개 모두 10P · 저녁은 일반 6개(가방·옷 / 숙제 / 슈퍼팟 / 스마트올 / 세수·양치 / 방 정리) 20P, 책 2권 보기만 50P
+     → 저녁 170P + 7칸 완주 보너스 10P = 180P */
   var PTS = { morning: {}, evening: {} };
   (function initPts(){
     ['morning', 'evening'].forEach(function(m){
@@ -1956,7 +1962,7 @@
     if(cnt) cnt.textContent = done + ' / ' + buttons.length;
     kid.classList.toggle('all-done', buttons.length > 0 && done === buttons.length);
 
-    /* 6/6인데 아직 신비한 카드를 안 뽑았으면 머리에 🌟 칩을 보여 준다 */
+    /* 7/7인데 아직 신비한 카드를 안 뽑았으면 머리에 🌟 칩을 보여 준다 */
     var mchip = kid.querySelector('[data-mystery]');
     if(mchip){
       var mrec = mysteryFor(key, currentMode);
@@ -2009,7 +2015,7 @@
   function paintEveBanner(){
     var h = states.hong, s = states.seul;
     var hd = countDone(h, 'evening'), sd = countDone(s, 'evening');
-    var evTotal = modeTotal('evening') || 6;
+    var evTotal = modeTotal('evening') || 7;
     var pct = Math.round((hd + sd) / (evTotal * 2) * 100);
     if(eveFill) eveFill.style.width = pct + '%';
     if(eveRunners) eveRunners.style.left = Math.max(1.5, Math.min(98.5, pct)) + '%';
@@ -2539,7 +2545,7 @@
 
         paintKid(kid);
         paintEveBanner();
-        /* ✨ 6개를 모두 채운 순간 → 오늘 이 시간대 첫 완주면 신비한 카드 팝업 */
+        /* ✨ 7개를 모두 채운 순간 → 오늘 이 시간대 첫 완주면 신비한 카드 팝업 */
         var openedMystery = (allNow && !wasDone) ? maybeOpenMystery(key, mode) : false;
         /* 📖 책 2권을 완주하면 오늘 읽은 책 제목·한 줄 독후감을 가볍게 적게 한다.
            신비한 카드가 먼저 떴으면 그 창을 닫은 뒤에 이어서 연다. */
@@ -3626,7 +3632,7 @@
     };
   }
 
-  /* 6/6을 채운 순간: 오늘 그 시간대에 아직 안 뽑았으면 카드 6장을 보여 준다
+  /* 7/7을 채운 순간: 오늘 그 시간대에 아직 안 뽑았으면 카드 6장을 보여 준다
      → 실제로 팝업을 열었으면 true (책 2권 독서 기록을 미룰지 정하는 데 쓴다) */
   function maybeOpenMystery(kid, mode){
     if(mode !== 'evening') return false;     /* ✨ 신비한 카드는 저녁 완주에만 */
@@ -3651,7 +3657,7 @@
     activeMystery = { kid: kid, mode: mode, slots: mysterySlots(kid), done: false };
     if(el.title) el.title.textContent = '✨ ' + kidName(kid) + ' 100% 완료! 신비한 카드를 골라 보세요!';
     if(el.sub) el.sub.textContent = (mode === 'morning' ? '아침' : '저녁') +
-      ' 할 일 6개를 모두 끝냈어요! 카드 6장 중 1장을 톡 눌러요';
+      ' 할 일 ' + modeTotal(mode) + '개를 모두 끝냈어요! 카드 6장 중 1장을 톡 눌러요';
     var cards = Array.prototype.slice.call(el.cards);
     cards.forEach(function(c){
       c.classList.remove('picked', 'dim');
@@ -3666,7 +3672,7 @@
     if(el.rn) el.rn.textContent = '';
     if(el.note) el.note.textContent = '';
     el.modal.hidden = false;
-    /* 6/6 축하 팡파레(약 3초)는 카드 클릭에서 이미 울린다 — 겹치지 않게 아주 살짝만 */
+    /* 7/7 축하 팡파레(약 3초)는 카드 클릭에서 이미 울린다 — 겹치지 않게 아주 살짝만 */
     return true;
   }
 
