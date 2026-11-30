@@ -21,7 +21,7 @@
     --on-dark:#F1F5F9; --on-dark-soft:#B8C2D0;
     --card:#FFFFFF; --card-2:#F8FAFC;
     --line:#E6EBF1; --line-soft:#F1F5F9;
-    --shadow:0 1px 2px rgba(15,23,42,.06), 0 12px 26px -20px rgba(15,23,42,.55);
+    --shadow:0 1px 2px rgba(15,23,42,.04), 0 10px 24px -20px rgba(15,23,42,.42);
     --kid-hong:#6E9BC5; --kid-seul:#C98BA3;
     --mint:#3F9E6B; --mint-soft:#F2F9F5; --mint-line:#CDE7D8; --mint-ink:#2C7A52;
     --amber:#C08A2E; --amber-soft:#FDF3DC; --amber-line:#EFDCAF; --amber-ink:#8A5A0B;
@@ -137,7 +137,7 @@
   .board{display:grid;grid-template-columns:1fr;gap:var(--gap);flex:1 1 auto;min-height:0}
   .kid{
     position:relative;display:flex;flex-direction:column;gap:clamp(5px,.45vw,10px);
-    background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+    background:var(--card);border:1px solid #EDF1F6;border-radius:var(--r);
     box-shadow:var(--shadow);padding:clamp(9px,.8vw,16px);
     min-height:0;overflow:hidden;
   }
@@ -234,9 +234,9 @@
     column-gap:clamp(6px,.6vw,14px);row-gap:clamp(1px,.15vw,4px);
     text-align:left;
     padding:clamp(10px,.85vw,20px) clamp(11px,.95vw,24px);
-    background:var(--card-2);
-    border:1px solid var(--line);
-    border-radius:16px;
+    background:#F8FAFC;
+    border:1px solid transparent;
+    border-radius:14px;
     color:var(--ink);
     transition:background .18s ease, border-color .18s ease, transform .14s ease;
     position:relative;
@@ -496,107 +496,117 @@
   body.shop-open .shop{display:flex}
   body.shop-open .status,body.shop-open .board{display:none}
   .shop{
-    flex:1 1 auto;min-height:0;flex-direction:column;gap:var(--gap);
+    flex:1 1 auto;min-height:0;flex-direction:column;gap:clamp(10px,.85vw,18px);
   }
-  .shop-top{display:flex;align-items:center;gap:clamp(6px,.55vw,14px);flex-wrap:wrap;flex:none;min-width:0}
-  .shop-title{margin:0;font-size:clamp(16px,1.35vw,26px);font-weight:800;letter-spacing:-.03em;white-space:nowrap;color:var(--on-dark)}
-  .shop-note{margin:0;flex:1 1 200px;min-width:0;font-size:clamp(9.5px,.74vw,13.5px);font-weight:500;color:var(--on-dark-soft);letter-spacing:-.01em}
+
+  /* 머리 — 제목 · 한 줄 안내 · 아이별 잔액 칩 (테두리·그림자 최소) */
+  .shop-top{display:flex;align-items:center;gap:clamp(8px,.7vw,16px);flex-wrap:wrap;flex:none;min-width:0}
+  .shop-title{margin:0;font-size:clamp(17px,1.28vw,24px);font-weight:800;letter-spacing:-.03em;white-space:nowrap;color:var(--on-dark)}
+  .shop-note{margin:0;flex:1 1 240px;min-width:0;font-size:clamp(10px,.75vw,13px);font-weight:500;color:var(--on-dark-soft);letter-spacing:-.01em}
   .shop-note b{color:var(--on-dark);font-weight:700}
-  .banks{display:flex;gap:clamp(6px,.5vw,12px);flex:none;flex-wrap:wrap}
+  .banks{display:flex;gap:7px;flex:none;flex-wrap:wrap}
   .bank{
-    --bank:var(--kid-hong);
-    position:relative;display:flex;align-items:center;gap:clamp(5px,.45vw,11px);
-    background:var(--card);
-    border:1px solid var(--line);border-top:3px solid var(--bank);border-radius:12px;
-    padding:clamp(5px,.42vw,11px) clamp(9px,.8vw,18px);
-    box-shadow:var(--shadow);min-width:clamp(150px,12vw,280px);
+    display:flex;align-items:center;gap:7px;
+    background:rgba(255,255,255,.09);
+    border:1px solid rgba(255,255,255,.14);border-radius:999px;
+    padding:5px 13px 5px 10px;
   }
-  .bank[data-bank="seul"]{--bank:var(--kid-seul)}
-  .bank .bk-ic{font-size:clamp(18px,1.5vw,30px);line-height:1}
-  .bank .bk-l{display:flex;flex-direction:column;line-height:1.2;min-width:0}
-  .bank .bk-l b{font-size:clamp(11px,.82vw,15px);color:var(--ink);font-weight:700;white-space:nowrap}
-  .bank .bk-l span{font-size:clamp(8.5px,.64vw,11.5px);font-weight:500;color:var(--ink-faint);white-space:nowrap}
-  .bank .bk-n{margin-left:auto;display:inline-flex;align-items:baseline;gap:2px;font-weight:800;color:var(--ink)}
-  .bank .bk-n b{font-size:clamp(22px,2.4vw,50px);font-variant-numeric:tabular-nums;line-height:.95}
-  .bank .bk-n i{font-style:normal;font-size:clamp(10px,.76vw,14px);color:var(--ink-faint);font-weight:600}
+  .bank .bk-ic{font-size:clamp(15px,1.1vw,20px);line-height:1;flex:none}
+  .bank .bk-l{display:flex;align-items:baseline;gap:6px;min-width:0}
+  .bank .bk-l b{font-size:clamp(11px,.8vw,14px);color:var(--on-dark);font-weight:700;white-space:nowrap}
+  .bank .bk-l span{display:none}
+  .bank .bk-n{margin-left:6px;display:inline-flex;align-items:baseline;gap:1px;color:var(--on-dark);font-weight:800}
+  .bank .bk-n b{font-size:clamp(15px,1.2vw,21px);font-variant-numeric:tabular-nums;line-height:1}
+  .bank .bk-n i{font-style:normal;font-size:clamp(10px,.72vw,12.5px);color:var(--on-dark-soft);font-weight:600}
   .bank.pop{animation:bankpop .5s cubic-bezier(.3,1.6,.5,1)}
   @keyframes bankpop{0%{transform:scale(1)}40%{transform:scale(1.05)}100%{transform:scale(1)}}
 
+  /* 보상 카드 — 흰 바탕에 얇은 선 하나, 아이콘·이름·가격만 또렷하게 */
   .rewards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap);flex:4 1 0;min-width:0;grid-auto-rows:minmax(0,1fr);max-height:none;min-height:0}
   .reward{
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(2px,.25vw,6px);min-width:0;
-    background:var(--card);border:1px solid var(--line);border-radius:var(--r);
-    box-shadow:var(--shadow);padding:clamp(8px,.6vw,16px) clamp(6px,.5vw,12px);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;
+    background:var(--card);border:1px solid #EEF2F7;border-radius:var(--r);
+    box-shadow:0 1px 2px rgba(15,23,42,.03);
+    padding:clamp(10px,.8vw,18px) clamp(8px,.6vw,14px);
     text-align:center;position:relative;min-height:0;
   }
-  .reward .rw-e{font-size:clamp(40px,4.2vw,80px);line-height:1}
-  .reward .rw-t{margin:0;font-size:clamp(17px,1.6vw,30px);font-weight:700;letter-spacing:-.02em;line-height:1.2;color:var(--ink)}
-  .reward .rw-d{margin:0;font-size:clamp(11px,.85vw,15px);font-weight:500;color:var(--ink-faint);letter-spacing:-.01em;line-height:1.25}
-  .reward .rw-c{font-size:clamp(16px,1.45vw,27px);font-weight:700;color:var(--amber-ink);font-variant-numeric:tabular-nums;line-height:1.15}
-  .reward .rw-c b{font-size:1.12em;font-weight:800}
-  .rw-btns{display:flex;gap:clamp(3px,.3vw,7px);flex-wrap:wrap;justify-content:center;margin-top:clamp(4px,.45vw,10px)}
+  .reward .rw-e{font-size:clamp(28px,2.5vw,42px);line-height:1;margin-bottom:clamp(1px,.2vw,4px)}
+  .reward .rw-t{margin:0;font-size:clamp(15px,1.28vw,22px);font-weight:700;letter-spacing:-.02em;line-height:1.3;color:var(--ink)}
+  .reward .rw-d{margin:0;font-size:clamp(10px,.78vw,13.5px);font-weight:500;color:var(--ink-faint);letter-spacing:-.01em;line-height:1.3}
+  .reward .rw-c{
+    margin-top:clamp(4px,.4vw,8px);
+    display:inline-flex;align-items:baseline;gap:1px;line-height:1.3;
+    font-size:clamp(11.5px,.9vw,15px);font-weight:700;color:var(--amber-ink);
+    background:var(--amber-soft);border-radius:999px;padding:2px 10px;
+    font-variant-numeric:tabular-nums;
+  }
+  .reward .rw-c b{font-weight:800}
+  .rw-btns{display:flex;gap:6px;width:100%;justify-content:center;margin-top:clamp(6px,.55vw,11px)}
   .rw-btn{
     appearance:none;font-family:inherit;cursor:pointer;white-space:nowrap;
-    border:1px solid var(--line);background:var(--card-2);color:var(--ink-soft);
-    font-size:clamp(11px,.88vw,16px);font-weight:700;letter-spacing:-.01em;
-    padding:clamp(4px,.34vw,8px) clamp(8px,.62vw,13px);border-radius:999px;
+    flex:1 1 0;min-width:0;
+    border:0;background:#F1F5FA;color:#41556B;
+    font-size:clamp(10.5px,.82vw,14px);font-weight:700;letter-spacing:-.01em;
+    padding:clamp(6px,.5vw,10px) 6px;border-radius:10px;
     transition:transform .15s ease, opacity .2s ease, background .2s ease;
   }
-  .rw-btn[data-kid="seul"]{border-color:#EBDFE5}
-  .rw-btn.no{opacity:.62}
-  .rw-btn:active{transform:scale(.97)}
+  .rw-btn[data-kid="seul"]{background:#FBF0F3;color:#8A5A6E}
+  .rw-btn.no{opacity:.45}
+  .rw-btn:active{transform:scale(.98)}
 
+  /* 쿠폰함 — 내용만큼만 차지하고, 빈 안내도 한 줄로 */
   .coupon-box{
-    flex:2 1 0;min-height:clamp(90px,11vh,150px);max-height:none;
-    display:flex;flex-direction:column;gap:clamp(4px,.35vw,8px);
-    background:var(--card);border:1px solid var(--line);border-radius:var(--r);
-    box-shadow:var(--shadow);padding:clamp(8px,.65vw,15px);min-width:0;
+    flex:0 1 auto;min-height:0;
+    display:flex;flex-direction:column;gap:clamp(4px,.4vw,8px);
+    background:var(--card);border:1px solid #EEF2F7;border-radius:var(--r);
+    box-shadow:0 1px 2px rgba(15,23,42,.03);
+    padding:clamp(10px,.8vw,16px) clamp(12px,1vw,18px);min-width:0;
   }
-  .coupon-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:none;min-width:0}
-  .coupon-head h3{margin:0;font-size:clamp(13px,1.05vw,19px);font-weight:800;letter-spacing:-.02em;white-space:nowrap;color:var(--ink)}
-  .coupon-head .cp-hint{flex:1 1 160px;min-width:0;font-size:clamp(9px,.7vw,12.5px);font-weight:500;color:var(--ink-faint);letter-spacing:-.01em}
+  .coupon-head{display:flex;align-items:baseline;gap:clamp(6px,.6vw,12px);flex-wrap:wrap;flex:none;min-width:0}
+  .coupon-head h3{margin:0;font-size:clamp(13px,1vw,18px);font-weight:800;letter-spacing:-.02em;white-space:nowrap;color:var(--ink)}
+  .coupon-head .cp-hint{flex:1 1 200px;min-width:0;font-size:clamp(9.5px,.72vw,12.5px);font-weight:500;color:var(--ink-faint);letter-spacing:-.01em}
   .coupon-head .cp-hint b{color:var(--mint-ink);font-weight:700}
   .coupon-head .mini{flex:none;font-size:clamp(10px,.78vw,13.5px);padding:clamp(4px,.32vw,7px) clamp(8px,.7vw,13px)}
   .coupons:empty{display:none}
   .coupons{
-    list-style:none;margin:0;padding:0;min-height:0;flex:1 1 auto;overflow:auto;
+    list-style:none;margin:0;padding:0;min-height:0;flex:0 1 auto;max-height:clamp(120px,24vh,300px);overflow:auto;
     display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
     gap:clamp(4px,.4vw,9px);align-content:start;
   }
-  .cp{display:flex;align-items:center;gap:clamp(5px,.45vw,10px);background:var(--card-2);border:1px solid var(--line);border-radius:10px;padding:clamp(4px,.38vw,9px) clamp(7px,.6vw,12px);min-width:0}
+  .cp{display:flex;align-items:center;gap:clamp(5px,.45vw,10px);background:var(--card-2);border:1px solid transparent;border-radius:10px;padding:clamp(4px,.38vw,9px) clamp(7px,.6vw,12px);min-width:0}
   .cp .cp-ic{font-size:clamp(14px,1.2vw,22px);line-height:1;flex:none}
-  .cp .cp-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+  .cp .cp-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;line-height:1.3}
   .cp .cp-name{font-size:clamp(10px,.82vw,15px);font-weight:700;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
   .cp .cp-meta{font-size:clamp(8.5px,.66vw,11.5px);font-weight:500;color:var(--ink-faint);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .cp .cp-done{
     appearance:none;font-family:inherit;cursor:pointer;flex:none;
-    border:1px solid var(--mint-line);background:var(--mint-soft);color:var(--mint-ink);
+    border:0;background:var(--mint-soft);color:var(--mint-ink);
     font-size:clamp(9px,.72vw,12.5px);font-weight:700;letter-spacing:-.01em;
-    padding:clamp(3px,.28vw,6px) clamp(6px,.55vw,11px);border-radius:999px;
+    padding:clamp(4px,.32vw,7px) clamp(8px,.6vw,12px);border-radius:999px;
     transition:transform .15s ease;
   }
   .cp .cp-done:active{transform:scale(.97)}
-  .cp.used{background:var(--mint-soft);border-color:var(--mint-line)}
+  .cp.used{background:var(--mint-soft)}
   .cp.used .cp-name{color:var(--mint-ink)}
   .cp .cp-usedb{flex:none;font-size:clamp(9px,.72vw,12.5px);font-weight:700;color:var(--mint-ink);white-space:nowrap}
-  .coupon-empty{margin:auto;font-size:clamp(12px,.95vw,17px);font-weight:500;color:var(--ink-faint);text-align:center;letter-spacing:-.01em;
-    padding:clamp(10px,1.4vw,20px) clamp(14px,2vw,28px);border:1px dashed var(--line);border-radius:12px;background:#FCFDFE}
-  .coupon-tip{margin:auto 0 0;flex:none;font-size:clamp(9.5px,.72vw,12.5px);font-weight:500;color:var(--ink-faint);letter-spacing:-.01em;line-height:1.45}
+  .coupon-empty{margin:0;font-size:clamp(11px,.85vw,14.5px);font-weight:500;color:var(--ink-faint);text-align:left;letter-spacing:-.01em;padding:2px 0 0}
+  .coupon-tip{margin:0;flex:none;font-size:clamp(9px,.7vw,12px);font-weight:500;color:var(--ink-faint);letter-spacing:-.01em;line-height:1.45}
   @media (max-width:900px){
     .rewards{grid-template-columns:repeat(2,minmax(0,1fr));flex:1 1 auto;max-height:none}
-    .coupon-box{flex:1 1 auto;min-height:clamp(120px,20vh,240px)}
+    .coupon-box{flex:1 1 auto;min-height:0}
   }
   @media (max-width:520px){
     .rewards{grid-template-columns:minmax(0,1fr)}
   }
   @media (min-width:1600px){
-    .shop-title{font-size:min(1.4vw,2.4vh)}
+    .shop-title{font-size:min(1.32vw,2.3vh)}
     .shop-note{font-size:min(.78vw,1.3vh)}
-    .reward .rw-t{font-size:min(1.55vw,2.7vh)}
-    .reward .rw-d{font-size:min(.9vw,1.55vh)}
-    .reward .rw-c{font-size:min(1.4vw,2.4vh)}
-    .rw-btn{font-size:min(.76vw,1.3vh)}
-    .coupon-head h3{font-size:min(1.05vw,1.8vh)}
+    .reward .rw-e{font-size:min(2.6vw,4.6vh)}
+    .reward .rw-t{font-size:min(1.3vw,2.3vh)}
+    .reward .rw-d{font-size:min(.82vw,1.4vh)}
+    .reward .rw-c{font-size:min(.95vw,1.7vh)}
+    .rw-btn{font-size:min(.8vw,1.35vh)}
+    .coupon-head h3{font-size:min(1.02vw,1.75vh)}
     .coupon-head .cp-hint{font-size:min(.74vw,1.25vh)}
     .cp .cp-name{font-size:min(.84vw,1.4vh)}
     .cp .cp-meta{font-size:min(.7vw,1.2vh)}
