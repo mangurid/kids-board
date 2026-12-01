@@ -1228,7 +1228,7 @@ body.theme-village .status{background:#fffaf1e8;border-radius:16px;padding:7px 1
 .kid.theme-village .rt.done .e{opacity:1;filter:none}
 .theme-card[data-theme="village"] .tm{--t-page:#b8a9ce;--t-side:#655b71;--t-b1:#d8ebf8;--t-b2:#ffe4d8;--t-title:#375471;background:linear-gradient(#aaa8d5,#efb8bd)}
 @media(max-width:760px){body.theme-village .app{padding:8px;gap:8px}body.theme-village .main{padding:0}body.theme-village .side{border-radius:15px;padding:8px}body.theme-village .sign{margin:0;padding:5px;font-size:17px}body.theme-village .nav{gap:2px}body.theme-village .nav-btn{font-size:11px;padding:7px 5px}body.theme-village .bar{justify-content:flex-start;gap:5px}.kid.theme-village .kid-head{grid-template-columns:auto 1fr}.kid.theme-village .kid-points{grid-column:1/-1;display:flex;justify-self:end}.kid.theme-village .rt{min-height:43px}.kid.theme-village .rt .l{font-size:15px}.kid.theme-village .rt-wrap{padding:2px 8px}}
-body.theme-village.morning .pomo,body.theme-village.evening .pomo{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;justify-content:center;background:#fffaf3;border-radius:14px;padding:5px 9px;margin:0;flex:none}.kid.theme-village .pomo-viz{width:clamp(42px,5.4vh,64px);height:clamp(42px,5.4vh,64px)}.kid.theme-village .pomo-time{font-size:clamp(11px,1vw,17px)}.kid.theme-village .pomo-chip{font-size:clamp(11px,.9vw,15px);padding:4px 9px}.village-pomo-expand{border:0;background:none;color:#655568;font:inherit;cursor:pointer;padding:4px}.pomo-big-toggle{display:none!important}.pomo-big-viz{cursor:pointer}body.theme-village .kid-tools{flex-wrap:wrap}body.theme-village .kid-head .pomo{grid-column:1/-1}@media(max-width:760px){body.theme-village .pomo{justify-content:flex-start;gap:5px}}.pomo-big-card{width:min(94vw,760px)!important;max-height:94vh}.pomo-big-viz{width:min(65vmin,540px)!important;height:min(65vmin,540px)!important}.pomo-big-time{font-size:clamp(38px,10vmin,104px)!important}.pomo-big-viz:focus-visible{outline:3px solid #b8a4df;outline-offset:4px}.pomo-big-note{font-size:clamp(13px,2vmin,19px)} </style>
+body.morning .pomo,body.evening .pomo{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;justify-content:center;background:#fffaf3;border-radius:14px;padding:5px 9px;margin:0;flex:none}.kid.theme-village .pomo-viz{width:clamp(42px,5.4vh,64px);height:clamp(42px,5.4vh,64px)}.kid.theme-village .pomo-time{font-size:clamp(11px,1vw,17px)}.kid.theme-village .pomo-chip{font-size:clamp(11px,.9vw,15px);padding:4px 9px}.village-pomo-expand{border:0;background:none;color:#655568;font:inherit;cursor:pointer;padding:4px}.pomo-big-toggle{display:none!important}.pomo-big-viz{cursor:pointer}body.theme-village .kid-tools{flex-wrap:wrap}body.theme-village .kid-head .pomo{grid-column:1/-1}@media(max-width:760px){body.theme-village .pomo{justify-content:flex-start;gap:5px}}.pomo-big-card{width:min(94vw,760px)!important;max-height:94vh}.pomo-big-viz{width:min(65vmin,540px)!important;height:min(65vmin,540px)!important}.pomo-big-time{font-size:clamp(38px,10vmin,104px)!important}.pomo-big-viz:focus-visible{outline:3px solid #b8a4df;outline-offset:4px}.pomo-big-note{font-size:clamp(13px,2vmin,19px)} </style>
 </head>
 <body class="morning theme-diary" data-view="all">
 <div class="app">
@@ -2074,7 +2074,7 @@ body.theme-village.morning .pomo,body.theme-village.evening .pomo{display:flex;f
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script>
-var previewStorage=(function(){var data={};return {getItem:function(k){return Object.prototype.hasOwnProperty.call(data,k)?data[k]:null;},setItem:function(k,v){data[k]=String(v);},removeItem:function(k){delete data[k];}};})();
+var previewStorage=(function(){var data={};var themeKey='hoochu-village-preview-theme-v1';try{var saved=window.localStorage.getItem(themeKey);if(saved!==null)data['hoochu-theme-v1']=saved;}catch(e){}return {getItem:function(k){return Object.prototype.hasOwnProperty.call(data,k)?data[k]:null;},setItem:function(k,v){data[k]=String(v);if(k==='hoochu-theme-v1'){try{window.localStorage.setItem(themeKey,String(v));}catch(e){}}},removeItem:function(k){delete data[k];if(k==='hoochu-theme-v1'){try{window.localStorage.removeItem(themeKey);}catch(e){}}}};})();
 
 (function(){
   "use strict";
@@ -2111,9 +2111,8 @@ var previewStorage=(function(){var data={};return {getItem:function(k){return Ob
     }catch(e){ return {}; }
   }
   function themeOf(scope){
-    return 'village'; /* preview only */
     var raw = readThemeRaw();
-    var g = THEME_IDS.indexOf(raw.global) >= 0 ? raw.global : 'diary';
+    var g = THEME_IDS.indexOf(raw.global) >= 0 ? raw.global : 'village';
     if(scope === 'global' || scope === 'hong' || scope === 'seul'){
       var v = raw[scope];
       if(THEME_IDS.indexOf(v) >= 0) return v;
