@@ -1232,12 +1232,74 @@ body[data-theme="diary"] .rt-list[data-mode] .rt .l{font-size:14px}
 body[data-theme="diary"] .rt-list[data-mode] .rt .pts{font-size:12px}
 body[data-theme="diary"] .rt-list[data-mode] .rt .s{width:19px;height:19px;border-radius:5px}
 }
+
+/* Signature diary: wooden navigation, paper clipboard, restrained gingham. */
+body[data-theme="diary"],body.evening[data-theme="diary"]{--bg1:#eee5d7;--bg2:#eee5d7;--ink:#403a31;--ink-soft:#655b4d;--on-dark:#403a31;--on-dark-soft:#655b4d; background:#eee5d7}
+body.evening[data-theme="diary"]{background:#e5dedb}
+body[data-theme="diary"] .diary-nav{display:flex;flex-direction:column;gap:9px;padding:22px 13px;background:linear-gradient(90deg,#a67b59,#b58b66 48%,#a47b59);color:#fff9eb;border-right:3px solid #987052;min-width:0}
+body[data-theme="diary"] .diary-nav-brand{background:#fff0d8;border:1px solid #c4a27c;outline:1px dashed #b99a75;outline-offset:-6px;color:#523d2b;font-size:clamp(16px,1.6vw,27px);font-weight:900;text-align:center;padding:18px 6px;border-radius:5px;transform:rotate(-2deg);margin:4px 0 28px}
+body[data-theme="diary"] .diary-nav button{font:inherit;font-weight:700;text-align:left;padding:12px 10px;border:0;border-radius:7px;background:transparent;color:#fff9eb;cursor:pointer;white-space:nowrap}
+body[data-theme="diary"] .diary-nav button:hover,body[data-theme="diary"] .diary-nav button[aria-current="page"]{background:#f9e8cf;color:#62462e}
+body[data-theme="diary"] .diary-nav button span{display:inline-block;width:28px;text-align:center;margin-right:5px}
+body[data-theme="diary"] .diary-nav-decor{margin-top:auto;text-align:center;font-size:clamp(24px,3vw,48px);padding:18px 0;opacity:.9}
+body:not([data-theme="diary"]) .diary-nav{display:none}
+body[data-theme="diary"] .bar{background:#fcf5e8;border:1px solid #d8c7b1;border-radius:12px;box-shadow:0 3px 0 #c3ac8c38;padding:9px 14px}
+body[data-theme="diary"] .diary-clock{display:block;color:#4a382b;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:clamp(16px,1.55vw,28px)}
+body:not([data-theme="diary"]) .diary-clock{display:none}
+body[data-theme="diary"] .kid{position:relative;overflow:visible;margin-top:16px;padding:clamp(10px,1.2vw,22px);border:2px solid #ffffff9c;border-radius:22px;box-shadow:0 5px 0 #c6b8a6,0 8px 13px #65513a12;background-image:linear-gradient(90deg,#ffffff2c 50%,transparent 50%),linear-gradient(#ffffff2c 50%,transparent 50%);background-size:26px 26px}
+body[data-theme="diary"] .kid-hong{background-color:#c3d8e3}
+body[data-theme="diary"] .kid-seul{background-color:#eac4ca}
+body[data-theme="diary"] .kid:before{display:block;top:-13px;left:44%;right:auto;width:12%;height:23px;border-radius:7px 7px 4px 4px;background:#b39a70;border:1px solid #8e7856;box-shadow:0 2px 0 #6f5b4030;z-index:2}
+body[data-theme="diary"] .kid-seul:before{background:#a5a09c;border-color:#817d78}
+body[data-theme="diary"] .kid-head{gap:7px;min-height:0}
+body[data-theme="diary"] .kid-avatar{border:5px solid #fff9ef;border-radius:4px;transform:rotate(-7deg);box-shadow:0 2px 3px #5e514b30;width:clamp(50px,5.7vw,95px);height:clamp(50px,5.7vw,95px)}
+body[data-theme="diary"] .kid-id h2{color:#285d78;font-size:clamp(22px,2.3vw,40px)}
+body[data-theme="diary"] .kid-seul .kid-id h2{color:#9b4d60}
+body[data-theme="diary"] .kid-points{background:#fff7e4;border-radius:18px;border:1px solid #dfcba6;padding:7px 10px;gap:12px}
+body[data-theme="diary"] .rt-wrap{background:#fff9ef;border-radius:14px;padding:0 12px;border:1px solid #fffdf8}
+body[data-theme="diary"] .rt-list[data-mode] .rt{border:0;border-radius:0;background:transparent;box-shadow:none}
+body[data-theme="diary"] .rt-list[data-mode] .rt .s{border:2px solid #b9aa99;border-radius:6px}
+body[data-theme="diary"] .rt-list[data-mode] .rt.done .s{background:#849d55;border-color:#718943;color:white}
+body[data-theme="diary"] .rt-list[data-mode] .rt.done{background:transparent}
+body[data-theme="diary"] .rt-list[data-mode] .rt.done .l{color:#45483b}
+body[data-theme="diary"] .diary-progress{background:#fff9ef;border-radius:12px;padding:8px 10px}
+body[data-theme="diary"] .diary-progress progress{appearance:none;border:0;border-radius:20px;background:#e6dcd0;overflow:hidden;height:14px}
+body[data-theme="diary"] .diary-progress progress::-webkit-progress-bar{background:#e6dcd0;border-radius:20px}
+body[data-theme="diary"] .diary-progress progress::-webkit-progress-value{background:#7fa5b7;border-radius:20px}
+body[data-theme="diary"] .kid-seul .diary-progress progress::-webkit-progress-value{background:#cf879b}
+@media(min-width:1000px) and (orientation:landscape){
+body[data-theme="diary"] .app{display:grid;grid-template-columns:clamp(150px,15vw,235px) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);height:100vh;height:100dvh;max-width:none;width:100%;padding:0;gap:12px 18px;overflow:hidden;padding-right:18px;padding-bottom:16px}
+body[data-theme="diary"] .diary-nav{grid-column:1;grid-row:1/4}
+body[data-theme="diary"] .bar{grid-column:2;grid-row:1;margin-top:15px;justify-content:space-between}
+body[data-theme="diary"] .bar .brand{display:none}
+body[data-theme="diary"] .bar .tabs{order:2}
+body[data-theme="diary"] .bar-tools{order:3}
+body[data-theme="diary"] .status{grid-column:2;grid-row:2}
+body[data-theme="diary"] .board,body[data-theme="diary"] .shop{grid-column:2;grid-row:3;min-height:0}
+body[data-theme="diary"] .board[data-view="all"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+body[data-theme="diary"] .kid-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:6px}
+body[data-theme="diary"] .kid-points{grid-column:1/-1;justify-self:end;margin:0;display:flex}
+body[data-theme="diary"] .kid-points .pt{display:inline-flex;align-items:baseline}
+body[data-theme="diary"] .kid-head .mystery-chip{grid-column:1/-1}
+body[data-theme="diary"] .pomo{padding:3px 7px}
+body[data-theme="diary"] .rt-list[data-mode] .rt .l{font-size:clamp(13px,1.35vw,25px)}
+body[data-theme="diary"] .rt-list[data-mode] .rt .e{font-size:clamp(20px,2vw,36px)}
+body[data-theme="diary"] .rt-list[data-mode] .rt .pts{font-size:clamp(11px,.95vw,17px)}
+}
+@media(max-width:999px),(orientation:portrait){
+body[data-theme="diary"] .diary-nav{display:none}
+body[data-theme="diary"] .kid{margin-top:14px}
+body[data-theme="diary"] .diary-clock{font-size:15px;grid-column:1/-1}
+body[data-theme="diary"] .kid-avatar{width:50px;height:50px}
+body[data-theme="diary"] .kid-points{justify-self:stretch}
+body[data-theme="diary"] .app{height:auto;max-height:none;overflow:visible}
+}
 </style> 
 </head>
 <body class="morning">
-<div class="app">
+<div class="app"><nav class="diary-nav" aria-label="알림판 메뉴"><div class="diary-nav-brand">🐾 후추 알림판</div><button type="button" data-diary-nav="home" aria-current="page"><span>⌂</span>홈</button><button type="button" data-diary-nav="mystery"><span>✧</span>신비한 카드</button><button type="button" data-diary-nav="shop"><span>♧</span>보상 상점</button><button type="button" data-diary-nav="reading"><span>▤</span>독서장</button><button type="button" data-diary-nav="pet"><span>♡</span>내 동물</button><button type="button" data-diary-nav="settings"><span>⚙</span>설정</button><div class="diary-nav-decor" aria-hidden="true">🪴</div></nav>
 
-  <header class="bar">
+  <header class="bar"><div class="diary-clock" id="diary-clock" aria-label="현재 날짜와 시간"></div>
     <div class="brand">
       <span class="mark" aria-hidden="true">ㅎ</span>
       <div class="brand-tx">
@@ -4863,6 +4925,9 @@ body[data-theme="diary"] .rt-list[data-mode] .rt .s{width:19px;height:19px;borde
   });
   [petModal,ledgerModal].forEach(function(m){m.querySelector('.sheet-close').addEventListener('click',function(){m.hidden=true;});m.addEventListener('click',function(e){if(e.target===m)m.hidden=true;});});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'){petModal.hidden=true;ledgerModal.hidden=true;}});
+  function paintDiaryClock(){var d=kstNow(),el=document.getElementById('diary-clock');if(el)el.textContent=(d.getMonth()+1)+'월 '+d.getDate()+'일 ('+DAYS[d.getDay()].charAt(0)+')  ·  '+(d.getHours()<12?'오전 ':'오후 ')+(d.getHours()%12||12)+':'+pad(d.getMinutes());}
+  paintDiaryClock();setInterval(paintDiaryClock,1000);
+  Array.prototype.slice.call(document.querySelectorAll('[data-diary-nav]')).forEach(function(b){b.addEventListener('click',function(){if(screenLocked)return;var action=b.getAttribute('data-diary-nav');if(action==='home'){setView('all',true);return;}if(action==='shop'){setView('shop',true);return;}if(action==='settings'){openSheet();return;}var k=currentView==='hong'||currentView==='seul'?currentView:null;if(!k){setView('all',true);toast('아이별 화면을 선택해 주세요.');return;}if(action==='reading')openReadingSheet(k);if(action==='pet')openPet(k);if(action==='mystery'){if(countDone(kidState(k),'evening')===modeTotal('evening')){if(!openMystery(k,'evening'))toast('오늘은 이미 카드를 뽑았어요.');}else toast('저녁 미션을 모두 완료하면 열려요.');}});});
   /* ---------- 시작 ---------- */
   paintCountdown();
   setInterval(function(){ paintCountdown(); checkAlarms(); pomoTick(); }, 1000);
