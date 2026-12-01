@@ -1441,7 +1441,24 @@ body.theme-diary .side-mini{background:#f8eee1;color:#705047;border:1px solid #b
 #pet-room .pet-diorama.decorating{height:clamp(235px,44vh,580px)}
 #pet-room .pet-decor-bar [hidden]{display:none!important}
 @media(max-width:500px){#pet-room .pet-diorama.decorating{height:clamp(230px,39vh,350px)}#pet-room .pet-decor-bar .pet-action{font-size:12px;padding:6px 7px}#pet-room .pet-move-arrows .pet-action{font-size:18px}}
-.pet-diorama.decorating .pet-furniture.chosen{outline:none!important;border-radius:0;box-shadow:none!important}.pet-diorama.decorating .pet-furniture.chosen .furniture-art{outline:none!important;filter:drop-shadow(1px 0 0 #b68b50) drop-shadow(-1px 0 0 #b68b50) drop-shadow(0 1px 0 #b68b50) drop-shadow(0 -1px 0 #b68b50)!important}.pet-diorama.decorating .pet-furniture:focus-visible{outline:none!important}</style>
+.pet-diorama.decorating .pet-furniture.chosen{outline:none!important;border-radius:0;box-shadow:none!important}.pet-diorama.decorating .pet-furniture.chosen .furniture-art{outline:none!important;filter:drop-shadow(1px 0 0 #b68b50) drop-shadow(-1px 0 0 #b68b50) drop-shadow(0 1px 0 #b68b50) drop-shadow(0 -1px 0 #b68b50)!important}.pet-diorama.decorating .pet-furniture:focus-visible{outline:none!important}
+#pet-room.pet-inline.sheet{position:relative;inset:auto;z-index:auto;min-width:0;min-height:0;display:flex;align-self:stretch;border-radius:20px;border:2px solid #dfcbb4;background:#f9efdf;overflow:hidden}
+#pet-room.pet-inline .pet-room-card{position:relative;width:100%;height:100%;max-height:100%;padding:10px;overflow:auto;border-radius:18px}
+#pet-room.pet-inline #pet-room-title{font-size:clamp(15px,1.5vw,23px);margin:0 0 4px}
+#pet-room.pet-inline #pet-content{gap:3px}
+#pet-room.pet-inline .sheet-close{top:6px;right:7px;min-height:32px;min-width:32px}
+#pet-room.pet-inline .pet-diorama{height:clamp(160px,29vh,370px)}
+#pet-room.pet-inline .pet-diorama.decorating{height:clamp(150px,26vh,340px)}
+#pet-room.pet-inline .pet-tabs{margin:2px 0 4px}
+#pet-room.pet-inline .pet-tabs .pet-action{min-height:30px;font-size:12px;padding:4px;flex:1 1 25%}
+#pet-room.pet-inline .pet-actions .pet-action{min-height:30px;font-size:11px;padding:5px;flex:1 1 42%}
+#pet-room.pet-inline .avatar-note{display:none}
+#pet-room.pet-inline .pet-naming{margin:2px 0}
+#pet-room.pet-inline .pet-level{padding-top:3px;font-size:12px}
+#pet-room.pet-inline .pet-status{font-size:11px}
+@media(min-width:760px){.board[data-view="hong"],.board[data-view="seul"]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:759px){.board[data-view="hong"],.board[data-view="seul"]{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto}.board[data-view="hong"] #pet-room,.board[data-view="seul"] #pet-room{min-height:380px}#pet-room.pet-inline .pet-diorama{height:260px}}
+</style>
 </head>
 <body class="morning theme-diary" data-view="all">
 <div class="app">
@@ -2465,7 +2482,7 @@ body.theme-diary .side-mini{background:#f8eee1;color:#705047;border:1px solid #b
     if(v === 'weekly') renderWeeklyView();
     if(v === 'settings'){ renderThemeGrid(); paintThemeNote(); }
     paintPlan();          /* 화요일 단독 보기는 그 아이 귀가 시간으로 */
-    if(save){ try{ localStorage.setItem(VIEW_KEY, v); }catch(e){} }
+    if(save){ try{ localStorage.setItem(VIEW_KEY, v); }catch(e){} }if(typeof petRoom!=='undefined'&&petRoom)syncPetBoard(v);
   }
   viewBtns.forEach(function(b){
     b.addEventListener('click', function(){ setView(b.dataset.view, true); });
@@ -3055,6 +3072,7 @@ body.theme-diary .side-mini{background:#f8eee1;color:#705047;border:1px solid #b
     document.querySelectorAll('.kid').forEach(paintKid);
     paintEveBanner();
     paintPlan();
+    if(typeof petRoom!=='undefined'&&petRoom&&!petRoom.hidden&&petKid){var balance=petRoom.querySelector('.pet-balance');if(balance)balance.textContent='보유 포인트 '+kidState(petKid).total+'P';}
   }
 
   function bump(kid){
@@ -5663,7 +5681,7 @@ body.theme-diary .side-mini{background:#f8eee1;color:#705047;border:1px solid #b
   function petButton(root,label,action,disabled){var b=petText('button',label,root);b.type='button';b.className='pet-action';b.disabled=!!disabled;b.addEventListener('click',action);return b;}
   function petCommit(k,cost,action){if(screenLocked||petKid!==k||petBusy)return false;var st=kidState(k);if(st.total<cost){toast('포인트가 부족해요.');return false;}if(cost&&!window.confirm(cost+'P를 사용할까요?'))return false;var previous=JSON.stringify(st);st.total-=cost;action(st);try{localStorage.setItem(KEYS[k],JSON.stringify(st));}catch(e){states[k]=JSON.parse(previous);toast('저장할 수 없어 변경하지 않았어요.');return false;}save(k,st);paintAll();paintShop();renderAllViews();return true;}
   function stopPetMotion(){clearInterval(petTimer);clearTimeout(petMotion);clearTimeout(petWalkTimer);petBusy=false;petTimer=null;petMotion=null;}
-  function closePetRoom(){stopPetMotion();petRoom.hidden=true;petKid=null;petDecor=false;selectedFurniture=null;}
+  function closePetRoom(){stopPetMotion();petRoom.hidden=true;petKid=null;petDecor=false;selectedFurniture=null;syncPetBoard(currentView);}
   function movePet(x,y){var actor=petContent.querySelector('.pet-actor');if(!actor)return 0;clearTimeout(petWalkTimer);var stage=actor.parentNode;var cx=parseFloat(actor.style.left)||45,cy=parseFloat(actor.style.top)||76;var distance=Math.sqrt(Math.pow((x-cx)*stage.clientWidth/100,2)+Math.pow((y-cy)*stage.clientHeight/100,2));var ms=Math.max(1000,Math.min(9500,Math.round(distance/30*1000)));actor.style.transitionDuration=ms+'ms';actor.classList.add('walking');actor.setAttribute('data-facing',x<cx?'left':'right');actor.style.left=x+'%';actor.style.top=y+'%';petWalkTimer=setTimeout(function(){actor.classList.remove('walking');},ms);return ms;}
   function petWander(){if(!petKid||petRoom.hidden||petBusy||screenLocked||petDecor||petTab!=='room')return;var actor=petContent.querySelector('.pet-actor');if(!actor||actor.classList.contains('walking'))return;var spots=[[20,80],[40,70],[60,78],[82,67],[53,91],[31,60],[72,91]];var pos=spots[Math.floor(Math.random()*spots.length)];movePet(pos[0],pos[1]);}
   function petArt(root,item){var span=document.createElement('span');span.className='furniture-art';span.innerHTML=item.art;root.appendChild(span);}
@@ -5730,9 +5748,13 @@ body.theme-diary .side-mini{background:#f8eee1;color:#705047;border:1px solid #b
   var actions=document.createElement('div');actions.className='pet-actions';petContent.appendChild(actions);petButton(actions,'쓰담쓰담 · 무료',patPet,false);[['간식 주기',10,5,'snack'],['밥 주기',20,10,'meal'],['장난감 주기',30,15,'play']].forEach(function(a){petButton(actions,a[0]+' · '+a[1]+'P',function(){if(!petCommit(k,a[1],function(state){state.pet.xp+=a[2];}))return;petBusy=true;Array.prototype.forEach.call(petContent.querySelectorAll('button'),function(b){b.disabled=true;});petContent.querySelector('.pet-balance').textContent='보유 포인트 '+kidState(k).total+'P';var bowl=stage.querySelector('.pet-bowl'),travelMs=0;if(a[3]==='play'){travelMs=movePet(50,77);status.textContent='장난감으로 즐겁게 놀아요!';}else{bowl.classList.add('full');travelMs=movePet(76,88);status.textContent=a[0]+'! 밥그릇으로 가고 있어요.';}petMotion=setTimeout(function(){if(petKid!==k||petRoom.hidden)return;actor.classList.add(a[3]==='play'?'playing':'eating');status.textContent=a[3]==='play'?'신나게 놀아요!':'냠냠! 맛있게 먹어요.';petMotion=setTimeout(function(){if(petKid!==k||petRoom.hidden)return;bowl.classList.remove('full');actor.classList.remove('eating','playing');renderPetRoom();toast('행복해졌어요! +'+a[2]+' XP');},2200);},Math.max(1200,travelMs));},st.total<a[1]);});
   var tabs=document.createElement('div');tabs.className='pet-tabs';petContent.appendChild(tabs);[['room','동물 방'],['shop','가구 상점'],['owned','내 가구']].forEach(function(t){var b=petButton(tabs,t[1],function(){if(screenLocked||petBusy)return;petTab=t[0];petDecor=false;selectedFurniture=null;renderPetRoom();});b.setAttribute('aria-pressed',String(petTab===t[0]));});if(petTab!=='room'){var grid=document.createElement('div');grid.className='pet-shop-grid';petContent.appendChild(grid);petText('p','배치 '+p.placed.length+' / 8 · 구매한 가구는 다시 보관할 수 있어요.',grid).className='pet-shop-note';
   furniture.filter(function(item){return petTab==='shop'||p.owned.indexOf(item.id)>=0;}).forEach(function(item){var tile=document.createElement('div');tile.className='pet-shop-tile';grid.appendChild(tile);petArt(tile,item);petText('strong',item.name,tile);var owned=p.owned.indexOf(item.id)>=0,placed=p.placed.indexOf(item.id)>=0;petButton(tile,owned?(placed?'보관하기':'배치하기'):item.price+'P 구매',function(){var now=kidState(k).pet;var already=now.owned.indexOf(item.id)>=0;if(already&&now.placed.indexOf(item.id)<0&&now.placed.length>=8){toast('가구를 하나 보관한 뒤 배치해 주세요.');return;}if(petCommit(k,already?0:item.price,function(state){var pp=state.pet;if(pp.owned.indexOf(item.id)<0){pp.owned.push(item.id);if(pp.placed.length<8)pp.placed.push(item.id);}else{var i=pp.placed.indexOf(item.id);if(i>=0)pp.placed.splice(i,1);else if(pp.placed.length<8)pp.placed.push(item.id);}}))renderPetRoom();},!owned&&st.total<item.price);});if(petTab==='owned'&&!p.owned.length)petText('p','아직 구매한 가구가 없어요.',grid);}petContent.insertBefore(tabs,stage);petContent.insertBefore(decorBar,info);petContent.classList.toggle('pet-shopping',petTab!=='room');if(petDecor){info.hidden=true;naming.hidden=true;status.hidden=true;actions.hidden=true;}if(petTab!=='room'){stage.hidden=true;decorBar.hidden=true;info.hidden=true;naming.hidden=true;status.hidden=true;actions.hidden=true;tabs.querySelectorAll('button').forEach(function(b){b.disabled=false;});}else{petTimer=setInterval(petWander,11500);}}
-  function openPetRoom(k){if(screenLocked)return;petKid=k;petTab='room';petDecor=false;selectedFurniture=null;petRoom.hidden=false;renderPetRoom();}
+  var petHomeParent=petRoom.parentNode,petHomeNext=petRoom.nextSibling;
+  function setPetInline(on){if(on){boardEl.appendChild(petRoom);petRoom.classList.add('pet-inline');petRoom.setAttribute('role','region');petRoom.removeAttribute('aria-modal');}else{petRoom.classList.remove('pet-inline');petHomeParent.insertBefore(petRoom,petHomeNext);petRoom.setAttribute('role','dialog');petRoom.setAttribute('aria-modal','true');}document.getElementById('pet-close').textContent=on?'⛶':'✕';document.getElementById('pet-close').setAttribute('aria-label',on?'동물 방 전체 화면':'닫기');}
+  function syncPetBoard(v){stopPetMotion();petDecor=false;selectedFurniture=null;petTab='room';if(v==='hong'||v==='seul'){setPetInline(true);petKid=v;petRoom.hidden=false;renderPetRoom();}else{petRoom.hidden=true;petKid=null;setPetInline(false);}}
+  function openPetRoom(k){if(screenLocked)return;setPetInline(false);petKid=k;petTab='room';petDecor=false;selectedFurniture=null;petRoom.hidden=false;renderPetRoom();}
   ['hong','seul'].forEach(function(k){var kid=document.querySelector('.kid[data-kid="'+k+'"]');if(!kid)return;var head=kid.querySelector('.kid-id');if(!head)return;var btn=document.createElement('button');btn.type='button';btn.className='pet-entry';btn.textContent='동물 키우기';btn.addEventListener('click',function(){openPetRoom(k);});head.appendChild(btn);});
-  document.getElementById('pet-close').addEventListener('click',closePetRoom);petRoom.addEventListener('click',function(e){if(e.target===petRoom)closePetRoom();});
+  document.getElementById('pet-close').addEventListener('click',function(){if(screenLocked)return;if(petRoom.classList.contains('pet-inline')){setPetInline(false);}else closePetRoom();});petRoom.addEventListener('click',function(e){if(e.target===petRoom)closePetRoom();});
+  syncPetBoard(currentView);
   /* ---------- 시작 ---------- */
   paintCountdown();
   setInterval(function(){ paintCountdown(); checkAlarms(); pomoTick(); }, 1000);
