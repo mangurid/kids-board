@@ -1445,10 +1445,10 @@ body.theme-diary .side-mini{background:#f8eee1;color:#705047;border:1px solid #b
 #pet-room.pet-inline.sheet{position:relative;inset:auto;z-index:auto;min-width:0;min-height:0;display:flex;align-self:stretch;border-radius:20px;border:2px solid #dfcbb4;background:#f9efdf;overflow:hidden}
 #pet-room.pet-inline .pet-room-card{position:relative;width:100%;height:100%;max-height:100%;padding:10px;overflow:auto;border-radius:18px}
 #pet-room.pet-inline #pet-room-title{font-size:clamp(15px,1.5vw,23px);margin:0 0 4px}
-#pet-room.pet-inline #pet-content{gap:3px}
+#pet-room.pet-inline #pet-content{gap:6px;width:100%;min-width:0;max-width:none;margin:0;align-self:stretch}
 #pet-room.pet-inline .sheet-close{top:6px;right:7px;min-height:32px;min-width:32px}
-#pet-room.pet-inline .pet-diorama{height:clamp(160px,29vh,370px)}
-#pet-room.pet-inline .pet-diorama.decorating{height:clamp(150px,26vh,340px)}
+#pet-room.pet-inline .pet-diorama{width:100%;height:clamp(280px,55vh,720px);flex-shrink:0}
+#pet-room.pet-inline .pet-diorama.decorating{height:clamp(240px,43vh,600px)}
 #pet-room.pet-inline .pet-tabs{margin:2px 0 4px}
 #pet-room.pet-inline .pet-tabs .pet-action{min-height:30px;font-size:12px;padding:4px;flex:1 1 25%}
 #pet-room.pet-inline .pet-actions .pet-action{min-height:30px;font-size:11px;padding:5px;flex:1 1 42%}
@@ -1457,6 +1457,14 @@ body.theme-diary .side-mini{background:#f8eee1;color:#705047;border:1px solid #b
 #pet-room.pet-inline .pet-level{padding-top:3px;font-size:12px}
 #pet-room.pet-inline .pet-status{font-size:11px}
 @media(min-width:760px){.board[data-view="hong"],.board[data-view="seul"]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#pet-room.pet-inline .pet-room-card{display:flex;flex-direction:column;align-items:stretch;min-width:0}
+#pet-room.pet-inline .pet-actor[data-growth="0"]{width:9%;max-width:90px}
+#pet-room.pet-inline .pet-actor[data-growth="1"]{width:12%;max-width:120px}
+#pet-room.pet-inline .pet-actor[data-growth="2"]{width:15%;max-width:150px}
+#pet-room.pet-inline .pet-actor[data-growth="3"]{width:18%;max-width:180px}
+#pet-room.pet-inline .pet-tabs .pet-action,#pet-room.pet-inline .pet-actions .pet-action{min-height:36px;font-size:clamp(12px,1vw,16px)}
+#pet-room.pet-inline .pet-bowl{width:7%;height:clamp(12px,2vh,24px)}
 @media(max-width:759px){.board[data-view="hong"],.board[data-view="seul"]{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto}.board[data-view="hong"] #pet-room,.board[data-view="seul"] #pet-room{min-height:380px}#pet-room.pet-inline .pet-diorama{height:260px}}
 </style>
 </head>
