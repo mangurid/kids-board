@@ -2077,7 +2077,7 @@ body.theme-diary .side-mini{background:#f8eee1;color:#705047;border:1px solid #b
       <div class="ka-top">
         <span class="who">🐶 홍박사</span>
         <button class="q-btn" type="button" data-help="help-kids" aria-controls="help-kids" aria-expanded="false" aria-label="설명 보기" title="설명 보기">?</button>
-        <button class="mini btn-danger" type="button" data-reset="total" data-kid="hong">누적 리셋</button>
+        <button class="mini btn-danger" type="button" data-reset="total" data-kid="hong">기록 전체 초기화</button>
       </div>
       <div class="ka-pts">
         <button class="mini" type="button" data-pts="10" data-kid="hong">+10P</button>
@@ -2091,7 +2091,7 @@ body.theme-diary .side-mini{background:#f8eee1;color:#705047;border:1px solid #b
       <div class="ka-top">
         <span class="who">🦊 슬</span>
         <button class="q-btn" type="button" data-help="help-kids" aria-controls="help-kids" aria-expanded="false" aria-label="설명 보기" title="설명 보기">?</button>
-        <button class="mini btn-danger" type="button" data-reset="total" data-kid="seul">누적 리셋</button>
+        <button class="mini btn-danger" type="button" data-reset="total" data-kid="seul">기록 전체 초기화</button>
       </div>
       <div class="ka-pts">
         <button class="mini" type="button" data-pts="10" data-kid="seul">+10P</button>
@@ -2101,7 +2101,7 @@ body.theme-diary .side-mini{background:#f8eee1;color:#705047;border:1px solid #b
         <button class="mini" type="button" data-pts="-50" data-kid="seul">-50P</button>
       </div>
     </div>
-    <p class="note help" id="help-kids" hidden>칭찬·벌칙은 여기서 바로 조정해요 · 오늘 체크는 보드에서 하나씩 다시 눌러 취소하면 돼요 · 누적 리셋은 부모님 확인(구구단) 뒤에만 되고, 오른쪽 위 누적 숫자와 상점 잔액이 함께 바뀝니다.</p>
+    <p class="note help" id="help-kids" hidden>칭찬·벌칙은 여기서 바로 조정해요 · 오늘 체크는 보드에서 하나씩 다시 눌러 취소하면 돼요 · 기록 전체 초기화는 선택한 아이의 포인트·할 일·신비한 카드·쿠폰·독서장·주간 기록을 지웁니다. 동물과 가구는 유지해요.</p>
 
     <div class="sheet-row">
       <span class="who">🔔 정시 알람</span>
@@ -3657,21 +3657,24 @@ body.theme-diary .side-mini{background:#f8eee1;color:#705047;border:1px solid #b
   }
 
   function doReset(kid, kind){
-    var st = states[kid];
-    if(!st) return;
-    if(kind === 'today'){
-      var tp = todayPoints(st);
-      st.morning = {}; st.evening = {}; st.bonus = {}; st.gift = 0;
-      st.total = Math.max(0, (st.total || 0) - tp);
-    } else {
-      st.morning = {}; st.evening = {}; st.bonus = {}; st.gift = 0;
-      st.total = 0;
+    var st=states[kid];if(!st)return false;
+    if(kind==='today'){
+      var tp=todayPoints(st);st.morning={};st.evening={};st.bonus={};st.gift=0;st.total=Math.max(0,(st.total||0)-tp);st.date=TODAY;save(kid,st);
+    }else{
+      var next=JSON.parse(JSON.stringify(st));next.morning={};next.evening={};next.bonus={};next.gift=0;next.total=0;next.date=TODAY;
+      var nextCoupons=coupons.filter(function(c){return c.kid!==kid;});
+      var nextUndo=couponUndo.filter(function(a){return !a||!a.coupon||a.coupon.kid!==kid;});
+      var nextMystery={};Object.keys(mysteryLog).forEach(function(key){var v=mysteryLog[key];if(v&&v.kid!==kid)nextMystery[key]=v;});
+      var nextHist=JSON.parse(JSON.stringify(hist));nextHist[kid]={};
+      var entries=[[KEYS[kid],JSON.stringify(next)],[SHOP_KEY,JSON.stringify(nextCoupons)],[COUPON_UNDO_KEY,JSON.stringify(nextUndo)],[MYSTERY_KEY,JSON.stringify(nextMystery)],[READING_KEYS[kid],'[]'],[HIST_KEY,JSON.stringify(nextHist)]];
+      var previous=[];try{entries.forEach(function(e){previous.push([e[0],localStorage.getItem(e[0])]);});entries.forEach(function(e){localStorage.setItem(e[0],e[1]);});}catch(e){previous.forEach(function(p){try{if(p[1]===null)localStorage.removeItem(p[0]);else localStorage.setItem(p[0],p[1]);}catch(err){}});toast('저장 오류로 초기화를 완료하지 못했어요.');return false;}
+      states[kid]=next;coupons=nextCoupons;couponUndo=nextUndo;mysteryLog=nextMystery;reading[kid]=[];hist=nextHist;
+      if(pendingReadingKid===kid)pendingReadingKid=null;
+      if(activeMystery&&activeMystery.kid===kid){activeMystery=null;var el=mysteryEls();if(el.modal)el.modal.hidden=true;}
+      if(readingAddKid===kid)closeReadingAdd();if(readingKid===kid)closeReadingSheet();
+      cloudTouch();
     }
-    st.date = TODAY;
-    save(kid, st);
-    prevDone[kid] = 0;
-    paintAll();
-    paintShop();
+    prevDone[kid]=0;paintAll();paintShop();renderAllViews();return true;
   }
 
   if(gearBtn) gearBtn.addEventListener('click', function(){
@@ -3740,7 +3743,7 @@ body.theme-diary .side-mini{background:#f8eee1;color:#705047;border:1px solid #b
         toast('↺ ' + kidName(key) + ' 오늘 체크를 지웠어요');
       } else {
         askLock({ type: 'reset', kid: key },
-                kidName(key) + ' 누적 포인트를 0으로 되돌립니다. 계산한 답을 넣어 주세요.');
+                kidName(key) + '의 포인트, 할 일, 신비한 카드, 쿠폰, 독서장, 주간 기록을 모두 지웁니다. 동물과 가구는 유지합니다. 계산한 답을 넣어 주세요.');
       }
     });
   });
@@ -3765,8 +3768,7 @@ body.theme-diary .side-mini{background:#f8eee1;color:#705047;border:1px solid #b
       } else if(job.type === 'restore'){
         if(backupFileInput){ try{ backupFileInput.click(); }catch(e){} }
       } else {
-        doReset(job.kid, 'total');
-        toast('🧹 ' + kidName(job.kid) + ' 누적 포인트를 0으로 되돌렸어요');
+        if(window.confirm(kidName(job.kid)+'의 기록을 모두 초기화할까요? 삭제한 기록은 백업 없이는 복구할 수 없어요.')){if(doReset(job.kid,'total'))toast(kidName(job.kid)+'의 기록을 초기화했어요.');}
       }
     } else {
       if(lockErr) lockErr.textContent = '정답이 아니에요. 다시 계산해 보세요!';
