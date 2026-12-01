@@ -1117,7 +1117,7 @@ body.evening[data-theme]:not([data-theme="classic"]) .tabs,body.evening[data-the
 .pomo-big-viz{cursor:pointer}
 .pomo-big-toggle{display:none!important}
 #hoochu-theme{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:white;color:#333;max-width:100%}
-</style> 
+.pet-avatar-btn{appearance:none;background:none;border:0;padding:0;cursor:pointer;flex:none;border-radius:50%}.pet-avatar-btn:focus-visible,.kid-points:focus-visible{outline:3px solid #b9a16a}.kid-points{cursor:pointer}.pet-layout{display:grid;gap:12px;text-align:center}.pet-layout img{width:120px;height:120px;object-fit:cover;border-radius:50%;margin:auto}.pet-meter{display:flex;align-items:center;gap:12px;justify-content:space-between}.pet-meter progress{width:50%;accent-color:#83a98a}.pet-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pet-buy{font:inherit;border:1px solid #ded6ca;background:#fffaf0;color:#403a32;padding:12px;border-radius:10px;cursor:pointer}.pet-buy:disabled{opacity:.55;cursor:default}#ledger-items{padding-left:1.2em;line-height:2}#pet-modal .sheet-card,#ledger-modal .sheet-card{max-height:90vh;overflow:auto}</style> 
 </head>
 <body class="morning">
 <div class="app">
@@ -1457,6 +1457,8 @@ body.evening[data-theme]:not([data-theme="classic"]) .tabs,body.evening[data-the
   </div>
 </div>
 
+<div class="sheet" id="pet-modal" role="dialog" aria-modal="true" aria-labelledby="pet-title" hidden><div class="sheet-card"><button class="mini sheet-close" type="button" aria-label="닫기">✕</button><h2 id="pet-title">내 동물</h2><div class="pet-layout"><img id="pet-avatar" alt="내 동물" hidden><strong id="pet-balance"></strong><div id="pet-meters"></div><p id="pet-owned"></p><div class="pet-items" id="pet-items"></div><p class="note">돌보지 않아도 동물이 아프거나 사라지지 않아요.</p></div></div></div>
+<div class="sheet" id="ledger-modal" role="dialog" aria-modal="true" aria-labelledby="ledger-title" hidden><div class="sheet-card"><button class="mini sheet-close" type="button" aria-label="닫기">✕</button><h2 id="ledger-title">포인트 통장</h2><strong id="ledger-balance"></strong><p class="note">이 기기에서 변경된 포인트 기록 (업데이트 이후)</p><ul id="ledger-items"></ul></div></div>
 <div class="sheet" id="settings" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
   <div class="sheet-card">
     <button class="mini sheet-close" type="button" id="settings-close" aria-label="닫기">✕</button>
@@ -2214,17 +2216,17 @@ body.evening[data-theme]:not([data-theme="classic"]) .tabs,body.evening[data-the
       if(!v || typeof v !== 'object') v = {};
       var total = (typeof v.total === 'number' && v.total > 0) ? Math.floor(v.total) : 0;
       if(v.date !== TODAY){
-        return cleanState({ date: TODAY, total: total, morning: {}, evening: {}, bonus: {}, gift: 0 });
+        return cleanState({ date: TODAY, total: total, morning: {}, evening: {}, bonus: {}, gift: 0, pet: normalizePet(v.pet) });
       }
       return cleanState({ date: v.date, total: total, morning: v.morning || {}, evening: v.evening || {},
-                          bonus: normBonus(v.bonus),
+                          bonus: normBonus(v.bonus), pet: normalizePet(v.pet),
                           gift: (typeof v.gift === 'number' && v.gift > 0) ? Math.floor(v.gift) : 0 });
     }catch(e){
       return { date: TODAY, total: 0, morning: {}, evening: {}, bonus: {}, gift: 0 };
     }
   }
   function save(kid, st){
-    try{ localStorage.setItem(KEYS[kid], JSON.stringify(st)); }catch(e){}
+    try{ var prior = JSON.parse(localStorage.getItem(KEYS[kid]) || 'null'); if(prior && typeof prior.total==='number' && prior.total!==st.total) recordPoint(kid,st.total-prior.total,st.total); localStorage.setItem(KEYS[kid], JSON.stringify(st)); }catch(e){}
     cloudTouch();                      /* 패드·TV 동기화 (꺼져 있으면 아무 일도 없음) */
   }
 
@@ -2398,6 +2400,7 @@ body.evening[data-theme]:not([data-theme="classic"]) .tabs,body.evening[data-the
     document.querySelectorAll('.kid').forEach(paintKid);
     paintEveBanner();
     paintPlan();
+    if(petKid && petModal && !petModal.hidden) paintPet();
   }
 
   function bump(kid){
@@ -4677,6 +4680,63 @@ body.evening[data-theme]:not([data-theme="classic"]) .tabs,body.evening[data-the
   var themeValue='diary'; try{themeValue=localStorage.getItem('hoochu-theme-v2')||'diary';}catch(e){}
   setBoardTheme(themeValue);
   if(themeSelect) themeSelect.addEventListener('change',function(){if(screenLocked)return;setBoardTheme(themeSelect.value);try{localStorage.setItem('hoochu-theme-v2',themeSelect.value);}catch(e){}});
+  /* Pet care: optional purchases, no decay or penalties. */
+  var petKid = null;
+  var petItems = [
+    ['food','🍚','밥 주기',30,0,25],['snack','🍪','간식 주기',50,0,40],
+    ['play','🎾','놀아주기',40,1,30],['wash','🫧','씻겨주기',40,2,35],
+    ['bed','🛏️','포근한 침대',100,3,0],['toy','🧸','장난감',80,3,0],
+    ['hat','🎀','귀여운 모자·리본',120,3,0],['house','🏡','작은 집',200,3,0]
+  ];
+  function normalizePet(p){
+    var out={v:[70,70,70],items:[]};
+    if(p&&Array.isArray(p.v)) for(var i=0;i<3;i++){var n=Number(p.v[i]);if(isFinite(n))out.v[i]=Math.max(0,Math.min(100,Math.floor(n)));}
+    if(p&&Array.isArray(p.items)) ['bed','toy','hat','house'].forEach(function(k){if(p.items.indexOf(k)>=0)out.items.push(k);});
+    return out;
+  }
+  function recordPoint(k,delta,total){
+    try{var key='hoochu-ledger-'+k+'-v1', a=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(a))a=[];a.push({at:dateKey(kstNow())+' '+hhmmShort(kstNow()),delta:delta,total:total});localStorage.setItem(key,JSON.stringify(a.slice(-150)));}catch(e){}
+  }
+  var petModal=document.getElementById('pet-modal');
+  var ledgerModal=document.getElementById('ledger-modal');
+  function openPet(k){if(screenLocked)return;petKid=k;paintPet();petModal.hidden=false;}
+  function paintPet(){
+    if(!petKid||!states[petKid])return;
+    var st=states[petKid], p=normalizePet(st.pet);
+    document.getElementById('pet-title').textContent=kidName(petKid)+'의 '+(petKid==='hong'?'강아지':'여우');
+    document.getElementById('pet-balance').textContent=st.total+'P';
+    var avatar=document.getElementById('pet-avatar'), original=document.querySelector('.kid[data-kid="'+petKid+'"] .kid-avatar');
+    if(original&&original.getAttribute('src')){avatar.src=original.getAttribute('src');avatar.hidden=false;}else{avatar.hidden=true;}
+    document.getElementById('pet-owned').textContent=p.items.length?'보유 아이템: '+petItems.filter(function(x){return p.items.indexOf(x[0])>=0;}).map(function(x){return x[1]+' '+x[2];}).join(' · '):'아직 구매한 꾸미기 아이템이 없어요.';
+    var meters=document.getElementById('pet-meters');meters.textContent='';
+    ['배부름','기분','청결'].forEach(function(n,i){var row=document.createElement('div');row.className='pet-meter';var label=document.createElement('span');label.textContent=n+' '+p.v[i]+'%';var bar=document.createElement('progress');bar.max=100;bar.value=p.v[i];row.appendChild(label);row.appendChild(bar);meters.appendChild(row);});
+    var list=document.getElementById('pet-items');list.textContent='';
+    petItems.forEach(function(x){var b=document.createElement('button');b.type='button';b.className='pet-buy';var owned=x[4]===3&&p.items.indexOf(x[0])>=0;var full=x[4]<3&&p.v[x[4]]>=100;b.textContent=x[1]+' '+x[2]+' · '+(owned?'보유 중':full?'충분해요':x[3]+'P');b.disabled=owned||full||st.total<x[3];b.addEventListener('click',function(){buyPet(x);});list.appendChild(b);});
+  }
+  function buyPet(x){
+    if(screenLocked||!petKid)return;
+    var st=kidState(petKid),p=normalizePet(st.pet),cost=x[3],kind=x[4];
+    if(st.total<cost|| (kind===3&&p.items.indexOf(x[0])>=0)||(kind<3&&p.v[kind]>=100))return;
+    if(!window.confirm(x[1]+' '+x[2]+' · '+cost+'P 사용할까요?'))return;
+    if(kind===3)p.items.push(x[0]);else p.v[kind]=Math.min(100,p.v[kind]+x[5]);
+    st.pet=p;st.total-=cost;save(petKid,st);paintAll();paintShop();paintPet();toast('동물에게 선물을 주었어요!');
+  }
+  function openLedger(k){
+    if(screenLocked)return;var st=kidState(k),a=[];try{a=JSON.parse(localStorage.getItem('hoochu-ledger-'+k+'-v1')||'[]');}catch(e){}
+    document.getElementById('ledger-title').textContent=kidName(k)+'의 포인트 통장';
+    document.getElementById('ledger-balance').textContent='누적 '+st.total+'P · 오늘 획득 '+todayPoints(st)+'P';
+    var list=document.getElementById('ledger-items');list.textContent='';
+    (Array.isArray(a)?a:[]).slice().reverse().forEach(function(x){var li=document.createElement('li');li.textContent=x.at+'  '+(x.delta>0?'+':'')+x.delta+'P  · 잔액 '+x.total+'P';list.appendChild(li);});
+    if(!list.children.length){var li=document.createElement('li');li.textContent='이 기기의 새 적립·사용 내역이 여기에 표시돼요.';list.appendChild(li);}
+    ledgerModal.hidden=false;
+  }
+  ['hong','seul'].forEach(function(k){
+    var panel=document.querySelector('.kid[data-kid="'+k+'"]');if(!panel)return;
+    var avatar=panel.querySelector('.kid-avatar');if(avatar){var button=document.createElement('button');button.type='button';button.className='pet-avatar-btn';button.setAttribute('aria-label',kidName(k)+' 동물 키우기');button.title='내 동물 키우기';avatar.parentNode.insertBefore(button,avatar);button.appendChild(avatar);button.addEventListener('click',function(){openPet(k);});}
+    var points=panel.querySelector('.kid-points');if(points){points.setAttribute('role','button');points.setAttribute('tabindex','0');points.setAttribute('aria-label','포인트 통장');points.title='포인트 통장';points.addEventListener('click',function(){openLedger(k);});points.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openLedger(k);}});}
+  });
+  [petModal,ledgerModal].forEach(function(m){m.querySelector('.sheet-close').addEventListener('click',function(){m.hidden=true;});m.addEventListener('click',function(e){if(e.target===m)m.hidden=true;});});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){petModal.hidden=true;ledgerModal.hidden=true;}});
   /* ---------- 시작 ---------- */
   paintCountdown();
   setInterval(function(){ paintCountdown(); checkAlarms(); pomoTick(); }, 1000);
