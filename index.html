@@ -1117,7 +1117,7 @@ body.evening[data-theme]:not([data-theme="classic"]) .tabs,body.evening[data-the
 .pomo-big-viz{cursor:pointer}
 .pomo-big-toggle{display:none!important}
 #hoochu-theme{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:white;color:#333;max-width:100%}
-.pet-avatar-btn{appearance:none;background:none;border:0;padding:0;cursor:pointer;flex:none;border-radius:50%}.pet-avatar-btn:focus-visible,.kid-points:focus-visible{outline:3px solid #b9a16a}.kid-points{cursor:pointer}.pet-layout{display:grid;gap:12px;text-align:center}.pet-layout img{width:120px;height:120px;object-fit:cover;border-radius:50%;margin:auto}.pet-meter{display:flex;align-items:center;gap:12px;justify-content:space-between}.pet-meter progress{width:50%;accent-color:#83a98a}.pet-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pet-buy{font:inherit;border:1px solid #ded6ca;background:#fffaf0;color:#403a32;padding:12px;border-radius:10px;cursor:pointer}.pet-buy:disabled{opacity:.55;cursor:default}#ledger-items{padding-left:1.2em;line-height:2}#pet-modal .sheet-card,#ledger-modal .sheet-card{max-height:90vh;overflow:auto}</style> 
+.pet-avatar-btn{appearance:none;background:none;border:0;padding:0;cursor:pointer;flex:none;border-radius:50%}.pet-avatar-btn:focus-visible,.kid-points:focus-visible{outline:3px solid #b9a16a}.kid-points{cursor:pointer}.pet-layout{display:grid;gap:12px;text-align:center}.pet-layout img{width:120px;height:120px;object-fit:cover;border-radius:50%;margin:auto}.pet-meter{display:flex;align-items:center;gap:12px;justify-content:space-between}.pet-meter progress{width:50%;accent-color:#83a98a}.pet-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pet-buy{font:inherit;border:1px solid #ded6ca;background:#fffaf0;color:#403a32;padding:12px;border-radius:10px;cursor:pointer}.pet-buy:disabled{opacity:.55;cursor:default}#ledger-items{padding-left:1.2em;line-height:2}#pet-modal .sheet-card,#ledger-modal .sheet-card{max-height:90vh;overflow:auto}#settings .parent-group{border:1px solid var(--line);border-radius:12px;background:#fff;margin:8px 0;padding:0 12px;color:#333}#settings .parent-group summary{cursor:pointer;font-weight:800;padding:13px 0;list-style-position:inside}#settings .parent-group[open] summary{border-bottom:1px solid #eee;margin-bottom:8px}#settings .parent-group .sheet-row{margin:6px 0}#settings .parent-group:not([open]){box-shadow:none}body[data-theme]:not([data-theme="classic"]) .kid[data-personal-theme="forest"]{background:#e2ecd9}body[data-theme]:not([data-theme="classic"]) .kid[data-personal-theme="pixel"]{background:#e3dff0;border-radius:4px}body[data-theme]:not([data-theme="classic"]) .kid[data-personal-theme="soft"]{background:#fff1d9}body[data-theme]:not([data-theme="classic"]) .kid[data-personal-theme="space"]{background:#d9ddec}body[data-theme]:not([data-theme="classic"]) .kid[data-personal-theme="garden"]{background:#f0e2f3}</style> 
 </head>
 <body class="morning">
 <div class="app">
@@ -1463,9 +1463,9 @@ body.evening[data-theme]:not([data-theme="classic"]) .tabs,body.evening[data-the
   <div class="sheet-card">
     <button class="mini sheet-close" type="button" id="settings-close" aria-label="닫기">✕</button>
     <h2 id="settings-title">⚙️ 관리 · 부모님용</h2>
-<div class="sheet-row"><label for="hoochu-theme">화면 디자인</label><select id="hoochu-theme" aria-label="화면 디자인"><option value="diary">포근한 다이어리</option><option value="forest">작은 숲속 마을</option><option value="pixel">픽셀 월드</option><option value="soft">말랑말랑 키즈</option><option value="space">우주 탐험</option><option value="garden">마법의 정원</option><option value="classic">기존 디자인</option></select></div>
+<details class="parent-group"><summary>화면 디자인 및 이름</summary><div class="sheet-row"><label for="hoochu-theme">화면 디자인</label><select id="hoochu-theme" aria-label="화면 디자인"><option value="diary">포근한 다이어리</option><option value="forest">작은 숲속 마을</option><option value="pixel">픽셀 월드</option><option value="soft">말랑말랑 키즈</option><option value="space">우주 탐험</option><option value="garden">마법의 정원</option><option value="classic">기존 디자인</option></select></div>
 
-    <div class="sheet-row title-row">
+    <div class="sheet-row"><label for="theme-hong">홍박사 테마</label><select id="theme-hong"><option value="">전체 테마 따르기</option><option value="diary">포근한 다이어리</option><option value="forest">작은 숲속 마을</option><option value="pixel">픽셀 월드</option><option value="soft">말랑말랑 키즈</option><option value="space">우주 탐험</option><option value="garden">마법의 정원</option></select></div><div class="sheet-row"><label for="theme-seul">슬이 테마</label><select id="theme-seul"><option value="">전체 테마 따르기</option><option value="diary">포근한 다이어리</option><option value="forest">작은 숲속 마을</option><option value="pixel">픽셀 월드</option><option value="soft">말랑말랑 키즈</option><option value="space">우주 탐험</option><option value="garden">마법의 정원</option></select></div><div class="sheet-row title-row">
       <span class="who">✏️ 알림판 이름</span>
       <input id="title-input" type="text" maxlength="20" autocomplete="off" aria-label="알림판 이름" placeholder="후추 알림판">
       <button class="mini" type="button" id="title-save">저장</button>
@@ -1473,7 +1473,8 @@ body.evening[data-theme]:not([data-theme="classic"]) .tabs,body.evening[data-the
     </div>
     <p class="note help" id="help-title" hidden>위쪽 큰 제목과 브라우저 탭 이름이 함께 바뀌어요 · 비우면 ‘후추 알림판’</p>
 
-    <div class="sheet-row kid-admin">
+    </details>
+<details class="parent-group"><summary>아이별 포인트 관리</summary><div class="sheet-row kid-admin">
       <div class="ka-top">
         <span class="who">🐶 홍박사</span>
         <button class="q-btn" type="button" data-help="help-kids" aria-controls="help-kids" aria-expanded="false" aria-label="설명 보기" title="설명 보기">?</button>
@@ -1503,14 +1504,16 @@ body.evening[data-theme]:not([data-theme="classic"]) .tabs,body.evening[data-the
     </div>
     <p class="note help" id="help-kids" hidden>칭찬·벌칙은 여기서 바로 조정해요 · 오늘 체크는 보드에서 하나씩 다시 눌러 취소하면 돼요 · 누적 리셋은 부모님 확인(구구단) 뒤에만 되고, 오른쪽 위 누적 숫자와 상점 잔액이 함께 바뀝니다.</p>
 
-    <div class="sheet-row">
+    </details>
+<details class="parent-group"><summary>정시 알람</summary><div class="sheet-row">
       <span class="who">🔔 정시 알람</span>
       <button class="mini" type="button" data-alarm-test>🔔 알람 소리 테스트</button>
       <button class="q-btn" type="button" data-help="help-alarm" aria-controls="help-alarm" aria-expanded="false" aria-label="설명 보기" title="설명 보기">?</button>
     </div>
     <p class="note help" id="help-alarm" hidden>🔔 07:50 · 20:00 · 20:20 · 21:00 · 21:20 · 21:30 에 띵동 하고 알려줘요. 소리가 꺼져 있거나 화면을 한 번 터치하기 전이면 배너만 15초 떠요.</p>
 
-    <div class="sheet-row pts-goal">
+    </details>
+<details class="parent-group"><summary>미션 배점 및 주간 목표</summary><div class="sheet-row pts-goal">
       <span class="who">🎯 주간 목표 포인트</span>
       <input id="points-goal" type="text" inputmode="numeric" maxlength="5" autocomplete="off" aria-label="주간 최대 목표 포인트" placeholder="2500">
       <i>P</i>
@@ -1545,7 +1548,8 @@ body.evening[data-theme]:not([data-theme="classic"]) .tabs,body.evening[data-the
       <label class="pts-cell"><span class="who">🎉 저녁 완주 보너스</span><input id="pt-evebonus" data-pt-key="eveBonus" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="저녁 완주 보너스 포인트"><i>P</i></label>
     </div>
 
-    <div class="sheet-row">
+    </details>
+<details class="parent-group"><summary>TV · 태블릿 연결</summary><div class="sheet-row">
       <span class="who">🔄 패드 · TV 동기화</span>
       <button class="q-btn" type="button" data-help="help-sync" aria-controls="help-sync" aria-expanded="false" aria-label="설명 보기" title="설명 보기">?</button>
     </div>
@@ -1557,7 +1561,8 @@ body.evening[data-theme]:not([data-theme="classic"]) .tabs,body.evening[data-the
     </div>
     <p class="note help" id="help-sync" hidden>패드에서 체크한 것이 TV 새로고침(또는 10초마다)에 따라 나타나요 · 방 코드를 비우고 저장하면 동기화를 꺼요 · 이름·전화번호 같은 개인정보는 올리지 않고, 연결이 안 되면 이 기기 기록(localStorage)만으로 그대로 동작해요.</p>
 
-    <div class="sheet-row">
+    </details>
+<details class="parent-group"><summary>백업 및 복원</summary><div class="sheet-row">
       <span class="who">💾 백업 · 되살리기</span>
       <button class="mini" type="button" id="backup-save">💾 백업 파일</button>
       <button class="mini" type="button" id="backup-load">📂 되살리기</button>
@@ -1566,7 +1571,8 @@ body.evening[data-theme]:not([data-theme="classic"]) .tabs,body.evening[data-the
     </div>
     <p class="note help" id="help-backup" hidden>포인트·쿠폰·신비한 카드·📖 독서장·배점까지 한 파일에 담아요 · 되살리기는 부모님 확인 뒤에 파일을 골라요.</p>
 
-    <div class="lock" id="lock-box" hidden>
+    </details>
+<div class="lock" id="lock-box" hidden>
       <p class="q" id="lock-q">부모님 확인: 8 × 7 = ?</p>
       <p class="note" id="lock-note">누적 포인트를 0으로 되돌립니다. 계산한 답을 넣어 주세요.</p>
       <input id="lock-input" type="text" inputmode="numeric" autocomplete="off" aria-label="부모님 확인 답">
@@ -4680,6 +4686,7 @@ body.evening[data-theme]:not([data-theme="classic"]) .tabs,body.evening[data-the
   var themeValue='diary'; try{themeValue=localStorage.getItem('hoochu-theme-v2')||'diary';}catch(e){}
   setBoardTheme(themeValue);
   if(themeSelect) themeSelect.addEventListener('change',function(){if(screenLocked)return;setBoardTheme(themeSelect.value);try{localStorage.setItem('hoochu-theme-v2',themeSelect.value);}catch(e){}});
+  ['hong','seul'].forEach(function(k){var input=document.getElementById('theme-'+k), panel=document.querySelector('.kid[data-kid="'+k+'"]'), key='hoochu-theme-'+k+'-v2'; if(!input||!panel)return;function apply(v){input.value=v;panel.setAttribute('data-personal-theme',v);}try{apply(localStorage.getItem(key)||'');}catch(e){apply('');}input.addEventListener('change',function(){if(screenLocked)return;apply(input.value);try{localStorage.setItem(key,input.value);}catch(e){}});});
   /* Pet care: optional purchases, no decay or penalties. */
   var petKid = null;
   var petItems = [
