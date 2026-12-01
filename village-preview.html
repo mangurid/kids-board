@@ -1330,6 +1330,20 @@ body.theme-diary .nav-btn .nv-ic{width:clamp(27px,2.8vw,45px);height:clamp(27px,
 .kid.theme-diary .pg-track{background:#e7dacc;box-shadow:inset 0 1px 2px #9d826325}
 .kid.theme-diary .pg-fill{background:linear-gradient(180deg,#ffffff30,transparent),var(--kid)}
 @media(max-width:760px){body.theme-diary .nav-btn{font-size:13px;letter-spacing:-.03em}.kid.theme-diary .rt-wrap{padding:6px}.kid.theme-diary .kid-points{padding:4px 8px}.kid.theme-diary .pt-total b{font-size:20px}.kid.theme-diary .kid-id h2{font-size:19px}}
+
+/* Fit all eight missions into the actual remaining board height, no inner scroll on wide screens. */
+@media(min-width:761px){
+.kid .rt-wrap,.kid.theme-village .rt-wrap,.kid.theme-diary .rt-wrap{container-type:size;flex:1 1 0;min-height:0;overflow:hidden;padding:clamp(4px,.55vw,9px)}
+.kid .rt-list,.kid.theme-village .rt-list{--tile-gap:clamp(4px,.5vw,9px);display:grid;grid-template-columns:repeat(3,minmax(0,min(calc((100cqw - 2 * var(--tile-gap))/3),calc((100cqh - 2 * var(--tile-gap) - 2px)/3))));grid-template-rows:repeat(3,minmax(0,1fr));gap:var(--tile-gap);height:100%;flex:1 1 0;align-content:center;align-items:center;justify-content:center;padding:0}
+.kid .rt-list>li,.kid.theme-village .rt-list>li{aspect-ratio:1;min-height:0;height:auto;max-height:100%;width:100%}
+.kid .rt,.kid.theme-village .rt{min-height:0;height:100%;padding:3px;gap:2px;overflow:hidden}
+.kid .rt .e{font-size:clamp(17px,7cqh,38px)}
+.kid .rt .l,.kid.theme-village .rt .l{font-size:clamp(10px,3.7cqh,18px);line-height:1.15}
+.kid .rt .lt,.kid.theme-village .rt .lt{font-size:clamp(8px,2.5cqh,12px)}
+.kid .rt .pts,.kid.theme-village .rt .pts{font-size:clamp(9px,3cqh,14px);padding:1px 4px}
+.kid .rt .s,.kid.theme-village .rt .s{width:clamp(12px,4.7cqh,20px);height:clamp(12px,4.7cqh,20px);top:3px;right:3px}
+}
+@media(max-width:760px){.kid .rt-wrap,.kid.theme-diary .rt-wrap{overflow:visible;flex:none}.kid .rt-list,.kid.theme-village .rt-list{height:auto;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:auto;align-content:start}.kid .rt-list>li,.kid.theme-village .rt-list>li{aspect-ratio:1;height:auto;min-height:0}}
 </style>
 </head>
 <body class="morning theme-diary" data-view="all">
