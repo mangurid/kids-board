@@ -1237,7 +1237,7 @@ body.morning .kid .pomo,body.evening .kid .pomo{background:transparent!important
 .kid .pomo-viz{flex:none}
 .kid.theme-space .pomo-chip:not(.on){color:#fff;background:#ffffff24;border-color:#ffffff30}
 .kid.theme-space .pomo-reset{color:#fff}
-</style>
+#settings.coupon-only>.sheet-card{width:min(92vw,420px);padding:26px;gap:16px;max-height:90dvh}#settings.coupon-only>.sheet-card>:not(#settings-title):not(#lock-box):not(#settings-close){display:none!important}#settings.coupon-only #settings-title{text-align:center;font-size:23px;margin:0}#settings.coupon-only #lock-box{background:transparent;border:0;padding:0;align-items:center;text-align:center;gap:12px}#settings.coupon-only #lock-note{order:-1;font-size:15px;color:var(--ink-soft);line-height:1.6}#settings.coupon-only #lock-input{width:110px;font-size:25px;padding:10px}#settings.coupon-only #lock-box .sheet-row{display:flex;justify-content:center;gap:8px;width:100%}#settings.coupon-only #lock-ok,#settings.coupon-only #lock-cancel{flex:1;padding:12px;font-size:15px}#settings.coupon-only #lock-ok{background:var(--title1);border-color:transparent;color:#fff}</style>
 </head>
 <body class="morning theme-diary" data-view="all">
 <div class="app">
@@ -3385,7 +3385,7 @@ var previewStorage=(function(){var data={};var themeKey='hoochu-village-preview-
   function openSheet(){
     if(!sheet) return;
     closeLock();
-    sheet.classList.remove('unlock-only');
+    sheet.classList.remove('unlock-only','coupon-only');
     sheetTitleNormal();
     paintTitleField();
     paintPointsEditor();
@@ -3394,7 +3394,7 @@ var previewStorage=(function(){var data={};var themeKey='hoochu-village-preview-
   function closeSheet(){
     if(!sheet) return;
     closeLock();
-    sheet.classList.remove('unlock-only');
+    sheet.classList.remove('unlock-only','coupon-only');
     sheetTitleNormal();
     closeHelps();
     sheet.hidden = true;
@@ -3475,7 +3475,7 @@ var previewStorage=(function(){var data={};var themeKey='hoochu-village-preview-
   });
   if(lockCancel) lockCancel.addEventListener('click', function(){
     /* 잠금 풀기 창에서 '취소' → 창을 닫고, 화면은 잠긴 채로 둔다 */
-    if(lockJob && lockJob.type === 'unlock') closeSheet();
+    if(lockJob && (lockJob.type === 'unlock' || lockJob.type === 'coupon' || lockJob.type === 'coupon-cancel')) closeSheet();
     else closeLock();
   });
 
@@ -4142,14 +4142,17 @@ var previewStorage=(function(){var data={};var themeKey='hoochu-village-preview-
   }
 
   /* 엄마가 실제로 사 준 뒤: 부모님 구구단 확인을 거쳐 사용 완료 */
+  function openCouponApproval(){
+    if(!sheet)return;closeLock();closeHelps();sheet.classList.add('unlock-only','coupon-only');var t=document.getElementById('settings-title');if(t){t.dataset.prev=t.textContent;t.textContent='쿠폰 확인';}sheet.hidden=false;
+  }
   function askCouponUse(id){
     if(screenLocked) return;             /* 잠긴 화면에서는 쿠폰함도 막는다 */
     var c = null;
     for(var i = 0; i < coupons.length; i++) if(coupons[i].id === id) c = coupons[i];
     if(!c || c.used) return;
-    openSheet();
+    openCouponApproval();
     askLock({ type: 'coupon', id: id },
-            '🎟️ ' + kidName(c.kid) + ' ' + c.name + ' 쿠폰을 "사용 완료"로 바꿉니다. 계산한 답을 넣어 주세요.');
+            '🎟️ ' + kidName(c.kid) + ' ' + c.name + ' 쿠폰을 확인할까요?');
   }
 
   function useCoupon(id){
@@ -4174,10 +4177,10 @@ var previewStorage=(function(){var data={};var themeKey='hoochu-village-preview-
     var c = null;
     for(var i = 0; i < coupons.length; i++) if(coupons[i].id === id) c = coupons[i];
     if(!c || c.used || !(c.cost > 0)) return;   /* 쓴 쿠폰·선물 쿠폰은 구매 취소 없음 */
-    openSheet();
+    openCouponApproval();
     askLock({ type: 'coupon-cancel', id: id },
             '↩️ ' + kidName(c.kid) + ' ' + c.name + ' 쿠폰을 취소하고 ' + c.cost +
-            'P를 ' + kidName(c.kid) + '에게 돌려줍니다. 계산한 답을 넣어 주세요.');
+            'P를 ' + kidName(c.kid) + '에게 돌려줍니다.');
   }
 
   function cancelCoupon(id){
