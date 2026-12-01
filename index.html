@@ -1097,6 +1097,26 @@
   }
   .cp .cp-cancel:active{transform:scale(.97)}
   .cp .cp-cancel:focus-visible{outline:3px solid #F2C66B;outline-offset:2px}
+ 
+body[data-theme]:not([data-theme="classic"]){--bg1:#f2e9da;--bg2:#f2e9da;--on-dark:#443d35;--on-dark-soft:#665d51;--ink:#373b3a;--ink-soft:#625e55;--line:#dcd2c4;--card:#fffdf8;--shadow:none;background:var(--bg1)}
+body[data-theme]:not([data-theme="classic"]) .kid{border:1px solid #cfc8bb;border-radius:18px;box-shadow:0 3px 0 #d6cbb955}
+body[data-theme]:not([data-theme="classic"]) .kid-hong{background:#dfebf1}
+body[data-theme]:not([data-theme="classic"]) .kid-seul{background:#f2dfdf}
+body[data-theme]:not([data-theme="classic"]) .rt{background:#fffdf8;border:1px solid #d9d6ce;border-radius:12px}
+body[data-theme]:not([data-theme="classic"]) .rt[aria-pressed="true"]{background:#dfe9dc;border-color:#a4b99e}
+body[data-theme]:not([data-theme="classic"]) .tabs,body[data-theme]:not([data-theme="classic"]) .mode{background:#fffaf1;border-color:#d5cab9}
+body[data-theme="forest"]{--bg1:#e3ebd9;--bg2:#e3ebd9}
+body[data-theme="pixel"]{--bg1:#e3e0f1;--bg2:#e3e0f1}
+body[data-theme="pixel"] .rt,body[data-theme="pixel"] .kid{border-radius:4px!important}
+body[data-theme="soft"]{--bg1:#fff5e9;--bg2:#fff5e9}
+body[data-theme="space"]{--bg1:#353a58;--bg2:#353a58;--on-dark:#fff;--on-dark-soft:#e1e4ef}
+body[data-theme="garden"]{--bg1:#eee5f1;--bg2:#eee5f1}
+body.evening[data-theme]:not([data-theme="classic"]){--bg1:#42465c;--bg2:#42465c;--on-dark:#fff;--on-dark-soft:#e5e4ef}
+body.evening[data-theme]:not([data-theme="classic"]) .tabs,body.evening[data-theme]:not([data-theme="classic"]) .mode,body[data-theme="space"] .tabs,body[data-theme="space"] .mode{background:#51566e;border-color:#777c94}
+.pomo-expand{font:inherit;cursor:pointer;background:transparent;border:0;color:var(--ink-soft);padding:5px}
+.pomo-big-viz{cursor:pointer}
+.pomo-big-toggle{display:none!important}
+#hoochu-theme{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:white;color:#333;max-width:100%}
 </style> 
 </head>
 <body class="morning">
@@ -1360,7 +1380,7 @@
       <article class="reward" data-reward="dinner" data-cost="600">
         <div class="rw-mid">
           <span class="rw-e" aria-hidden="true">🍜</span>
-          <h3 class="rw-t">저녁 메뉴 선택권</h3>
+          <h3 class="rw-t">주말 저녁 메뉴 선택권</h3>
           <span class="rw-c"><b>600</b>P</span>
         </div>
         <div class="rw-btns">
@@ -1441,6 +1461,7 @@
   <div class="sheet-card">
     <button class="mini sheet-close" type="button" id="settings-close" aria-label="닫기">✕</button>
     <h2 id="settings-title">⚙️ 관리 · 부모님용</h2>
+<div class="sheet-row"><label for="hoochu-theme">화면 디자인</label><select id="hoochu-theme" aria-label="화면 디자인"><option value="diary">포근한 다이어리</option><option value="forest">작은 숲속 마을</option><option value="pixel">픽셀 월드</option><option value="soft">말랑말랑 키즈</option><option value="space">우주 탐험</option><option value="garden">마법의 정원</option><option value="classic">기존 디자인</option></select></div>
 
     <div class="sheet-row title-row">
       <span class="who">✏️ 알림판 이름</span>
@@ -1647,7 +1668,7 @@
   <div class="pomo-big-card">
     <button class="mini sheet-close" type="button" id="pomo-close" aria-label="타이머 창 닫기">✕</button>
     <h2 id="pomo-big-title">⏱️ 홍박사 타이머</h2>
-    <p class="pomo-big-note" id="pomo-big-note">5·10·15분을 누르면 바로 시작 · 같은 칸을 또 누르면 잠깐 멈춤</p>
+    <p class="pomo-big-note" id="pomo-big-note">시간 선택 후 시계를 눌러 시작 · 다시 누르면 일시정지</p>
     <div class="pomo-big-viz" data-pomo-big-viz>
       <svg class="pomo-dial" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
         <circle class="pomo-track" cx="50" cy="50" r="44.5"></circle>
@@ -3491,7 +3512,7 @@
     screen:   { name: '🎮 영상·게임 15분', cost: 300 },
     icecream: { name: '🍦 아이스크림', cost: 500 },
     family:   { name: '👨‍👩‍👧‍👦 가족 보드게임·놀이권', cost: 500 },
-    dinner:   { name: '🍜 저녁 메뉴 선택권', cost: 600 },
+    dinner:   { name: '🍜 주말 저녁 메뉴 선택권', cost: 600 },
     mart:     { name: '🏪 편의점 1,000원 간식', cost: 1000 },
     gift:     { name: '🎁 2,000원 특별 보상', cost: 2000 }
   };
@@ -3684,6 +3705,7 @@
     for(var i = coupons.length - 1; i >= 0; i--){
       if(coupons[i].id === id && !coupons[i].used){
         var d = kstNow();
+        if(/저녁 메뉴 선택권/.test(coupons[i].name) && d.getDay() !== 0 && d.getDay() !== 6){ toast('주말에 사용할 수 있는 쿠폰이에요!'); return; }
         var snap = JSON.parse(JSON.stringify(coupons[i]));
         coupons[i].used = true;
         coupons[i].usedAt = dateKey(d) + ' ' + hhmmShort(d);
@@ -3855,7 +3877,14 @@
     { c: 'time', e: '🥛', n: '엄마·아빠랑 따뜻한 우유(또는 물) 건배 한 잔' },
     { c: 'time', e: '🌙', n: '오늘 밤 불 끄고 1분 손잡고 이야기하기' },
     { c: 'time', e: '😴', n: '내일 아침 뽀뽀로 깨워주기' },
-    { c: 'time', e: '🎒', n: '내일 등굣길 손잡고 걸어가기' },
+    { c: 'time', e: '📖', n: '아빠가 내가 고른 책 1권 읽어주기' },
+    { c: 'time', e: '📚', n: '엄마가 내가 고른 책 1권 읽어주기' },
+    { c: 'time', e: '🌙', n: '아빠와 이불 속에서 5분 이야기하기' },
+    { c: 'time', e: '🎲', n: '아빠와 보드게임 한 판 하기' },
+    { c: 'time', e: '🧩', n: '아빠와 레고 만들기 10분' },
+    { c: 'time', e: '🎨', n: '아빠와 그림 그리기 대결' },
+    { c: 'time', e: '💭', n: '아빠가 재미있는 이야기 만들어주기' },
+    { c: 'time', e: '💗', n: '엄마 또는 아빠와 단둘이 5분 놀기' },
     { c: 'time', e: '😄', n: '다 같이 오늘 웃긴 일 1가지씩 말하고 1분 웃기' },
     { c: 'time', e: '💃', n: '다 같이 좋아하는 노래에 맞춰 1분 춤추기' },
     /* 대박 럭키 포인트 (5) — 50장 중 5장만, 뽑히면 바로 오늘·누적 포인트에 적립 */
@@ -4185,22 +4214,7 @@
   }
   /* 5분·10분·15분 칸 = 누르는 즉시 그 시간으로 시작.
      이미 그 시간이 돌고 있으면 같은 칸을 한 번 더 눌러 잠깐 멈추고(⏸), 다시 누르면 이어서(▶). */
-  function pomoChipTap(k, min){
-    var st = POMO[k];
-    if(!st) return;
-    if(st.min === min){
-      if(st.running){ st.running = false; paintPomo(k); return; }
-      if(st.left <= 0) st.left = st.total;     /* 다 끝난 뒤 같은 칸 = 처음부터 */
-      st.running = true;
-    } else {
-      POMO[k] = { min: min, left: min * 60, total: min * 60, running: true };
-    }
-    var box = pomoBox(k);
-    if(box) box.classList.remove('done');
-    playToggle();
-    paintPomo(k);
-  }
-  /* ▶ 계속 / ⏸ 일시정지 — 크게 보기 창의 한 버튼 */
+  function pomoChipTap(k, min){ if(screenLocked) return; setPomo(k, min, false); }
   function pomoToggle(k){
     var st = POMO[k];
     if(!st) return;
@@ -4252,8 +4266,9 @@
     var openBtn = box.querySelector('[data-pomo-open]');
     if(openBtn) openBtn.addEventListener('click', function(){
       if(screenLocked) return;
-      pomoBigOpen(k);
+      pomoToggle(k);
     });
+    if(openBtn){ openBtn.removeAttribute('aria-haspopup'); openBtn.setAttribute('aria-label','타이머 시작 또는 일시정지'); openBtn.title='시작 / 일시정지'; var expand = document.createElement('button'); expand.type='button'; expand.className='pomo-expand'; expand.textContent='⤢'; expand.setAttribute('aria-label','타이머 확대'); expand.addEventListener('click',function(){if(!screenLocked) pomoBigOpen(k);}); openBtn.parentNode.appendChild(expand); }
     var resetBtn = box.querySelector('[data-pomo-reset]');
     if(resetBtn) resetBtn.addEventListener('click', function(){
       if(screenLocked) return;
@@ -4268,6 +4283,8 @@
         pomoChipTap(pomoBigKid, parseInt(b.dataset.bigMin, 10) || POMO_DEFAULT);
       });
     });
+    var bigViz = pomoBigEl.querySelector('[data-pomo-big-viz]');
+    if(bigViz){bigViz.setAttribute('role','button');bigViz.setAttribute('tabindex','0');bigViz.setAttribute('aria-label','타이머 시작 또는 일시정지');bigViz.addEventListener('click',function(){if(!screenLocked && pomoBigKid) pomoToggle(pomoBigKid);});bigViz.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&!screenLocked&&pomoBigKid){e.preventDefault();pomoToggle(pomoBigKid);}});}
     var bigToggle = pomoBigEl.querySelector('[data-pomo-big-toggle]');
     if(bigToggle) bigToggle.addEventListener('click', function(){
       if(screenLocked || !pomoBigKid) return;
@@ -4654,6 +4671,12 @@
   });
   paintSyncState();
 
+  /* Local appearance only: no changes to points or sync records. */
+  var themeSelect = document.getElementById('hoochu-theme');
+  function setBoardTheme(v){ if(['diary','forest','pixel','soft','space','garden','classic'].indexOf(v)<0) v='diary'; document.body.setAttribute('data-theme',v); if(themeSelect) themeSelect.value=v; }
+  var themeValue='diary'; try{themeValue=localStorage.getItem('hoochu-theme-v2')||'diary';}catch(e){}
+  setBoardTheme(themeValue);
+  if(themeSelect) themeSelect.addEventListener('change',function(){if(screenLocked)return;setBoardTheme(themeSelect.value);try{localStorage.setItem('hoochu-theme-v2',themeSelect.value);}catch(e){}});
   /* ---------- 시작 ---------- */
   paintCountdown();
   setInterval(function(){ paintCountdown(); checkAlarms(); pomoTick(); }, 1000);
