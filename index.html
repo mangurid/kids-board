@@ -1831,14 +1831,7 @@ body.theme-duolingo .toast{background:#3C3C3C;color:#FFFFFF;border-radius:14px;f
 body.theme-duolingo .gain{color:var(--dl-green-dark)}
 body.theme-duolingo .coin{background:var(--dl-gold);border:2px solid var(--dl-gold-dark);color:#4A3400}
 
-/* 동물의 방(보드 안) 테두리만 보드와 맞춘다 — 방 안쪽 그림은 그대로 */
-body.theme-duolingo #pet-room.pet-inline.sheet{
-  border:2px solid var(--dl-edge);border-bottom-width:4px;border-radius:18px;background:#FFFFFF;box-shadow:none;
-}
-body.theme-duolingo #pet-room .pet-action{
-  background:#FFFFFF;border:2px solid var(--dl-edge);border-bottom-width:3px;color:#6C6C6C;border-radius:11px;font-weight:800;
-}
-body.theme-duolingo #pet-room .pet-tabs [aria-pressed="true"]{background:var(--dl-green-soft);border-color:#A5E86A;color:var(--dl-green-dark)}
+/* 동물의 방은 자체 '듀오링고 게임 화면' 스타일을 쓴다 — 아래 🐾 섹션 참고 */
 body.theme-duolingo .avatar-options button{background:#FFFFFF;border:2px solid var(--dl-edge);border-radius:14px;color:#6C6C6C}
 body.theme-duolingo .avatar-options button[aria-pressed="true"]{outline-color:var(--dl-green)}
 
@@ -1852,6 +1845,417 @@ body.theme-duolingo .avatar-options button[aria-pressed="true"]{outline-color:va
 }
 @media (prefers-reduced-motion:reduce){
   .kid.theme-duolingo .rt,.kid.theme-duolingo .pg-fill{transition:none}
+}
+
+/* ============================================================
+   🐾 동물의 방 — 듀오링고 스타일 게임 화면 (v2)
+   밝은 하늘·풀밭 무대, 3D 푸시 버튼, 두꺼운 진행 게이지,
+   하트·별·+XP 팝 애니메이션, 둥근 말풍선.
+   ============================================================ */
+#pet-room{
+  --pc:#1CB0F6;--pc-d:#1899D6;--pc-s:#DDF4FF;--pc-e:#B6E5FA;
+  --track:#E5E5E5;--pet-line:#E5E5E5;--pet-ink:#3C3C3C;--pet-sub:#8A8A8A;
+  --pet-green:#58CC02;--pet-green-d:#46A302;
+}
+#pet-room.pet-kid-seul{--pc:#FF9600;--pc-d:#E57C00;--pc-s:#FFF1DC;--pc-e:#FFD79B}
+#pet-room.sheet{background:rgba(22,34,18,.5);padding:0}
+#pet-room .pet-room-card{
+  width:100%;height:100%;max-width:none;max-height:100%;min-height:0;margin:0;border-radius:0;
+  padding:clamp(7px,1.1vw,18px) clamp(10px,1.7vw,30px) clamp(7px,.9vw,14px);
+  display:flex;flex-direction:column;gap:clamp(3px,.55vw,8px);overflow:hidden;box-sizing:border-box;
+  background:radial-gradient(130% 90% at 50% -20%,#FFFFFF 0%,#F6FFEF 42%,#E6F9D8 100%);
+}
+#pet-room.pet-inline .pet-room-card{height:100%;max-height:100%;padding:8px;gap:5px;overflow:auto}
+#pet-room #pet-room-title{
+  flex:0 0 auto;margin:0;padding:0 calc(44px + 1vw) 0 2px;display:flex;align-items:center;gap:8px;
+  font-size:clamp(15px,1.45vw,22px);font-weight:900;letter-spacing:-.02em;color:#3E6F00;
+}
+#pet-room #pet-room-title:before{content:"🐾";font-size:.92em;line-height:1;filter:drop-shadow(0 2px 0 #CBEAAD)}
+#pet-room.pet-kid-seul #pet-room-title{color:#B35B00}
+#pet-room .sheet-close{top:8px;right:10px;z-index:220;min-width:38px;min-height:38px;border-radius:12px;font-weight:900}
+#pet-room #pet-content{width:100%;max-width:none;margin:0;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:6px}
+#pet-room #pet-content.pet-layout{
+  display:grid;grid-template-columns:minmax(0,1fr) clamp(288px,25vw,372px);
+  grid-template-rows:auto minmax(0,1fr);gap:clamp(6px,.9vw,12px) clamp(8px,1.1vw,16px);
+}
+#pet-room .pet-top{grid-column:1/-1;display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:nowrap}
+#pet-room .pet-main{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0;position:relative}
+#pet-room .pet-side{grid-column:2;grid-row:2;display:flex;flex-direction:column;gap:7px;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:2px}
+#pet-room #pet-content.pet-decor{grid-template-columns:minmax(0,1fr)}
+#pet-room #pet-content.pet-decor .pet-side{display:none}
+#pet-room .pet-main .pet-diorama{flex:1 1 auto;height:auto;min-height:190px}
+
+/* ---- 3D 푸시 버튼 (모든 액션 공통) ---- */
+#pet-room .pet-action{
+  position:relative;font:inherit;font-weight:900;line-height:1.15;letter-spacing:-.01em;
+  background:#FFFFFF;color:#6C6C6C;border:2px solid var(--pet-line);border-bottom-width:4px;
+  border-radius:14px;padding:8px 11px;min-height:42px;cursor:pointer;box-sizing:border-box;
+  transition:transform .06s ease,background .14s ease,border-color .14s ease,filter .14s ease;
+  text-align:center;white-space:nowrap;
+}
+#pet-room .pet-action:hover{background:#FCFCFC}
+#pet-room .pet-action:active{transform:translateY(3px);border-bottom-width:2px}
+#pet-room .pet-action:disabled{opacity:.45;cursor:default;transform:none}
+#pet-room .pet-action:focus-visible{outline:3px solid var(--pc);outline-offset:2px}
+#pet-room .pet-action.pa-green{background:var(--pet-green);border-color:var(--pet-green-d);border-bottom-color:#3B8C02;color:#FFFFFF;text-shadow:0 1px 0 rgba(0,0,0,.13)}
+#pet-room .pet-action.pa-green:hover{background:#61DA05}
+#pet-room .pet-action.pa-blue{background:var(--dl-blue,#1CB0F6);border-color:#1899D6;border-bottom-color:#1286BE;color:#FFFFFF;text-shadow:0 1px 0 rgba(0,0,0,.13)}
+#pet-room .pet-action.pa-blue:hover{background:#33BCF9}
+#pet-room .pet-action.pa-gold{background:var(--dl-gold,#FFC800);border-color:#E5A900;border-bottom-color:#C99400;color:#6B4E00}
+#pet-room .pet-action.pa-gold:hover{background:#FFD326}
+#pet-room .pet-action.pa-orange{background:var(--dl-orange,#FF9600);border-color:#E57C00;border-bottom-color:#C96B00;color:#FFFFFF;text-shadow:0 1px 0 rgba(0,0,0,.12)}
+#pet-room .pet-action.pa-orange:hover{background:#FFA724}
+#pet-room .pet-action.pa-purple{background:var(--dl-purple,#CE82FF);border-color:#A560E8;border-bottom-color:#8C4BD0;color:#FFFFFF;text-shadow:0 1px 0 rgba(0,0,0,.12)}
+#pet-room .pet-action.pa-soft{background:#F7F7F7;border-color:#E9E9E9;color:#7A7A7A}
+
+/* ---- 상단: 포인트 배지 + 탭 ---- */
+#pet-room .pet-balance{
+  flex:0 0 auto;align-self:flex-start;margin:0;display:flex;align-items:center;gap:5px;
+  background:var(--dl-gold-soft,#FFF6D6);border:2px solid #FFE27A;border-bottom-width:4px;
+  border-radius:14px;padding:6px 12px;font-weight:900;font-size:clamp(12px,1.05vw,15px);color:#8A6300;
+}
+#pet-room .pet-balance:before{content:"⚡";font-size:1.05em}
+#pet-room .pet-tabs{display:flex;gap:6px;flex:1 1 auto;min-width:0;margin:0;flex-wrap:nowrap}
+#pet-room .pet-tabs .pet-action{
+  flex:1 1 0;min-width:0;min-height:40px;font-size:clamp(11px,.95vw,14px);padding:6px 6px;
+  background:#FFFFFF;border-color:var(--pet-line);color:#8A8A8A;overflow:hidden;text-overflow:ellipsis;
+}
+#pet-room .pet-tabs .pet-action[aria-pressed="true"]{
+  background:var(--dl-green-soft,#D7FFB8);border-color:#A5E86A;border-bottom-color:#8BD84A;color:#3E7A00;
+}
+
+/* ---- 진행 게이지 카드 ---- */
+#pet-room .pet-level{
+  display:block;padding:9px 11px 8px;border:2px solid var(--pet-line);border-bottom-width:4px;
+  border-radius:16px;background:#FFFFFF;color:var(--pet-ink);flex:0 0 auto;
+}
+#pet-room .pl-head{display:flex;align-items:center;gap:7px;margin-bottom:7px;min-width:0}
+#pet-room .pl-lv{
+  flex:0 0 auto;background:var(--dl-gold,#FFC800);border-bottom:2px solid #C99400;color:#6B4E00;
+  border-radius:9px;padding:2px 8px;font-weight:900;font-size:12px;letter-spacing:.01em;
+}
+#pet-room .pl-head strong{font-size:clamp(14px,1.15vw,17px);font-weight:900;letter-spacing:-.02em;color:#3C3C3C;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pet-room .pl-stage{margin-left:auto;font-size:11px;font-weight:900;color:#9AA79A;background:#F3F8EE;border-radius:8px;padding:2px 7px}
+#pet-room .pl-row{display:flex;align-items:center;gap:6px;margin-top:6px;min-width:0}
+#pet-room .pl-ic{flex:0 0 auto;font-size:13px;line-height:1;width:16px;text-align:center}
+#pet-room .pl-lb{flex:0 0 auto;font-size:11px;font-weight:900;color:#8A8A8A;width:38px;letter-spacing:-.02em}
+#pet-room .pl-track{
+  position:relative;flex:1 1 auto;min-width:40px;height:13px;border-radius:999px;background:var(--track);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.08);overflow:hidden;
+}
+#pet-room .pl-track i{display:block;height:100%;border-radius:999px;transition:width .5s cubic-bezier(.2,.9,.3,1)}
+#pet-room .pl-row.xp .pl-track i{background:linear-gradient(180deg,#89E219,#58CC02 62%,#4FB800);box-shadow:inset 0 -3px 0 rgba(0,0,0,.1),inset 0 2px 0 rgba(255,255,255,.35)}
+#pet-room .pl-row.feed .pl-track i{background:linear-gradient(180deg,#FFCE4D,#FF9600 65%,#F08000);box-shadow:inset 0 -3px 0 rgba(0,0,0,.1),inset 0 2px 0 rgba(255,255,255,.4)}
+#pet-room .pl-row.love .pl-track i{background:linear-gradient(180deg,#FF8DA1,#FF4B4B 65%,#EF3B3B);box-shadow:inset 0 -3px 0 rgba(0,0,0,.1),inset 0 2px 0 rgba(255,255,255,.4)}
+#pet-room .pl-num{flex:0 0 auto;width:46px;text-align:right;font-size:11px;font-weight:900;color:#8A8A8A;font-variant-numeric:tabular-nums}
+#pet-room .pet-goal{
+  flex:0 0 auto;border:2px solid var(--pet-line);border-bottom-width:4px;border-radius:14px;background:#FFFFFF;padding:7px 10px;
+}
+#pet-room .pg-title{display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:900;color:#8A8A8A;margin-bottom:5px}
+#pet-room .pg-title b{color:#3E7A00;font-size:12px}
+#pet-room .pg-items{display:flex;gap:5px;flex-wrap:wrap}
+#pet-room .pg-items span{
+  flex:1 1 0;min-width:0;text-align:center;font-size:10px;font-weight:900;color:#A8A8A8;background:#F5F5F5;
+  border-radius:9px;padding:4px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+#pet-room .pg-items span.done{background:var(--dl-green-soft,#D7FFB8);color:#3E7A00}
+#pet-room .pet-status{
+  flex:0 0 auto;margin:0;font-size:12px;font-weight:800;color:#7C8C74;line-height:1.35;
+  background:#F4FAEE;border:2px dashed #DDEDCE;border-radius:12px;padding:6px 10px;
+}
+
+/* ---- 이름 짓기 ---- */
+#pet-room .pet-naming{display:flex;gap:6px;margin:0;flex:0 0 auto}
+#pet-room .pet-name-input{
+  flex:1 1 auto;min-width:0;font:inherit;font-weight:800;font-size:13px;color:#4B4B4B;
+  background:#FFFFFF;border:2px solid var(--pet-line);border-bottom-width:3px;border-radius:12px;padding:7px 10px;
+}
+#pet-room .pet-name-input:focus{outline:3px solid var(--pc);outline-offset:1px;border-color:var(--pc-e)}
+#pet-room .pet-naming .pet-action{flex:0 0 auto;min-height:38px;font-size:12px;padding:6px 12px}
+
+/* ---- 먹이·놀기 2×2 ---- */
+#pet-room .pet-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0;flex:0 0 auto}
+#pet-room .pet-actions .pet-action{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:clamp(56px,7.2vh,76px);padding:6px 4px;white-space:normal}
+#pet-room .pa-ic{font-size:clamp(15px,1.5vw,20px);line-height:1.05;filter:drop-shadow(0 1px 0 rgba(0,0,0,.12))}
+#pet-room .pa-tx{font-size:clamp(11px,1vw,14px);line-height:1.15}
+#pet-room .pa-cost{font-size:10px;font-weight:800;opacity:.82;line-height:1}
+
+/* ---- 동물 가족 ---- */
+#pet-room .pet-family{display:flex;gap:5px;align-items:center;flex-wrap:wrap;font-size:11px;color:#7C8C74;margin:0;flex:0 0 auto}
+#pet-room .pet-family strong{font-weight:900;color:#5C6B54}
+#pet-room .pet-family .pet-action{min-height:28px;padding:3px 9px;font-size:11px;border-radius:10px}
+
+/* ---- 무대: 하늘 벽 + 풀밭 바닥 ---- */
+#pet-room .pet-diorama{
+  position:relative;width:100%;border:3px solid #D3EDBB;border-radius:24px;overflow:hidden;
+  background:#DFF6FF;box-shadow:0 5px 0 #D3EDBB,inset 0 0 0 3px #FFFFFF;isolation:isolate;perspective:none;
+  box-sizing:border-box;
+}
+#pet-room .pet-wall{
+  position:absolute;inset:0 0 44%;z-index:0;box-shadow:none;
+  background:linear-gradient(180deg,#BCE9FF 0%,#DCF6FF 62%,#EFFBFF 100%);
+}
+#pet-room .pet-wall:before{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(#FFFFFF 2.6px,transparent 3.1px) 0 0/54px 54px;opacity:.55;
+}
+#pet-room .pet-wall:after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:11px;
+  background:linear-gradient(#FFFFFF,#F1FBE6);border-bottom:4px solid #C9E8AE;
+}
+#pet-room .pet-floor{
+  position:absolute;left:0;right:0;top:auto;bottom:0;height:45%;z-index:0;overflow:visible;
+  transform:none;box-shadow:none;
+  background:linear-gradient(180deg,#9BE967 0%,#7BD62F 55%,#5FC417 100%);
+}
+#pet-room .pet-floor:before{
+  content:"";position:absolute;left:-10%;right:-10%;top:-17px;height:34px;
+  background:radial-gradient(50% 100% at 50% 100%,#9BE967 97%,transparent 100%) 0 0/118px 34px repeat-x;
+}
+#pet-room .pet-floor:after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.95;
+  background:
+    radial-gradient(circle at 7% 62%,#FFFFFF 0 4px,transparent 4.6px),
+    radial-gradient(circle at 13% 80%,#FFF4B8 0 3px,transparent 3.6px),
+    radial-gradient(circle at 24% 46%,#FFFFFF 0 3.4px,transparent 4px),
+    radial-gradient(circle at 38% 86%,#FFD1DE 0 4px,transparent 4.6px),
+    radial-gradient(circle at 52% 55%,#FFFFFF 0 3px,transparent 3.6px),
+    radial-gradient(circle at 67% 79%,#FFF4B8 0 4px,transparent 4.6px),
+    radial-gradient(circle at 79% 49%,#FFFFFF 0 3.4px,transparent 4px),
+    radial-gradient(circle at 91% 71%,#FFD1DE 0 4px,transparent 4.6px),
+    radial-gradient(circle at 96% 90%,#FFFFFF 0 3px,transparent 3.6px);
+}
+#pet-room .pet-clouds{position:absolute;inset:0 0 55%;z-index:1;pointer-events:none}
+#pet-room .pet-clouds .pc{position:absolute;background:#FFFFFF;border-radius:999px;height:22px;width:62px;opacity:.95;box-shadow:0 3px 0 rgba(150,205,235,.18)}
+#pet-room .pet-clouds .pc:before,#pet-room .pet-clouds .pc:after{content:"";position:absolute;background:#FFFFFF;border-radius:50%}
+#pet-room .pet-clouds .pc:before{width:34px;height:34px;left:8px;bottom:0}
+#pet-room .pet-clouds .pc:after{width:24px;height:24px;right:10px;bottom:0}
+#pet-room .pet-clouds .c1{right:14%;top:22%}
+#pet-room .pet-clouds .c2{right:30%;top:44%;width:48px;height:16px;opacity:.8}
+#pet-room .pet-clouds .c2:before{width:26px;height:26px}
+#pet-room .pet-clouds .c2:after{width:18px;height:18px}
+#pet-room .pet-clouds .c3{right:4%;top:58%;width:40px;height:14px;opacity:.7}
+#pet-room .pet-clouds .c4{right:44%;top:14%;width:38px;height:13px;opacity:.6}
+#pet-room .pet-clouds .c4:before{width:22px;height:22px}
+#pet-room .pet-clouds .c4:after{width:15px;height:15px}
+#pet-room .pet-birds{position:absolute;right:24%;top:20%;width:90px;height:40px;z-index:1;pointer-events:none;opacity:.85}
+#pet-room .pet-birds i{position:absolute;width:16px;height:8px;border-top:3px solid #FFFFFF;border-radius:50% 50% 0 0/100% 100% 0 0;transform:rotate(-6deg)}
+#pet-room .pet-birds i:nth-child(2){left:26px;top:14px;transform:rotate(6deg) scale(.85)}
+#pet-room .pet-birds i:nth-child(3){left:52px;top:4px;transform:rotate(-4deg) scale(.7)}
+#pet-room .pet-night .pet-clouds{opacity:.28}
+#pet-room .pet-night .pet-birds{display:none}
+#pet-room .pet-bunting{position:absolute;left:0;right:0;top:0;height:clamp(30px,7%,58px);z-index:2;pointer-events:none}
+#pet-room .pet-bunting svg{display:block;width:100%;height:100%}
+/* 창문: 바깥 풍경이 보이는 둥근 아치 */
+#pet-room .pet-window{
+  position:absolute;left:4.5%;top:6.5%;width:26%;height:34%;z-index:1;display:block;
+  justify-content:flex-start;align-items:flex-start;color:inherit;font-size:0;
+  border:6px solid #FFFFFF;border-radius:999px 999px 18px 18px;overflow:hidden;
+  background:linear-gradient(180deg,#8EDBFF 0%,#CFF2FF 62%,#E9FFD9 100%);
+  box-shadow:0 5px 0 #D3EDBB,inset 0 0 0 3px #E6F7D6,0 10px 18px -12px rgba(40,80,30,.4);
+}
+#pet-room .pet-window:after{content:none;display:none}
+#pet-room .pw-sun{position:absolute;left:12%;top:9%;width:30%;aspect-ratio:1;border-radius:50%;background:#FFD900;box-shadow:0 0 0 5px #FFF2A8,0 0 22px #FFE55C}
+#pet-room .pw-moon{display:none;position:absolute;left:14%;top:10%;width:26%;aspect-ratio:1;border-radius:50%;background:#FFF3C4;box-shadow:0 0 0 5px #FFFFFF33,0 0 20px #FFF3C488}
+#pet-room .pw-cloud{position:absolute;background:#FFFFFF;border-radius:999px;height:11%;box-shadow:0 2px 0 #E4F4FF}
+#pet-room .pw-cloud:before,#pet-room .pw-cloud:after{content:"";position:absolute;bottom:0;background:#FFFFFF;border-radius:50%}
+#pet-room .pw-cloud.c1{left:12%;top:47%;width:44%}
+#pet-room .pw-cloud.c1:before{width:52%;height:150%;left:14%}
+#pet-room .pw-cloud.c1:after{width:40%;height:120%;right:12%}
+#pet-room .pw-cloud.c2{right:6%;top:36%;width:34%;opacity:.9}
+#pet-room .pw-cloud.c2:before{width:55%;height:150%;left:10%}
+#pet-room .pw-cloud.c2:after{width:36%;height:115%;right:10%}
+#pet-room .pw-hill{position:absolute;bottom:0;display:block;height:26%;background:#7BD62F;border-radius:50% 50% 0 0}
+#pet-room .pw-hill.h1{left:-12%;width:78%;background:#86DE3C}
+#pet-room .pw-hill.h2{right:-16%;width:72%;height:21%;background:#6FCC27}
+#pet-room .pet-window .pw-tree{position:absolute;bottom:16%;right:16%;width:14%;height:26%;background:#4FAE12;border-radius:50% 50% 45% 45%}
+/* 밤 */
+#pet-room .pet-night .pet-wall{background:linear-gradient(180deg,#4A4A8C 0%,#5E5EA6 62%,#7777BC 100%)}
+#pet-room .pet-night .pet-wall:before{background:radial-gradient(#FFFFFF 2.2px,transparent 2.7px) 0 0/58px 58px;opacity:.5}
+#pet-room .pet-night .pet-floor{background:linear-gradient(180deg,#5FA455 0%,#3F8548 55%,#2E6B3A 100%)}
+#pet-room .pet-night .pet-floor:before{background:radial-gradient(50% 100% at 50% 100%,#5FA455 97%,transparent 100%) 0 0/118px 34px repeat-x}
+#pet-room .pet-night .pet-floor:after{opacity:.35}
+#pet-room .pet-night .pet-window{background:linear-gradient(180deg,#232353 0%,#3B3B76 62%,#4B4B86 100%)}
+#pet-room .pet-night .pw-sun{display:none}
+#pet-room .pet-night .pw-moon{display:block}
+#pet-room .pet-night .pw-cloud{opacity:.35}
+#pet-room .pet-night .pw-hill.h1{background:#3C7A46}
+#pet-room .pet-night .pw-hill.h2{background:#336B3E}
+#pet-room .pet-night:after{content:"";position:absolute;inset:0;z-index:100;background:linear-gradient(180deg,rgba(28,28,72,.42),rgba(20,30,60,.22));pointer-events:none}
+#pet-room .pet-night.decorating:after{display:none}
+/* 밥그릇 */
+#pet-room .pet-bowl{
+  position:absolute;left:74%;top:86%;width:clamp(44px,4vw,64px);height:auto;aspect-ratio:2.3;
+  border-radius:0 0 999px 999px;background:linear-gradient(#FFFFFF,#EAF6FF);border:3px solid var(--pc-e);
+  box-shadow:0 3px 0 #CFE7F6;transform:translate(-50%,-50%);z-index:111;
+}
+#pet-room .pet-bowl:before{
+  content:"";position:absolute;top:-9px;left:-3px;right:-3px;height:14px;border-radius:50%;
+  background:#FFFFFF;border:3px solid var(--pc-e);box-shadow:inset 0 -3px 0 #EAF6FF;
+}
+#pet-room .pet-bowl.full:before{background:radial-gradient(circle at 30% 40%,#C98A52 0 3px,transparent 3.4px),radial-gradient(circle at 62% 52%,#B87944 0 3px,transparent 3.4px),radial-gradient(circle at 46% 22%,#D79A61 0 3px,transparent 3.4px),#F3DFC4;border-color:#E0C3A0}
+/* 동물 */
+#pet-room .pet-actor{z-index:110;cursor:pointer;transition-property:left,top;transition-timing-function:linear}
+#pet-room .pet-actor:before{
+  content:"";position:absolute;left:50%;bottom:-2%;width:118%;height:30%;transform:translateX(-50%);
+  background:radial-gradient(ellipse at center,var(--pc-s) 0%,transparent 68%);border-radius:50%;z-index:-1;opacity:.95;
+}
+#pet-room .pet-shadow{background:rgba(38,84,20,.28);filter:blur(2px)}
+#pet-room .pet-heart{color:#FF4B4B;text-shadow:0 2px 0 #D63A3A;font-size:clamp(18px,2vw,28px)}
+#pet-room .pet-actor[data-growth="0"]{width:clamp(62px,10%,92px)}
+#pet-room .pet-actor[data-growth="1"]{width:clamp(74px,12.5%,106px)}
+#pet-room .pet-actor[data-growth="2"]{width:clamp(88px,15.5%,130px)}
+#pet-room .pet-actor[data-growth="3"]{width:clamp(100px,18.5%,154px)}
+/* 말풍선 */
+#pet-room .pet-speech{
+  left:50%;bottom:100%;width:max-content;max-width:min(220px,42vw);white-space:normal;text-align:center;
+  background:#FFFFFF;border:3px solid var(--pet-line);border-radius:18px;padding:7px 12px;
+  font-size:clamp(11px,1.05vw,15px);font-weight:900;color:#4B4B4B;line-height:1.35;
+  box-shadow:0 3px 0 #E5E5E5;z-index:210;
+}
+#pet-room .pet-speech:after{
+  content:"";position:absolute;top:calc(100% + 3px);left:calc(50% - 8px);
+  border:8px solid transparent;border-top-color:#E5E5E5;
+}
+#pet-room .pet-speech:before{
+  content:"";position:absolute;top:100%;left:calc(50% - 5px);z-index:1;
+  border:5px solid transparent;border-top-color:#FFFFFF;
+}
+#pet-room .pet-zzz{color:#FFFFFF;text-shadow:0 2px 4px #2C3560}
+/* 팝 애니메이션 (하트·별·+XP) */
+#pet-room .pet-pop{position:absolute;transform:translate(-50%,-100%);z-index:400;pointer-events:none;display:block}
+#pet-room .pop-xp{
+  display:inline-block;background:linear-gradient(180deg,#89E219,#58CC02);color:#FFFFFF;
+  border-bottom:3px solid #3B8C02;border-radius:999px;padding:4px 13px;font-weight:900;
+  font-size:clamp(12px,1.05vw,16px);white-space:nowrap;box-shadow:0 3px 8px rgba(50,110,10,.25);
+  animation:pet-xp-pop 1.5s cubic-bezier(.2,.9,.3,1) forwards;
+}
+#pet-room .pop-xp.lvl{background:linear-gradient(180deg,#FFD84D,#FFC800);border-bottom-color:#C99400;color:#6B4E00}
+#pet-room .pop-bit{
+  position:absolute;left:50%;top:50%;font-style:normal;font-size:clamp(16px,1.6vw,24px);color:#FF4B4B;
+  animation:pet-bit 1.25s ease-out forwards;text-shadow:0 2px 0 rgba(0,0,0,.08);
+}
+#pet-room .pop-bit.star{color:#FFC800}
+@keyframes pet-xp-pop{0%{opacity:0;transform:translateY(6px) scale(.6)}18%{opacity:1;transform:translateY(-6px) scale(1.12)}30%{transform:translateY(-10px) scale(1)}100%{opacity:0;transform:translateY(-58px) scale(.95)}}
+@keyframes pet-bit{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}25%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx,0px)),calc(-50% + var(--dy,-60px))) rotate(var(--rt,0deg)) scale(1.05)}}
+
+/* ---- 꾸미기 도구 ---- */
+#pet-room .pet-decor-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0;color:#6C7C64;font-size:11px;flex:0 0 auto}
+#pet-room .pet-decor-bar:not(.is-editing){position:absolute;top:10px;right:12px;z-index:160}
+#pet-room .pet-decor-bar:not(.is-editing) .pet-decor-toggle{background:rgba(255,255,255,.94);border-color:#DDEBD0;border-bottom-color:#CBE0B8;color:#5C7A46;box-shadow:0 2px 6px rgba(60,90,40,.14)}
+#pet-room .pet-decor-bar .pet-action{font-size:12px;padding:6px 10px;min-height:36px;border-radius:10px}
+#pet-room .pet-decor-toggle{background:#FFFFFF;border-color:var(--pet-line);color:#6C6C6C}
+#pet-room .pet-decor-bar.is-editing .pet-decor-toggle{background:var(--pet-green);border-color:var(--pet-green-d);border-bottom-color:#3B8C02;color:#FFFFFF}
+#pet-room .pet-decor-bar.is-editing{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:6px;background:#FFFFFF;border:2px solid var(--pet-line);
+  border-bottom-width:4px;border-radius:14px;padding:8px;
+}
+#pet-room .pet-furniture-select{background:#FFFFFF;color:#4B4B4B;border:2px solid var(--pet-line);border-bottom-width:3px;border-radius:10px;padding:7px 10px;font:inherit;font-weight:800;font-size:12px;min-width:110px;width:100%}
+#pet-room .pet-decor-modes{display:flex;gap:4px;background:#F1F1F1;border:2px solid var(--pet-line);border-radius:12px;padding:3px}
+#pet-room .pet-decor-modes button{flex:1;border:0;background:transparent;min-height:32px;border-bottom-width:0!important;border-radius:9px;color:#8A8A8A;font-size:12px;padding:4px}
+#pet-room .pet-decor-modes button[aria-pressed="true"]{background:#FFFFFF;color:#3E7A00;box-shadow:0 2px 0 #DBDBDB;font-weight:900}
+#pet-room .pet-move-arrows{display:flex;justify-content:center;gap:5px}
+#pet-room .pet-move-arrows .pet-action{flex:1;font-size:18px;min-height:38px}
+#pet-room .pet-transform-panel{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#pet-room .pet-transform-panel .pet-action{flex:1}
+#pet-room .pet-angle-control{display:flex;align-items:center;gap:7px;flex:1 1 100%;padding:5px 9px;border:2px solid var(--pet-line);border-radius:12px;background:#FAFAFA;font-size:11px;font-weight:800;color:#7A7A7A}
+#pet-room .pet-angle-control input{flex:1;min-width:60px;accent-color:#58CC02}
+#pet-room .pet-angle-control strong{min-width:34px;text-align:right;font-weight:900;color:#4B4B4B}
+#pet-room .pet-edit-tools{display:flex;gap:5px;flex-wrap:nowrap}
+#pet-room .pet-edit-tools .pet-action{flex:1;min-width:0;white-space:nowrap;font-size:12px;min-height:38px;padding:5px 6px}
+#pet-room .pet-edit-tools .pet-save-position{background:var(--pet-green);border-color:var(--pet-green-d);border-bottom-color:#3B8C02;color:#FFFFFF}
+#pet-room .pet-edit-tools .pet-remove{background:#FFF0F0;border-color:#FFC9C9;color:#C6392F}
+#pet-room .pet-edit-tools .pet-undo{background:#F1F8E9;border-color:#CFE6B8;color:#4E7B2E}
+#pet-room .pet-decor-hint{font-size:11px;line-height:1.3;color:#7C8C74}
+#pet-room .pet-gizmo{background:#FFFFFF;border:2px solid var(--pet-line);border-bottom-width:3px;border-radius:12px;box-shadow:0 4px 10px rgba(60,90,40,.18)}
+#pet-room .pet-gizmo .pet-action{background:#F5F5F5;border-color:#E9E9E9;border-bottom-width:2px;color:#5A5A5A;border-radius:8px}
+#pet-room .pet-gizmo .pet-gizmo-save{background:var(--pet-green);border-color:var(--pet-green-d);color:#FFFFFF}
+
+/* ---- 가구 · 상점 · 입양 ---- */
+#pet-room #pet-content.pet-shopping{display:flex;flex-direction:column;gap:8px;min-height:0}
+#pet-room #pet-content.pet-shopping .pet-shop-grid{flex:1 1 auto;align-content:start;grid-auto-rows:max-content}
+#pet-room .avatar-note{flex:0 0 auto;margin:0;font-size:10.5px;font-weight:700;color:#93A58A}
+#pet-room.pet-inline .avatar-note{display:none}
+#pet-room .pet-shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:10px;margin-top:2px;padding-bottom:8px;overflow-y:auto;min-height:0}
+#pet-room .pet-shop-tile{
+  background:#FFFFFF;border:2px solid var(--pet-line);border-bottom-width:4px;border-radius:16px;
+  padding:9px 8px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;min-width:0;
+}
+#pet-room .pet-shop-tile{min-height:140px}
+#pet-room .pet-shop-tile>*{flex:0 0 auto}
+#pet-room .pet-shop-tile .furniture-art{display:flex;align-items:center;justify-content:center;width:100%;height:64px}
+#pet-room .pet-shop-tile .furniture-art svg{width:auto;max-width:82px;max-height:64px;height:auto}
+#pet-room .pet-shop-tile strong{font-size:12px;font-weight:900;color:#4B4B4B;line-height:1.2}
+#pet-room .pet-shop-tile .pet-action{width:100%;min-height:36px;font-size:11px;padding:5px;border-radius:10px;white-space:normal}
+#pet-room .pet-shop-category{grid-column:1/-1;font-size:13px;font-weight:900;color:#3E6F00;margin:6px 0 0}
+#pet-room .pet-shop-note{grid-column:1/-1;font-size:11px;font-weight:800;color:#7C8C74;margin:0}
+#pet-room .avatar-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+#pet-room .avatar-options button{
+  display:flex;flex-direction:column;align-items:center;gap:5px;background:#FFFFFF;border:2px solid var(--pet-line);
+  border-bottom-width:4px;border-radius:16px;padding:10px 8px;font-weight:900;font-size:12px;color:#5A5A5A;cursor:pointer;
+}
+#pet-room .avatar-options button img{width:56px;height:56px;object-fit:contain}
+#pet-room .avatar-options button:active{transform:translateY(3px);border-bottom-width:2px}
+#pet-room #pet-content.pet-adopt-screen{display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:4px}
+#pet-room #pet-content.pet-adopt-screen .pet-adopt-title{font-size:clamp(16px,1.5vw,24px);font-weight:900;color:#3E6F00;margin:6px 0 0;text-align:center}
+#pet-room #pet-content.pet-adopt-screen .pet-shop-note{text-align:center;font-size:12px}
+#pet-room #pet-content.pet-adopt-screen .avatar-options{grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,640px);max-width:640px;margin-top:4px}
+#pet-room .pet-adopt-head{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:2px 0 4px}
+#pet-room .pet-adopt-title{font-size:clamp(14px,1.15vw,18px);font-weight:900;color:#3E6F00;margin:0}
+#pet-room .pet-adopt-head .pet-action{min-height:36px;font-size:12px;padding:6px 14px}
+#pet-room .pet-adopt-card{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:0;padding:10px 8px;white-space:normal;background:#FFFFFF;border-color:var(--pet-line);color:#4B4B4B}
+#pet-room .pet-adopt-card img{width:58px;height:58px;object-fit:contain}
+#pet-room .pet-adopt-card strong{font-size:13px;font-weight:900}
+#pet-room .pet-price{background:var(--dl-green-soft,#D7FFB8);color:#3E7A00;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:900}
+#pet-room .pet-adopt-card:not(:disabled):hover{background:#F7FFF0}
+
+/* ---- 보드 안(inline) ---- */
+#pet-room.pet-inline.sheet{border:2px solid var(--pet-line);border-bottom-width:4px;border-radius:18px;background:#FFFFFF}
+#pet-room.pet-inline #pet-content.pet-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;gap:6px}
+#pet-room.pet-inline .pet-top{grid-column:1;grid-row:1;flex-wrap:wrap;gap:5px}
+#pet-room.pet-inline .pet-main{grid-column:1;grid-row:2}
+#pet-room.pet-inline .pet-side{grid-column:1;grid-row:3;overflow:visible;padding-right:0}
+#pet-room.pet-inline .pet-main .pet-diorama{height:clamp(180px,30vh,300px);flex:0 0 auto;min-height:0}
+#pet-room.pet-inline .pet-adopt-card img{width:46px;height:46px}
+#pet-room.pet-inline .pet-actor[data-growth="0"]{width:58px}
+#pet-room.pet-inline .pet-actor[data-growth="1"]{width:72px}
+#pet-room.pet-inline .pet-actor[data-growth="2"]{width:86px}
+#pet-room.pet-inline .pet-actor[data-growth="3"]{width:100px}
+#pet-room.pet-inline .pet-goal{display:none}
+#pet-room.pet-inline #pet-room-title{font-size:clamp(13px,1.2vw,17px);padding-right:38px}
+#pet-room.pet-inline .pet-balance{font-size:11px;padding:4px 9px}
+#pet-room.pet-inline .pet-tabs .pet-action{font-size:10.5px;min-height:32px;padding:4px 3px}
+#pet-room.pet-inline .pet-level{padding:7px 9px}
+#pet-room.pet-inline .pet-status{display:none}
+#pet-room.pet-inline .pet-naming .pet-action{font-size:11px;padding:5px 8px;min-height:32px}
+#pet-room.pet-inline .pet-actions .pet-action{min-height:46px}
+#pet-room.pet-inline .pet-diorama{flex:0 0 auto;height:clamp(230px,44vh,420px)}
+#pet-room.pet-inline .pet-main .pet-diorama{flex:0 0 auto}
+
+@media (max-width:900px){
+  #pet-room #pet-content.pet-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto}
+  #pet-room .pet-top{grid-column:1;flex-wrap:wrap}
+  #pet-room .pet-main{grid-column:1;grid-row:2}
+  #pet-room .pet-side{grid-column:1;grid-row:3;overflow:visible}
+  #pet-room .pet-main .pet-diorama{height:clamp(240px,42vh,420px);min-height:200px;flex:0 0 auto}
+  #pet-room .pet-tabs .pet-action{font-size:11px;padding:5px 3px}
+  #pet-room .pet-room-card{overflow-y:auto}
+}
+@media (max-width:520px){
+  #pet-room .pet-room-card{padding:8px 9px 10px}
+  #pet-room #pet-room-title{font-size:15px;padding-right:40px}
+  #pet-room .pet-top{gap:5px}
+  #pet-room .pet-balance{font-size:11px;padding:5px 9px}
+  #pet-room .pet-tabs{gap:4px;flex-basis:100%}
+  #pet-room .pet-tabs .pet-action{font-size:10px;min-height:34px;border-radius:10px}
+  #pet-room .pet-main .pet-diorama{height:clamp(210px,32vh,300px)}
+  #pet-room .pet-shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #pet-room .pet-status,#pet-room .avatar-note{display:none}
+  #pet-room .pet-actions .pet-action{min-height:52px}
+}
+@media (prefers-reduced-motion:reduce){
+  #pet-room .pop-xp,#pet-room .pop-bit{animation-duration:.01s}
+  #pet-room .pet-animal{animation:none!important}
 }
 </style>
 </head>
@@ -3278,8 +3682,9 @@ body.theme-duolingo .avatar-options button[aria-pressed="true"]{outline-color:va
   function normalizeFurniturePositions(raw,owned){var out={};if(!raw||typeof raw!=='object')return out;owned.forEach(function(id){var v=raw[id];if(!Array.isArray(v)||v.length!==2||typeof v[0]!=='number'||typeof v[1]!=='number'||!isFinite(v[0])||!isFinite(v[1]))return;out[id]=[Math.max(0,Math.min(100,v[0])),Math.max(0,Math.min(100,v[1]))];});return out;}
   function signedFurnitureAngle(n){n=Math.round(Number(n)||0);return n>=-360&&n<=360?n:n%360;}
   function normalizeFurnitureTransforms(raw,owned){var out={};if(!raw||typeof raw!=='object')return out;owned.forEach(function(id){var t=raw[id];if(t&&typeof t==='object')out[id]={angle:signedFurnitureAngle(t.angle),flip:t.flip===true,size:Math.max(50,Math.min(200,Math.round(Number(t.size)||100)))};});return out;}
-  function petProfile(p){return {type:p.type,xp:Math.max(0,Math.min(1000000,Math.floor(Number(p.xp)||0))),name:typeof p.name==='string'?p.name.trim().slice(0,12):'',patDate:typeof p.patDate==='string'?p.patDate:'',patCount:Math.max(0,Math.min(5,Math.floor(Number(p.patCount)||0)))};}
-  function normalizePet(p){var allowed=['dog','fox','penguin','bear','cat','rabbit'],valid=["bed","sofa","rug","lamp","tree","plant","shelf","table","toy","fire","clock","gift","cushion","basket","picture","snowman","pethouse","catstand","petbed","petfeeder","scratcher","pettunnel","petball","petbath"];if(!p||allowed.indexOf(p.type)<0)return {type:null,xp:0,owned:[],placed:[]};var owned=Array.isArray(p.owned)?p.owned.filter(function(x,i,a){return valid.indexOf(x)>=0&&a.indexOf(x)===i;}):[];var placed=Array.isArray(p.placed)?p.placed.filter(function(x,i,a){return owned.indexOf(x)>=0&&a.indexOf(x)===i;}).slice(0,8):[];return {companions:Array.isArray(p.companions)?p.companions.filter(function(q){return q&&allowed.indexOf(q.type)>=0;}).slice(0,2).map(petProfile):[],type:p.type,xp:Math.max(0,Math.min(1000000,Math.floor(Number(p.xp)||0))),owned:owned,placed:placed,positions:normalizeFurniturePositions(p.positions,owned),transforms:normalizeFurnitureTransforms(p.transforms,owned),name:typeof p.name==='string'?p.name.trim().slice(0,12):'',patDate:typeof p.patDate==='string'?p.patDate:'',patCount:Math.max(0,Math.min(5,Math.floor(Number(p.patCount)||0)))};}
+  function petDayCount(v){return Math.max(0,Math.min(9,Math.floor(Number(v)||0)));}
+  function petProfile(p){return {type:p.type,xp:Math.max(0,Math.min(1000000,Math.floor(Number(p.xp)||0))),name:typeof p.name==='string'?p.name.trim().slice(0,12):'',patDate:typeof p.patDate==='string'?p.patDate:'',patCount:Math.max(0,Math.min(5,Math.floor(Number(p.patCount)||0))),feedDate:typeof p.feedDate==='string'?p.feedDate:'',feedCount:petDayCount(p.feedCount),playDate:typeof p.playDate==='string'?p.playDate:'',playCount:petDayCount(p.playCount)};}
+  function normalizePet(p){var allowed=['dog','fox','penguin','bear','cat','rabbit'],valid=["bed","sofa","rug","lamp","tree","plant","shelf","table","toy","fire","clock","gift","cushion","basket","picture","snowman","pethouse","catstand","petbed","petfeeder","scratcher","pettunnel","petball","petbath"];if(!p||allowed.indexOf(p.type)<0)return {type:null,xp:0,owned:[],placed:[]};var owned=Array.isArray(p.owned)?p.owned.filter(function(x,i,a){return valid.indexOf(x)>=0&&a.indexOf(x)===i;}):[];var placed=Array.isArray(p.placed)?p.placed.filter(function(x,i,a){return owned.indexOf(x)>=0&&a.indexOf(x)===i;}).slice(0,8):[];return {companions:Array.isArray(p.companions)?p.companions.filter(function(q){return q&&allowed.indexOf(q.type)>=0;}).slice(0,2).map(petProfile):[],type:p.type,xp:Math.max(0,Math.min(1000000,Math.floor(Number(p.xp)||0))),owned:owned,placed:placed,positions:normalizeFurniturePositions(p.positions,owned),transforms:normalizeFurnitureTransforms(p.transforms,owned),name:typeof p.name==='string'?p.name.trim().slice(0,12):'',patDate:typeof p.patDate==='string'?p.patDate:'',patCount:Math.max(0,Math.min(5,Math.floor(Number(p.patCount)||0))),feedDate:typeof p.feedDate==='string'?p.feedDate:'',feedCount:petDayCount(p.feedCount),playDate:typeof p.playDate==='string'?p.playDate:'',playCount:petDayCount(p.playCount)};}
   function load(kid){
     try{
       var v = JSON.parse(localStorage.getItem(KEYS[kid]) || '{}');
@@ -6087,7 +6492,7 @@ body.theme-duolingo .avatar-options button[aria-pressed="true"]{outline-color:va
 
 
   var decorUndo={hong:[],seul:[]};
-  var petKid=null,petTimer=null,petMotion=null,petWalkTimer=null,petTab='room',petBusy=false,petDecor=false,selectedFurniture=null;
+  var petKid=null,petTimer=null,petMotion=null,petWalkTimer=null,petSpeechTimer=null,petTab='room',petBusy=false,petDecor=false,selectedFurniture=null;
   var petRoom=document.getElementById('pet-room'),petContent=document.getElementById('pet-content');
   var furniture=[{"id":"bed","name":"포근한 침대","price":30,"slot":0,"art":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><g stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M19 68v13m62-13v13M29 85v7m42-7v7\" fill=\"none\" stroke=\"#a98279\" stroke-width=\"5\"/><path d=\"M16 52V19Q16 10 25 10H75Q84 10 84 19V52Z\" fill=\"#d7a8b4\" stroke=\"#ae8395\" stroke-width=\"2.2\"/><rect x=\"23\" y=\"17\" width=\"54\" height=\"30\" rx=\"10\" fill=\"#efc9d2\" stroke=\"#c69aa9\" stroke-width=\"1.4\"/><path d=\"M26 28q24-7 48 0\" fill=\"none\" stroke=\"#f9e2e6\" stroke-width=\"2\"/><path d=\"M17 47Q17 42 23 42H77Q83 42 83 47L91 76Q92 84 83 86H17Q8 84 9 76Z\" fill=\"#c697a3\" stroke=\"#ae8395\" stroke-width=\"2\"/><path d=\"M17 43Q18 38 24 38H76Q82 38 83 43L91 72Q92 78 85 79H15Q8 78 9 72Z\" fill=\"#fff5e6\" stroke=\"#cfb3a8\" stroke-width=\"1.8\"/><path d=\"M25 40Q24 36 29 35H71Q76 36 75 40L78 49Q77 54 72 54H28Q23 54 22 49Z\" fill=\"#fffdf7\" stroke=\"#dbc7be\" stroke-width=\"1.5\"/><path d=\"M16 55Q50 51 84 55L90 73Q92 77 85 78H15Q8 77 10 73Z\" fill=\"#e9b6c9\" stroke=\"#c795a9\" stroke-width=\"1.8\"/><path d=\"M16 56Q50 53 84 56L86 63Q50 60 14 63Z\" fill=\"#f9dce5\"/><path d=\"M16 70Q50 67 84 70\" fill=\"none\" stroke=\"#f7dce5\" stroke-width=\"1.6\" stroke-dasharray=\"3 3\"/><path d=\"M9 77Q50 83 91 77V83Q50 90 9 83Z\" fill=\"#d6a5b3\" stroke=\"#ae8395\" stroke-width=\"1.8\"/></g></svg>"},{"id":"sofa","name":"구름 소파","price":45,"slot":1,"art":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><path d=\"M17 39V29Q17 15 31 15H66Q81 15 81 29V49\" fill=\"#a8c4ad\" stroke=\"#789b83\" stroke-width=\"2.5\"/><path d=\"M23 34Q36 22 49 34Q62 22 76 34V49H23Z\" fill=\"#dce9d5\"/><path d=\"M18 46 50 35 86 48 50 69Z\" fill=\"#e5efde\" stroke=\"#8caa91\" stroke-width=\"2\"/><path d=\"M14 45V66Q15 72 25 75L49 85 88 66V45L50 67Z\" fill=\"#abc9ac\" stroke=\"#789b83\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M11 38Q19 32 26 43V60L15 65Q9 63 9 56V44ZM85 38Q94 34 94 45V58L80 66V46Z\" fill=\"#c9dfc4\" stroke=\"#789b83\" stroke-width=\"2\"/><rect x=\"27\" y=\"30\" width=\"17\" height=\"17\" rx=\"5\" fill=\"#efd0d6\" transform=\"rotate(-12 35 38)\"/><path d=\"M18 72v7m30 5v7m34-20v7\" stroke=\"#9e8066\" stroke-width=\"4\" stroke-linecap=\"round\"/></svg>"},{"id":"rug","name":"별빛 러그","price":15,"slot":2,"art":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><ellipse cx=\"50\" cy=\"56\" rx=\"45\" ry=\"24\" fill=\"#c3a0b9\"/><ellipse cx=\"50\" cy=\"52\" rx=\"45\" ry=\"24\" fill=\"#f1c8d9\" stroke=\"#cba1b9\" stroke-width=\"2\"/><ellipse cx=\"50\" cy=\"52\" rx=\"38\" ry=\"19\" fill=\"none\" stroke=\"#fff0f4\" stroke-width=\"2\" stroke-dasharray=\"3 3\"/><path d=\"m50 35 6 10 13 2-9 7 3 11-13-6-13 6 3-11-9-7 13-2Z\" fill=\"#fff2ce\" stroke=\"#e4c6a2\" stroke-width=\"1.5\"/></svg>"},{"id":"lamp","name":"따뜻한 조명","price":20,"slot":3,"art":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><ellipse cx=\"50\" cy=\"85\" rx=\"24\" ry=\"8\" fill=\"#bd9677\"/><ellipse cx=\"50\" cy=\"82\" rx=\"23\" ry=\"7\" fill=\"#e4c5a1\"/><path d=\"M50 81V34\" stroke=\"#b79072\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M31 13Q50 7 69 13L83 43Q50 56 17 43Z\" fill=\"#f7dda3\" stroke=\"#d2ad77\" stroke-width=\"2\"/><path d=\"M35 15 29 43M48 13v34m17-32 7 28\" stroke=\"#fff1cf\" stroke-width=\"2\"/><ellipse cx=\"50\" cy=\"43\" rx=\"32\" ry=\"7\" fill=\"#fff0c6\" stroke=\"#d2ad77\" stroke-width=\"1.5\"/></svg>"},{"id":"tree","name":"크리스마스트리","price":35,"slot":4,"art":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><defs><filter id=\"soft-tree\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"130%\"><feDropShadow dx=\"0\" dy=\"1\" stdDeviation=\"0.6\" flood-color=\"#9b786a\" flood-opacity=\".25\"/></filter></defs><g stroke-linejoin=\"round\" stroke-linecap=\"round\" filter=\"url(#soft-tree)\"><path d=\"M44 78h12v12H44Z\" fill=\"#9d7256\"/><path d=\"M50 9 72 37H61L83 64H17L39 37H28Z\" fill=\"#9ebba0\"/><path d=\"M50 24 77 59H23Z\" fill=\"#83a88c\"/><path d=\"m50 1 3 7 8 1-6 5 2 7-7-4-7 4 2-7-6-5 8-1Z\" fill=\"#f4cf77\"/><circle cx=\"35\" cy=\"46\" r=\"4\" fill=\"#db9695\"/><circle cx=\"62\" cy=\"53\" r=\"4\" fill=\"#f4d38c\"/></g></svg>"},{"id":"plant","name":"작은 화분","price":10,"slot":5,"art":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><path d=\"M50 65V23M50 50 30 32M50 43 70 24\" stroke=\"#73977b\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M48 47Q15 48 18 22Q44 17 48 47ZM53 39Q53 8 81 13Q86 37 53 39ZM49 29Q33 13 50 4Q66 14 49 29ZM50 60Q77 39 86 57Q69 75 50 60Z\" fill=\"#a8cba0\" stroke=\"#789b7d\" stroke-width=\"1.5\"/><path d=\"M25 60H75L68 86Q50 95 32 86Z\" fill=\"#e2ad99\" stroke=\"#bc8d7d\" stroke-width=\"2\"/><ellipse cx=\"50\" cy=\"60\" rx=\"25\" ry=\"7\" fill=\"#a6816e\"/><path d=\"M33 69Q50 75 67 69\" stroke=\"#f8d5c5\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/></svg>"},{"id":"shelf","name":"책장","price":30,"slot":6,"art":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><rect x=\"18\" y=\"8\" width=\"64\" height=\"81\" rx=\"7\" fill=\"#d6ae89\" stroke=\"#a78266\" stroke-width=\"2\"/><rect x=\"25\" y=\"15\" width=\"50\" height=\"66\" rx=\"3\" fill=\"#fff1db\"/><path d=\"M25 37h50M25 59h50\" stroke=\"#bf9874\" stroke-width=\"4\"/><rect x=\"29\" y=\"19\" width=\"8\" height=\"16\" rx=\"2\" fill=\"#9db8ce\"/><rect x=\"39\" y=\"17\" width=\"9\" height=\"18\" rx=\"2\" fill=\"#d6a8b9\"/><rect x=\"50\" y=\"22\" width=\"9\" height=\"13\" rx=\"2\" fill=\"#b8cba6\"/><rect x=\"62\" y=\"19\" width=\"8\" height=\"16\" rx=\"2\" fill=\"#ebc47e\"/><path d=\"M30 55v-13h10v13m3 0v-11h11v11\" fill=\"#c8b4d6\"/><path d=\"M61 55v-8h10v8\" fill=\"#e4af9e\"/><rect x=\"30\" y=\"64\" width=\"40\" height=\"14\" rx=\"3\" fill=\"#e5cbb0\"/><circle cx=\"50\" cy=\"70\" r=\"2.5\" fill=\"#a78266\"/><path d=\"M25 88v5m50-5v5\" stroke=\"#a78266\" stroke-width=\"4\" stroke-linecap=\"round\"/></svg>"},{"id":"table","name":"원목 테이블","price":25,"slot":7,"art":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><path d=\"M25 48 24 82M76 48 77 82M46 58 45 91M61 56 62 86\" stroke=\"#a57c5c\" stroke-width=\"7\" stroke-linecap=\"round\"/><ellipse cx=\"50\" cy=\"43\" rx=\"40\" ry=\"21\" fill=\"#bc906d\"/><ellipse cx=\"50\" cy=\"36\" rx=\"40\" ry=\"21\" fill=\"#efd2ad\" stroke=\"#b58b69\" stroke-width=\"2\"/><ellipse cx=\"50\" cy=\"36\" rx=\"31\" ry=\"15\" fill=\"none\" stroke=\"#dab18a\" stroke-width=\"1.5\"/><path d=\"M29 31q12-8 24-5\" fill=\"none\" stroke=\"#fff2da\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>"},{"id":"toy","name":"곰인형","price":15,"slot":8,"art":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><defs><filter id=\"soft-toy\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"130%\"><feDropShadow dx=\"0\" dy=\"1\" stdDeviation=\"0.6\" flood-color=\"#9b786a\" flood-opacity=\".25\"/></filter></defs><g stroke-linejoin=\"round\" stroke-linecap=\"round\" filter=\"url(#soft-toy)\"><circle cx=\"30\" cy=\"24\" r=\"13\" fill=\"#cfa581\"/><circle cx=\"70\" cy=\"24\" r=\"13\" fill=\"#cfa581\"/><ellipse cx=\"50\" cy=\"67\" rx=\"26\" ry=\"23\" fill=\"#d7b38f\"/><circle cx=\"50\" cy=\"37\" r=\"27\" fill=\"#e0bc99\"/><circle cx=\"40\" cy=\"34\" r=\"3\" fill=\"#684c42\"/><circle cx=\"60\" cy=\"34\" r=\"3\" fill=\"#684c42\"/><ellipse cx=\"50\" cy=\"45\" rx=\"9\" ry=\"7\" fill=\"#f2dcc0\"/><circle cx=\"50\" cy=\"42\" r=\"3\" fill=\"#684c42\"/><path d=\"m38 59 12 5 12-5v12l-12-5-12 5Z\" fill=\"#bc8d9d\"/></g></svg>"},{"id":"fire","name":"벽난로","price":50,"slot":9,"art":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><rect x=\"13\" y=\"18\" width=\"74\" height=\"72\" rx=\"7\" fill=\"#dfb6a4\" stroke=\"#b58e7d\" stroke-width=\"2\"/><path d=\"M21 38h58M21 54h58M21 70h58M34 26v12m28 0v16m-35 0v16m43 0v15\" stroke=\"#f2d4c3\" stroke-width=\"2\"/><path d=\"M30 85V57Q50 29 70 57V85Z\" fill=\"#765d5d\"/><path d=\"M50 80Q31 72 47 50q-2 15 8 19l7-12q12 18-12 23Z\" fill=\"#f6b96b\"/><path d=\"M50 80q-11-8 0-18 12 10 0 18Z\" fill=\"#fff0ad\"/><rect x=\"7\" y=\"12\" width=\"86\" height=\"13\" rx=\"5\" fill=\"#f1d4b8\" stroke=\"#b58e7d\" stroke-width=\"2\"/><rect x=\"9\" y=\"86\" width=\"82\" height=\"7\" rx=\"3\" fill=\"#c69c85\"/></svg>"},{"id":"clock","name":"벽시계","price":15,"slot":10,"art":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><defs><filter id=\"soft-clock\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"130%\"><feDropShadow dx=\"0\" dy=\"1\" stdDeviation=\"0.6\" flood-color=\"#9b786a\" flood-opacity=\".25\"/></filter></defs><g stroke-linejoin=\"round\" stroke-linecap=\"round\" filter=\"url(#soft-clock)\"><circle cx=\"50\" cy=\"48\" r=\"35\" fill=\"#c99d7f\"/><circle cx=\"50\" cy=\"48\" r=\"29\" fill=\"#fff4e2\"/><path d=\"M50 24v24l17 10\" stroke=\"#80675e\" stroke-width=\"4\" stroke-linecap=\"round\"/><circle cx=\"50\" cy=\"48\" r=\"4\" fill=\"#80675e\"/></g></svg>"},{"id":"gift","name":"선물 상자","price":10,"slot":11,"art":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><defs><filter id=\"soft-gift\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"130%\"><feDropShadow dx=\"0\" dy=\"1\" stdDeviation=\"0.6\" flood-color=\"#9b786a\" flood-opacity=\".25\"/></filter></defs><g stroke-linejoin=\"round\" stroke-linecap=\"round\" filter=\"url(#soft-gift)\"><rect x=\"19\" y=\"34\" width=\"62\" height=\"47\" rx=\"4\" fill=\"#c5d9bf\"/><rect x=\"14\" y=\"28\" width=\"72\" height=\"15\" rx=\"4\" fill=\"#d7e6cd\"/><path d=\"M44 28h12v53H44Z\" fill=\"#d69a9e\"/><path d=\"M50 28Q16 4 25 20Q30 31 50 28Q84 4 75 20Q70 31 50 28Z\" fill=\"#d69a9e\"/></g></svg>"},{"id":"cushion","name":"하트 쿠션","price":10,"slot":12,"art":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><defs><filter id=\"soft-cushion\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"130%\"><feDropShadow dx=\"0\" dy=\"1\" stdDeviation=\"0.6\" flood-color=\"#9b786a\" flood-opacity=\".25\"/></filter></defs><g stroke-linejoin=\"round\" stroke-linecap=\"round\" filter=\"url(#soft-cushion)\"><path d=\"M50 77 17 47Q-1 20 24 15Q41 11 50 29Q59 11 76 15Q101 20 83 47Z\" fill=\"#e6b3c4\"/><path d=\"M28 24q-12 3-8 14\" stroke=\"#fff2ed\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/></g></svg>"},{"id":"basket","name":"장난감 바구니","price":20,"slot":13,"art":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><path d=\"M30 44V29Q50 6 70 29V44\" fill=\"none\" stroke=\"#ba916b\" stroke-width=\"7\"/><ellipse cx=\"50\" cy=\"44\" rx=\"36\" ry=\"14\" fill=\"#a98463\"/><circle cx=\"38\" cy=\"37\" r=\"13\" fill=\"#e6b4bd\"/><circle cx=\"62\" cy=\"36\" r=\"12\" fill=\"#b4c8a3\"/><path d=\"M14 44Q50 58 86 44L77 78Q50 95 23 78Z\" fill=\"#e0bc91\" stroke=\"#b38d6a\" stroke-width=\"2\"/><path d=\"M22 57q28 13 56 0M25 68q25 13 50 0M34 53l4 29M50 56v29M66 53l-4 29\" fill=\"none\" stroke=\"#f7dcba\" stroke-width=\"3\"/></svg>"},{"id":"picture","name":"별 그림 액자","price":15,"slot":14,"art":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><defs><filter id=\"soft-picture\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"130%\"><feDropShadow dx=\"0\" dy=\"1\" stdDeviation=\"0.6\" flood-color=\"#9b786a\" flood-opacity=\".25\"/></filter></defs><g stroke-linejoin=\"round\" stroke-linecap=\"round\" filter=\"url(#soft-picture)\"><rect x=\"14\" y=\"13\" width=\"72\" height=\"67\" rx=\"5\" fill=\"#c89b79\"/><rect x=\"21\" y=\"20\" width=\"58\" height=\"53\" fill=\"#e4eaf3\"/><path d=\"m50 27 6 12 14 2-10 10 3 14-13-7-13 7 3-14-10-10 14-2Z\" fill=\"#efc77c\"/></g></svg>"},{"id":"snowman","name":"눈사람 장식","price":20,"slot":15,"art":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><defs><filter id=\"soft-snowman\" x=\"-15%\" y=\"-15%\" width=\"130%\" height=\"130%\"><feDropShadow dx=\"0\" dy=\"1\" stdDeviation=\"0.6\" flood-color=\"#9b786a\" flood-opacity=\".25\"/></filter></defs><g stroke-linejoin=\"round\" stroke-linecap=\"round\" filter=\"url(#soft-snowman)\"><circle cx=\"50\" cy=\"67\" r=\"25\" fill=\"#f7f3ef\"/><circle cx=\"50\" cy=\"31\" r=\"19\" fill=\"#fffdf9\"/><path d=\"M30 19h40v7H30Z\" fill=\"#a9b7d3\"/><path d=\"M38 4h24v15H38Z\" fill=\"#a9b7d3\"/><path d=\"M33 47q17 8 34 0v8q-17 8-34 0Z\" fill=\"#d49b9b\"/><circle cx=\"43\" cy=\"31\" r=\"2\" fill=\"#65504a\"/><circle cx=\"57\" cy=\"31\" r=\"2\" fill=\"#65504a\"/><path d=\"m50 35 12 4-12 3Z\" fill=\"#e7ae76\"/></g></svg>"},{"id":"pethouse","name":"딸기 지붕 동물집","price":60,"slot":16,"art":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><path d=\"M13 42 50 15 88 42v44H13Z\" fill=\"#f8deb9\" stroke=\"#aa8070\" stroke-width=\"2.5\"/><path d=\"M7 43 45 10q5-5 10 0l38 33-9 9-34-27-34 27Z\" fill=\"#e6a0ad\" stroke=\"#b77788\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"M34 86V62a16 16 0 0 1 32 0v24\" fill=\"#9b756a\"/><path d=\"M36 86V64a14 14 0 0 1 28 0v22\" fill=\"#b99483\"/><rect x=\"40\" y=\"32\" width=\"20\" height=\"11\" rx=\"5\" fill=\"#fff4dc\"/><path d=\"M22 62h8m40 0h8\" stroke=\"#d5b48e\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>","category":"pet"},{"id":"catstand","name":"구름 캣타워","price":80,"slot":17,"art":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><ellipse cx=\"50\" cy=\"86\" rx=\"42\" ry=\"9\" fill=\"#b7a0c1\"/><rect x=\"44\" y=\"24\" width=\"12\" height=\"61\" rx=\"5\" fill=\"#e2c39d\" stroke=\"#bc9c80\" stroke-width=\"2\"/><path d=\"M45 34h10m-10 7h10m-10 7h10m-10 7h10m-10 7h10\" stroke=\"#bda082\" stroke-width=\"2\"/><ellipse cx=\"26\" cy=\"56\" rx=\"22\" ry=\"8\" fill=\"#c7b7d9\"/><rect x=\"13\" y=\"48\" width=\"26\" height=\"8\" rx=\"4\" fill=\"#e1d4eb\"/><ellipse cx=\"73\" cy=\"38\" rx=\"23\" ry=\"8\" fill=\"#c7b7d9\"/><path d=\"M26 17q8-13 18-5 7-15 19-3 13-7 18 6 14 9 0 19H27q-15-6-1-17Z\" fill=\"#f0e5f7\" stroke=\"#b7a0c1\" stroke-width=\"2\"/><path d=\"M76 45v14\" stroke=\"#b7a0c1\" stroke-width=\"2\"/><circle cx=\"76\" cy=\"63\" r=\"6\" fill=\"#efb5c1\"/></svg>","category":"pet"},{"id":"petbed","name":"폭신한 토끼 방석","price":35,"slot":18,"art":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><ellipse cx=\"50\" cy=\"69\" rx=\"44\" ry=\"23\" fill=\"#cba5b7\"/><path d=\"M18 55Q12 42 19 35L32 44Q37 40 42 40L39 17Q38 6 46 6Q54 7 54 40H58L64 13Q68 5 75 9Q82 13 68 45Q88 46 93 65Q93 86 50 89Q7 86 7 68Q7 60 18 55Z\" fill=\"#f1cbd8\" stroke=\"#bd91aa\" stroke-width=\"2\"/><ellipse cx=\"50\" cy=\"67\" rx=\"32\" ry=\"15\" fill=\"#fff0e8\" stroke=\"#e1b8c3\" stroke-width=\"2\"/><path d=\"M17 73q32 24 66 0\" fill=\"none\" stroke=\"#fff6ee\" stroke-width=\"2\" stroke-dasharray=\"3 3\"/></svg>","category":"pet"},{"id":"petfeeder","name":"발바닥 식기 세트","price":25,"slot":19,"art":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><rect x=\"6\" y=\"50\" width=\"88\" height=\"30\" rx=\"15\" fill=\"#c3d9c9\" stroke=\"#93b6a4\" stroke-width=\"2\"/><path d=\"M12 43h36l-5 24Q30 75 17 67Z\" fill=\"#e8afbf\" stroke=\"#bd899c\" stroke-width=\"2\"/><ellipse cx=\"30\" cy=\"43\" rx=\"18\" ry=\"9\" fill=\"#b48c72\"/><g fill=\"#e4b58b\"><circle cx=\"23\" cy=\"42\" r=\"4\"/><circle cx=\"34\" cy=\"45\" r=\"4\"/><circle cx=\"38\" cy=\"39\" r=\"3\"/></g><path d=\"M53 43h36l-5 24Q71 75 58 67Z\" fill=\"#a9cce3\" stroke=\"#7fabc8\" stroke-width=\"2\"/><ellipse cx=\"71\" cy=\"43\" rx=\"18\" ry=\"9\" fill=\"#d8f1f4\"/><path d=\"M59 43q12-5 23 0\" stroke=\"#fff\" stroke-width=\"2\" fill=\"none\"/></svg>","category":"pet"},{"id":"scratcher","name":"당근 스크래처","price":30,"slot":20,"art":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><ellipse cx=\"50\" cy=\"85\" rx=\"33\" ry=\"10\" fill=\"#cab092\"/><path d=\"M35 80 40 25Q50 14 60 25l6 55Z\" fill=\"#efbb83\" stroke=\"#c69668\" stroke-width=\"2\"/><path d=\"M40 32l20 5m-21 3 22 5m-23 3 24 5m-25 3 26 5m-27 3 28 5\" stroke=\"#d4a06f\" stroke-width=\"2\"/><path d=\"M49 25Q28 14 37 6Q48 5 51 21Q51 0 62 5Q72 15 54 25Z\" fill=\"#a7c69a\" stroke=\"#83a87c\" stroke-width=\"2\"/></svg>","category":"pet"},{"id":"pettunnel","name":"무지개 놀이 터널","price":45,"slot":21,"art":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><path d=\"M12 74V48Q12 17 47 17h15Q89 17 89 48v26Z\" fill=\"#c0b4da\" stroke=\"#9584b6\" stroke-width=\"2\"/><path d=\"M21 74V48Q21 26 45 26h14Q80 26 80 48v26\" fill=\"#f1c4d1\"/><path d=\"M30 74V49Q30 35 48 35h10Q71 35 71 49v25\" fill=\"#f6d9a5\"/><ellipse cx=\"60\" cy=\"58\" rx=\"24\" ry=\"31\" fill=\"#9e8bad\"/><ellipse cx=\"60\" cy=\"58\" rx=\"17\" ry=\"24\" fill=\"#695d7c\"/><path d=\"M14 76h77\" stroke=\"#b5a1c4\" stroke-width=\"5\" stroke-linecap=\"round\"/></svg>","category":"pet"},{"id":"petball","name":"별무늬 놀이공","price":15,"slot":22,"art":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><circle cx=\"50\" cy=\"53\" r=\"34\" fill=\"#b7d2e3\" stroke=\"#86adc7\" stroke-width=\"2\"/><path d=\"M19 45Q50 22 81 45M20 64Q50 83 80 64\" fill=\"none\" stroke=\"#e8f1f5\" stroke-width=\"5\"/><path d=\"m50 34 6 12 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2Z\" fill=\"#f8dfa0\" stroke=\"#d9bb7e\" stroke-width=\"2\"/><ellipse cx=\"35\" cy=\"34\" rx=\"9\" ry=\"5\" fill=\"#f5fcff\" opacity=\".8\"/></svg>","category":"pet"},{"id":"petbath","name":"오리 거품 욕조","price":55,"slot":23,"art":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><path d=\"M12 46h76L80 78Q50 91 20 78Z\" fill=\"#b9d8e1\" stroke=\"#86acbb\" stroke-width=\"2\"/><ellipse cx=\"50\" cy=\"46\" rx=\"38\" ry=\"12\" fill=\"#e8f5f3\" stroke=\"#9abec8\" stroke-width=\"2\"/><g fill=\"#fffaf2\" stroke=\"#d1e6e7\" stroke-width=\"1.5\"><circle cx=\"28\" cy=\"42\" r=\"10\"/><circle cx=\"42\" cy=\"36\" r=\"13\"/><circle cx=\"55\" cy=\"43\" r=\"10\"/><circle cx=\"71\" cy=\"38\" r=\"12\"/></g><path d=\"M57 44q-9-10 1-15 7-4 10 5 9 0 9 9-3 9-14 8-8-1-6-7Z\" fill=\"#f8d382\"/><path d=\"m68 35 9 3-8 3\" fill=\"#e6a16e\"/><circle cx=\"64\" cy=\"34\" r=\"1.8\" fill=\"#80644f\"/><path d=\"M26 80v7m48-7v7\" stroke=\"#86acbb\" stroke-width=\"5\" stroke-linecap=\"round\"/></svg>","category":"pet"}];
   function petText(tag,t,root){var el=document.createElement(tag);el.textContent=t;root.appendChild(el);return el;}
@@ -6095,23 +6500,23 @@ body.theme-duolingo .avatar-options button[aria-pressed="true"]{outline-color:va
   function petCommit(k,cost,action){if(screenLocked||petKid!==k||petBusy)return false;var st=kidState(k);if(st.total<cost){toast('포인트가 부족해요.');return false;}if(cost&&!window.confirm(cost+'P를 사용할까요?'))return false;var previous=JSON.stringify(st);st.total-=cost;action(st);try{localStorage.setItem(KEYS[k],JSON.stringify(st));}catch(e){states[k]=JSON.parse(previous);toast('저장할 수 없어 변경하지 않았어요.');return false;}save(k,st);paintAll();paintShop();renderAllViews();return true;}
   function stopPetMotion(){clearInterval(petTimer);clearTimeout(petMotion);clearTimeout(petWalkTimer);petBusy=false;petTimer=null;petMotion=null;}
   function closePetRoom(){stopPetMotion();petRoom.hidden=true;petKid=null;petDecor=false;selectedFurniture=null;syncPetBoard(currentView);}
-  function movePet(x,y){var actor=petContent.querySelector('.pet-actor');if(!actor)return 0;clearTimeout(petWalkTimer);var stage=actor.parentNode;var cx=parseFloat(actor.style.left)||45,cy=parseFloat(actor.style.top)||76;var distance=Math.sqrt(Math.pow((x-cx)*stage.clientWidth/100,2)+Math.pow((y-cy)*stage.clientHeight/100,2));var ms=Math.max(1000,Math.min(9500,Math.round(distance/30*1000)));actor.style.transitionDuration=ms+'ms';actor.classList.add('walking');actor.setAttribute('data-facing',x<cx?'left':'right');actor.style.left=x+'%';actor.style.top=y+'%';petWalkTimer=setTimeout(function(){actor.classList.remove('walking');},ms);return ms;}
+  function movePet(x,y){var actor=petContent.querySelector('.pet-actor');if(!actor)return 0;clearTimeout(petWalkTimer);var stage=actor.parentNode;var cx=parseFloat(actor.style.left)||45,cy=parseFloat(actor.style.top)||76;var distance=Math.sqrt(Math.pow((x-cx)*stage.clientWidth/100,2)+Math.pow((y-cy)*stage.clientHeight/100,2));var ms=Math.max(850,Math.min(2200,Math.round(distance/90*1000)));actor.style.transitionDuration=ms+'ms';actor.classList.add('walking');actor.setAttribute('data-facing',x<cx?'left':'right');actor.style.left=x+'%';actor.style.top=y+'%';petWalkTimer=setTimeout(function(){actor.classList.remove('walking');},ms);return ms;}
   function petNight(){var h=kstNow().getHours();return h>=21||h<7;}
   function petSay(actor,message){var b=actor.querySelector('.pet-speech');if(!b){b=document.createElement('span');b.className='pet-speech';b.setAttribute('role','status');actor.appendChild(b);}b.textContent=message;b.hidden=false;}
   function petSleep(stage,on){stage.classList.toggle('pet-night',on);stage.querySelectorAll('.pet-actor').forEach(function(a,i){a.classList.toggle('pet-asleep',on);if(on){a.classList.remove('walking');a.style.transitionDuration='0ms';a.style.left=(i===0?45:i===1?23:78)+'%';a.style.top='83%';var z=a.querySelector('.pet-zzz');if(!z){z=document.createElement('span');z.className='pet-zzz';z.textContent='Z z z';a.appendChild(z);}}});}
   function petWander(){if(!petKid||petRoom.hidden||petBusy||screenLocked||petDecor||petTab!=='room')return;var stage=petContent.querySelector('.pet-diorama');if(!stage)return;if(stage.classList.contains('pet-night')!==petNight()){renderPetRoom();return;}if(petNight())return;var actor=stage.querySelector('.pet-actor');if(!actor||actor.classList.contains('walking'))return;var spots=[[20,80],[40,70],[60,78],[82,67],[53,91],[31,60],[72,91]];var pos=spots[Math.floor(Math.random()*spots.length)];movePet(pos[0],pos[1]);}
   function petArt(root,item){var span=document.createElement('span');span.className='furniture-art';span.innerHTML=item.art;root.appendChild(span);}
-  function renderPetRoom(){stopPetMotion();var k=petKid;if(!k)return;var st=kidState(k);var p=st.pet||(st.pet=normalizePet(null));p.owned=p.owned||[];p.placed=p.placed||[];petContent.textContent='';document.getElementById('pet-room-title').textContent=kidName(k)+'의 작은 동물 집';petText('p','보유 포인트 '+st.total+'P',petContent).className='pet-balance';
-  if(!p.type){petContent.classList.remove('pet-shopping');petText('p','함께할 아기 동물을 입양해요!',petContent);var grid=document.createElement('div');grid.className='avatar-options';petContent.appendChild(grid);avatarOptions.forEach(function(o){var b=petButton(grid,o[1]+' · 20P',function(){if(petCommit(k,20,function(state){state.pet=normalizePet({type:o[0],xp:0});})){renderPetRoom();var nameInput=petContent.querySelector('.pet-name-input');if(nameInput)nameInput.focus();}},st.total<20);var im=document.createElement('img');im.src=o[2];im.alt='';b.insertBefore(im,b.firstChild);});return;}
+  function renderPetRoom(){stopPetMotion();var k=petKid;if(!k)return;var st=kidState(k);var p=st.pet||(st.pet=normalizePet(null));p.owned=p.owned||[];p.placed=p.placed||[];petContent.textContent='';petContent.className='';petRoom.classList.toggle('pet-kid-hong',k==='hong');petRoom.classList.toggle('pet-kid-seul',k==='seul');document.getElementById('pet-room-title').textContent=kidName(k)+'의 동물 방';var bal=petText('p','보유 '+st.total+'P',petContent);bal.className='pet-balance';
+  if(!p.type){petContent.classList.add('pet-adopt-screen');var intro=petText('h2','함께할 아기 동물을 골라 보세요',petContent);intro.className='pet-adopt-title';petText('p','한 마리를 입양하면 방에서 함께 살아요 · 입양 20P',petContent).className='pet-shop-note';var grid=document.createElement('div');grid.className='avatar-options';petContent.appendChild(grid);avatarOptions.forEach(function(o){petAdoptCard(grid,o,'입양',20,function(){if(petCommit(k,20,function(state){state.pet=normalizePet({type:o[0],xp:0});})){renderPetRoom();var nameInput=petContent.querySelector('.pet-name-input');if(nameInput)nameInput.focus();}},st.total<20);});return;}
   p.companions=p.companions||[];
   function chooseCompanion(i){if(petDecor||petBusy)return;if(petCommit(k,0,function(state){var pp=state.pet,old=petProfile(pp),next=pp.companions[i];Object.assign(pp,next);pp.companions[i]=old;}))renderPetRoom();}
-  if(petTab==='adopt'){petContent.classList.remove('pet-shopping');petText('p','동물 가족 '+(1+p.companions.length)+' / 3',petContent);petButton(petContent,'동물 방으로 돌아가기',function(){petTab='room';renderPetRoom();});var ag=document.createElement('div');ag.className='avatar-options';petContent.appendChild(ag);avatarOptions.forEach(function(o){var b=petButton(ag,o[1]+' · 100P',function(){if((kidState(k).pet.companions||[]).length>=2)return;if(petCommit(k,100,function(state){var pp=state.pet;pp.companions=pp.companions||[];pp.companions.push(petProfile({type:o[0],xp:0}));})){petTab='room';renderPetRoom();}},st.total<100||p.companions.length>=2);var im=document.createElement('img');im.src=o[2];im.alt='';b.insertBefore(im,b.firstChild);});return;}
-  var opt=avatarOptions.find(function(o){return o[0]===p.type;});if(!opt)return;var stage=document.createElement('div');stage.className='pet-diorama';petContent.appendChild(stage);stage.innerHTML='<div class="pet-wall"></div><div class="pet-window"><span>❄</span><span>❄</span></div><div class="pet-floor"></div><div class="pet-bowl"><i></i></div><div class="pet-actor"><div class="pet-shadow"></div><div class="pet-animal"></div><span class="pet-heart">♥</span></div>';
+  if(petTab==='adopt'){petContent.classList.remove('pet-shopping');var ahead=document.createElement('div');ahead.className='pet-adopt-head';petContent.appendChild(ahead);petText('h3','동물 가족 '+(1+p.companions.length)+' / 3',ahead).className='pet-adopt-title';var backBtn=petButton(ahead,'돌아가기',function(){petTab='room';renderPetRoom();});backBtn.classList.add('pa-soft');var ag=document.createElement('div');ag.className='avatar-options';petContent.appendChild(ag);avatarOptions.forEach(function(o){petAdoptCard(ag,o,'입양',100,function(){if((kidState(k).pet.companions||[]).length>=2)return;if(petCommit(k,100,function(state){var pp=state.pet;pp.companions=pp.companions||[];pp.companions.push(petProfile({type:o[0],xp:0}));})){petTab='room';renderPetRoom();}},st.total<100||p.companions.length>=2);});var an=petText('p','친구는 최대 2마리까지 · 방에서 함께 지내요',petContent);an.className='pet-shop-note';return;}
+  var opt=avatarOptions.find(function(o){return o[0]===p.type;});if(!opt)return;var stage=document.createElement('div');stage.className='pet-diorama';petContent.appendChild(stage);stage.innerHTML='<div class="pet-wall"></div><div class="pet-clouds" aria-hidden="true"><i class="pc c1"></i><i class="pc c2"></i><i class="pc c3"></i><i class="pc c4"></i></div><div class="pet-birds" aria-hidden="true"><i></i><i></i><i></i></div><div class="pet-bunting" aria-hidden="true"><svg viewBox="0 0 600 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0 6 Q150 44 300 12 Q450 44 600 6" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/><path d="M20 10 l19 3 l-10 23Z" fill="#58CC02"/><path d="M80 24 l19 3 l-10 23Z" fill="#1CB0F6"/><path d="M140 31 l19 3 l-10 23Z" fill="#FFC800"/><path d="M200 30 l19 3 l-10 23Z" fill="#FF9600"/><path d="M260 19 l19 3 l-10 23Z" fill="#CE82FF"/><path d="M320 13 l19 3 l-10 23Z" fill="#58CC02"/><path d="M380 19 l19 3 l-10 23Z" fill="#1CB0F6"/><path d="M440 29 l19 3 l-10 23Z" fill="#FFC800"/><path d="M500 30 l19 3 l-10 23Z" fill="#FF9600"/><path d="M560 19 l19 3 l-10 23Z" fill="#CE82FF"/></svg></div><div class="pet-window" aria-hidden="true"><i class="pw-sun"></i><i class="pw-moon"></i><i class="pw-cloud c2"></i><i class="pw-cloud c1"></i><i class="pw-hill h2"></i><i class="pw-hill h1"></i><i class="pw-tree"></i></div><div class="pet-floor"></div><div class="pet-bowl"><i></i></div><div class="pet-actor"><div class="pet-shadow"></div><div class="pet-animal"></div><span class="pet-heart">♥</span></div>';
   var actor=stage.querySelector('.pet-actor'),animal=actor.querySelector('.pet-animal'),im=document.createElement('img');im.src=opt[2];im.alt=opt[1];animal.appendChild(im);var growth=p.xp<30?0:p.xp<90?1:p.xp<180?2:3;actor.setAttribute('data-growth',String(growth));actor.setAttribute('role','button');actor.setAttribute('tabindex','0');actor.setAttribute('aria-label','동물 쓰다듬기');p.companions.forEach(function(q,i){var o=avatarOptions.find(function(a){return a[0]===q.type;});if(!o)return;var other=document.createElement('div');other.className='pet-actor pet-companion';other.style.left=(i===0?23:78)+'%';other.style.top='76%';other.dataset.growth=String(q.xp<30?0:q.xp<90?1:q.xp<180?2:3);other.setAttribute('role','button');other.tabIndex=0;other.setAttribute('aria-label',(q.name||o[1])+' 돌보기');other.innerHTML='<div class="pet-shadow"></div><div class="pet-animal"></div>';var image=document.createElement('img');image.src=o[2];image.alt=q.name||o[1];other.querySelector('.pet-animal').appendChild(image);other.addEventListener('click',function(e){e.stopPropagation();chooseCompanion(i);});other.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();chooseCompanion(i);}});stage.appendChild(other);});var slots=[[19,73],[80,70],[25,93],[82,92],[48,68],[48,94],[15,83],[85,82]];
   p.positions=p.positions||{};
   if(petDecor)stage.classList.add('decorating');
   var decorBar=document.createElement('div');decorBar.className='pet-decor-bar';petContent.insertBefore(decorBar,stage);
-  var decorToggle=petButton(decorBar,petDecor?'완료':'집 꾸미기',function(){if(screenLocked||petBusy)return;petDecor=!petDecor;selectedFurniture=null;renderPetRoom();});
+  var decorToggle=petButton(decorBar,petDecor?'✓ 완료':'🛋️ 집 꾸미기',function(){if(screenLocked||petBusy)return;petDecor=!petDecor;selectedFurniture=null;renderPetRoom();});
   decorToggle.classList.add('pet-decor-toggle');var hint=petText('span',petDecor?'가구를 선택하세요.':'',decorBar);hint.className='pet-decor-hint';
   function wallItem(id){return id==='clock'||id==='picture';}
   function clampFurniture(id,x,y){return [Math.round(Math.max(0,Math.min(100,x))*10)/10,Math.round(Math.max(0,Math.min(100,y))*10)/10];}
@@ -6165,12 +6570,48 @@ body.theme-duolingo .avatar-options button[aria-pressed="true"]{outline-color:va
     else{f.addEventListener('touchstart',function(e){if(!petDecor)return;e.preventDefault();begin(e.touches[0]);},{passive:false});f.addEventListener('touchmove',function(e){if(!drag)return;e.preventDefault();moving(e.touches[0]);},{passive:false});f.addEventListener('touchend',finish);f.addEventListener('touchcancel',function(){drag=null;});}
   });
   if(petDecor)pickFurniture(null);
-  var info=document.createElement('div');info.className='pet-level';petContent.appendChild(info);var stages=['아기','어린이','청소년','어른'];petText('strong',(p.name||opt[1])+' · '+stages[growth]+' · Lv. '+(1+Math.floor(p.xp/30)),info);var progress=document.createElement('progress');progress.max=30;progress.value=p.xp%30;info.appendChild(progress);petText('span',(p.xp%30)+' / 30 XP',info);var status=petText('p','방 안을 돌아다니고 있어요.',petContent);status.className='pet-status';var naming=document.createElement('div');naming.className='pet-naming';petContent.appendChild(naming);var input=document.createElement('input');input.type='text';input.maxLength=12;input.className='pet-name-input';input.placeholder='동물 이름을 지어주세요';input.value=p.name||'';input.setAttribute('aria-label','동물 이름');naming.appendChild(input);petButton(naming,'이름 저장',function(){var value=input.value.trim();if(!value){toast('이름을 입력해 주세요.');return;}if(petCommit(k,0,function(state){state.pet.name=value;}))renderPetRoom();});
-  function patPet(){if(screenLocked||petBusy||petKid!==k||petDecor)return;if(petNight()){petSay(actor,'잘 자요… 내일 또 놀자!');clearTimeout(petMotion);petMotion=setTimeout(function(){if(petKid===k&&!petRoom.hidden)renderPetRoom();},2800);return;}var now=kidState(k).pet;var day=dateKey(kstNow());var count=now.patDate===day?now.patCount||0:0;var gain=count<5?2:0;if(gain&&!petCommit(k,0,function(state){state.pet.patDate=day;state.pet.patCount=count+1;state.pet.xp+=gain;}))return;petBusy=true;actor.classList.add('petted');var sayings=['쓰담쓰담 너무 좋아!','너랑 함께라서 행복해!','사랑해!','기분이 몽글몽글해!','오늘도 함께 놀자!','고마워, 내 친구!','한 번 더 쓰다듬어 줘!'];petSay(actor,sayings[Math.floor(Math.random()*sayings.length)]);status.textContent=(now.name||opt[1])+'이(가) 기분 좋아해요!'+(gain?' +2 XP':'');petMotion=setTimeout(function(){if(petKid!==k||petRoom.hidden)return;renderPetRoom();},3000);}
+    var stages=['아기','어린이','청소년','어른'];
+  var todayP=dateKey(kstNow());
+  var feedToday=p.feedDate===todayP?Math.min(9,p.feedCount||0):0;
+  var patToday=p.patDate===todayP?Math.min(5,p.patCount||0):0;
+  var playToday=p.playDate===todayP?Math.min(9,p.playCount||0):0;
+  var xpPct=Math.round((p.xp%30)/30*100),fullPct=Math.min(100,35+feedToday*22),lovePct=Math.min(100,20+patToday*14+playToday*18);
+  var info=document.createElement('div');info.className='pet-level';petContent.appendChild(info);
+  info.innerHTML='<div class="pl-head"><span class="pl-lv">Lv.'+(1+Math.floor(p.xp/30))+'</span><strong></strong><span class="pl-stage">'+stages[growth]+'</span></div>'
+    +'<div class="pl-row xp"><span class="pl-ic">⭐</span><span class="pl-lb">경험치</span><span class="pl-track"><i style="width:'+xpPct+'%"></i></span><span class="pl-num">'+(p.xp%30)+'/30</span></div>'
+    +'<div class="pl-row feed"><span class="pl-ic">🍖</span><span class="pl-lb">포만감</span><span class="pl-track"><i style="width:'+fullPct+'%"></i></span><span class="pl-num">'+fullPct+'%</span></div>'
+    +'<div class="pl-row love"><span class="pl-ic">💛</span><span class="pl-lb">친밀도</span><span class="pl-track"><i style="width:'+lovePct+'%"></i></span><span class="pl-num">'+lovePct+'%</span></div>';
+  info.querySelector('.pl-head strong').textContent=(p.name||opt[1]);
+  var goal=document.createElement('div');goal.className='pet-goal';petContent.appendChild(goal);var doneN=(patToday>0?1:0)+(feedToday>0?1:0)+(playToday>0?1:0);goal.innerHTML='<div class="pg-title">오늘의 돌봄 <b>'+doneN+'/3</b></div><div class="pg-items"><span class="'+(patToday>0?'done':'')+'">👋 쓰담쓰담</span><span class="'+(feedToday>0?'done':'')+'">🍖 밥 주기</span><span class="'+(playToday>0?'done':'')+'">🎾 놀아주기</span></div>';
+  var status=petText('p','방 안을 돌아다니고 있어요.',petContent);status.className='pet-status';
+  var naming=document.createElement('div');naming.className='pet-naming';petContent.appendChild(naming);var input=document.createElement('input');input.type='text';input.maxLength=12;input.className='pet-name-input';input.placeholder='동물 이름';input.value=p.name||'';input.setAttribute('aria-label','동물 이름');naming.appendChild(input);var nameSave=petButton(naming,'이름 저장',function(){var value=input.value.trim();if(!value){toast('이름을 입력해 주세요.');return;}if(petCommit(k,0,function(state){state.pet.name=value;}))renderPetRoom();});nameSave.classList.add('pa-soft');
+  function petActionBtn(root,cls,icon,label,costText,action,disabled){var b=document.createElement('button');b.type='button';b.className='pet-action '+cls;b.disabled=!!disabled;var ic=document.createElement('span');ic.className='pa-ic';ic.textContent=icon;var tx=document.createElement('span');tx.className='pa-tx';tx.textContent=label;var co=document.createElement('span');co.className='pa-cost';co.textContent=costText;b.appendChild(ic);b.appendChild(tx);b.appendChild(co);b.addEventListener('click',action);root.appendChild(b);return b;}
+  function petAdoptCard(root,o,label,cost,fn,disabled){var b=document.createElement('button');b.type='button';b.className='pet-action pet-adopt-card';b.disabled=!!disabled;var im=document.createElement('img');im.src=o[2];im.alt='';var nm=document.createElement('strong');nm.textContent=o[1];var pr=document.createElement('span');pr.className='pet-price';pr.textContent=label+' '+cost+'P';b.appendChild(im);b.appendChild(nm);b.appendChild(pr);b.addEventListener('click',fn);root.appendChild(b);return b;}
+  function petFx(target,text,kind){var host=target&&target.parentNode;if(!host||!host.getBoundingClientRect)return;var ar=target.getBoundingClientRect(),sr=host.getBoundingClientRect();if(!sr.width||!sr.height)return;var wrap=document.createElement('span');wrap.className='pet-pop';wrap.style.left=Math.max(10,Math.min(90,(ar.left+ar.width/2-sr.left)/sr.width*100))+'%';wrap.style.top=Math.max(6,Math.min(82,(ar.top-sr.top)/sr.height*100-13))+'%';var badge=document.createElement('b');badge.className='pop-xp'+(kind==='level'?' lvl':'');badge.textContent=text;wrap.appendChild(badge);for(var i=0;i<5;i++){var bit=document.createElement('i');bit.className='pop-bit'+(kind==='love'?'':' star');bit.textContent=kind==='love'?['♥','💛','♥'][i%3]:(kind==='feed'?'🍖':'★');bit.style.setProperty('--dx',(Math.random()*130-65).toFixed(0)+'px');bit.style.setProperty('--dy',(-46-Math.random()*64).toFixed(0)+'px');bit.style.setProperty('--rt',(Math.random()*70-35).toFixed(0)+'deg');bit.style.animationDelay=(i*45)+'ms';wrap.appendChild(bit);}host.appendChild(wrap);setTimeout(function(){if(wrap.parentNode)wrap.parentNode.removeChild(wrap);},1700);}
+  function patPet(){if(screenLocked||petBusy||petKid!==k||petDecor)return;if(petNight()){petSay(actor,'잘 자요… 내일 또 놀자!');clearTimeout(petMotion);petMotion=setTimeout(function(){if(petKid===k&&!petRoom.hidden)renderPetRoom();},2800);return;}var now=kidState(k).pet;var today2=dateKey(kstNow());var count=now.patDate===today2?now.patCount||0:0;var gain=count<5?2:0;if(gain&&!petCommit(k,0,function(state){state.pet.patDate=today2;state.pet.patCount=count+1;state.pet.xp+=gain;}))return;petBusy=true;actor.classList.add('petted');var sayings=['쓰담쓰담 너무 좋아!','너랑 함께라서 행복해!','사랑해!','기분이 몽글몽글해!','오늘도 함께 놀자!','고마워, 내 친구!','한 번 더 쓰다듬어 줘!'];petSay(actor,sayings[Math.floor(Math.random()*sayings.length)]);petFx(actor,gain?'+2 XP':'♥','love');status.textContent=(now.name||opt[1])+'이(가) 기분 좋아해요!';petMotion=setTimeout(function(){if(petKid!==k||petRoom.hidden)return;renderPetRoom();},3000);}
   actor.addEventListener('click',patPet);actor.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();patPet();}});
-  var actions=document.createElement('div');actions.className='pet-actions';petContent.appendChild(actions);petButton(actions,'쓰담쓰담 · 무료',patPet,false);[['간식 주기',10,5,'snack'],['밥 주기',20,10,'meal'],['장난감 주기',30,15,'play']].forEach(function(a){petButton(actions,a[0]+' · '+a[1]+'P',function(){if(petNight()){petSay(actor,'지금은 꿈나라에 있어요!');clearTimeout(petMotion);petMotion=setTimeout(function(){if(petKid===k&&!petRoom.hidden)renderPetRoom();},2600);return;}if(!petCommit(k,a[1],function(state){state.pet.xp+=a[2];}))return;petBusy=true;Array.prototype.forEach.call(petContent.querySelectorAll('button'),function(b){b.disabled=true;});petContent.querySelector('.pet-balance').textContent='보유 포인트 '+kidState(k).total+'P';var bowl=stage.querySelector('.pet-bowl'),travelMs=0;if(a[3]==='play'){travelMs=movePet(50,77);status.textContent='장난감으로 즐겁게 놀아요!';}else{bowl.classList.add('full');travelMs=movePet(76,88);status.textContent=a[0]+'! 밥그릇으로 가고 있어요.';}petMotion=setTimeout(function(){if(petKid!==k||petRoom.hidden)return;actor.classList.add(a[3]==='play'?'playing':'eating');status.textContent=a[3]==='play'?'신나게 놀아요!':'냠냠! 맛있게 먹어요.';petMotion=setTimeout(function(){if(petKid!==k||petRoom.hidden)return;bowl.classList.remove('full');actor.classList.remove('eating','playing');renderPetRoom();toast('행복해졌어요! +'+a[2]+' XP');},2200);},Math.max(1200,travelMs));},st.total<a[1]||petNight());});
-  var tabs=document.createElement('div');tabs.className='pet-tabs';petContent.appendChild(tabs);[['room','동물 방'],['shop','가구 상점'],['owned','내 가구'],['adopt','동물 입양']].forEach(function(t){var b=petButton(tabs,t[1],function(){if(screenLocked||petBusy)return;petTab=t[0];petDecor=false;selectedFurniture=null;renderPetRoom();});b.setAttribute('aria-pressed',String(petTab===t[0]));});if(petTab!=='room'){var grid=document.createElement('div');grid.className='pet-shop-grid';petContent.appendChild(grid);petText('p','배치 '+p.placed.length+' / 8 · 구매한 가구는 다시 보관할 수 있어요.',grid).className='pet-shop-note';
-  var previousCategory='';furniture.filter(function(item){return petTab==='shop'||p.owned.indexOf(item.id)>=0;}).forEach(function(item){var category=item.category==='pet'?'반려동물 전용 가구':'일반 가구와 장식';if(category!==previousCategory){petText('h3',category,grid).className='pet-shop-category';previousCategory=category;}var tile=document.createElement('div');tile.className='pet-shop-tile';grid.appendChild(tile);petArt(tile,item);petText('strong',item.name,tile);var owned=p.owned.indexOf(item.id)>=0,placed=p.placed.indexOf(item.id)>=0;petButton(tile,owned?(placed?'보관하기':'배치하기'):item.price+'P 구매',function(){var now=kidState(k).pet;var already=now.owned.indexOf(item.id)>=0;if(already&&now.placed.indexOf(item.id)<0&&now.placed.length>=8){toast('가구를 하나 보관한 뒤 배치해 주세요.');return;}if(petCommit(k,already?0:item.price,function(state){var pp=state.pet;if(pp.owned.indexOf(item.id)<0){pp.owned.push(item.id);if(pp.placed.length<8)pp.placed.push(item.id);}else{var i=pp.placed.indexOf(item.id);if(i>=0)pp.placed.splice(i,1);else if(pp.placed.length<8)pp.placed.push(item.id);}}))renderPetRoom();},!owned&&st.total<item.price);});if(petTab==='owned'&&!p.owned.length)petText('p','아직 구매한 가구가 없어요.',grid);}petContent.insertBefore(tabs,stage);var family=document.createElement('div');family.className='pet-family';petContent.insertBefore(family,stage);petText('strong','돌볼 동물: '+(p.name||opt[1]),family);p.companions.forEach(function(q,i){var o=avatarOptions.find(function(a){return a[0]===q.type;});petButton(family,(q.name||(o?o[1]:q.type))+' 선택',function(){chooseCompanion(i);});});family.hidden=petDecor||petTab!=='room';petContent.insertBefore(decorBar,info);petContent.classList.toggle('pet-shopping',petTab!=='room');if(petDecor){info.hidden=true;naming.hidden=true;status.hidden=true;actions.hidden=true;}if(petTab!=='room'){stage.hidden=true;decorBar.hidden=true;info.hidden=true;naming.hidden=true;status.hidden=true;actions.hidden=true;tabs.querySelectorAll('button').forEach(function(b){b.disabled=false;});}else{petSleep(stage,petNight());if(petNight()){status.textContent='밤 9시부터 아침 7시까지 꿈나라에서 쉬어요.';actor.setAttribute('aria-label','잠자는 동물에게 인사하기');}petTimer=setInterval(petWander,5000);}}
+  var actions=document.createElement('div');actions.className='pet-actions';petContent.appendChild(actions);
+  petActionBtn(actions,'pa-green','👋','쓰담쓰담','무료',patPet,false);
+  [['간식 주기','🍪',10,5,'snack','pa-gold'],['밥 주기','🍚',20,10,'meal','pa-orange'],['놀아주기','🎾',30,15,'play','pa-blue']].forEach(function(a){petActionBtn(actions,a[5],a[1],a[0],a[2]+'P',function(){if(petNight()){petSay(actor,'지금은 꿈나라에 있어요!');clearTimeout(petMotion);petMotion=setTimeout(function(){if(petKid===k&&!petRoom.hidden)renderPetRoom();},2600);return;}var xp0=kidState(k).pet.xp;if(!petCommit(k,a[2],function(state){state.pet.xp+=a[3];var d=dateKey(kstNow()),pp=state.pet;if(a[4]==='play'){pp.playCount=(pp.playDate===d?pp.playCount||0:0)+1;pp.playDate=d;}else{pp.feedCount=(pp.feedDate===d?pp.feedCount||0:0)+(a[4]==='meal'?2:1);pp.feedDate=d;}}))return;petBusy=true;Array.prototype.forEach.call(petContent.querySelectorAll('button'),function(b){b.disabled=true;});var balEl=petContent.querySelector('.pet-balance');if(balEl)balEl.textContent='보유 '+kidState(k).total+'P';var bowl=stage.querySelector('.pet-bowl'),travelMs=0;if(a[4]==='play'){travelMs=movePet(50,77);status.textContent='장난감으로 즐겁게 놀아요!';}else{bowl.classList.add('full');travelMs=movePet(74,86);status.textContent=a[0]+'! 밥그릇으로 가고 있어요.';}var lv0=1+Math.floor(xp0/30),lv1=1+Math.floor(kidState(k).pet.xp/30);var sb=actor.querySelector('.pet-speech');if(sb)sb.hidden=true;petFx(actor,'+'+a[3]+' XP',a[4]==='play'?'love':'feed');petMotion=setTimeout(function(){if(petKid!==k||petRoom.hidden)return;actor.classList.add(a[4]==='play'?'playing':'eating');status.textContent=a[4]==='play'?'신나게 놀아요!':'냠냠! 맛있게 먹어요.';petMotion=setTimeout(function(){if(petKid!==k||petRoom.hidden)return;bowl.classList.remove('full');actor.classList.remove('eating','playing');renderPetRoom();var fresh=petContent.querySelector('.pet-actor');if(lv1>lv0&&fresh){petFx(fresh,'Lv.'+lv1+'!','level');petSay(fresh,'레벨 업! 나 자랐어!');}else{toast('행복해졌어요! +'+a[3]+' XP');}},1700);},Math.max(1100,travelMs));},st.total<a[2]||petNight());});
+  var tabs=document.createElement('div');tabs.className='pet-tabs';petContent.appendChild(tabs);[['room','🏡 동물 방'],['shop','🛋️ 가구 상점'],['owned','📦 내 가구'],['adopt','🐣 동물 입양']].forEach(function(t){var b=petButton(tabs,t[1],function(){if(screenLocked||petBusy)return;petTab=t[0];petDecor=false;selectedFurniture=null;renderPetRoom();});b.setAttribute('aria-pressed',String(petTab===t[0]));});if(petTab!=='room'){var grid=document.createElement('div');grid.className='pet-shop-grid';petContent.appendChild(grid);petText('p','배치 '+p.placed.length+' / 8 · 구매한 가구는 다시 보관할 수 있어요.',grid).className='pet-shop-note';
+  var previousCategory='';furniture.filter(function(item){return petTab==='shop'||p.owned.indexOf(item.id)>=0;}).forEach(function(item){var category=item.category==='pet'?'반려동물 전용 가구':'일반 가구와 장식';if(category!==previousCategory){petText('h3',category,grid).className='pet-shop-category';previousCategory=category;}var tile=document.createElement('div');tile.className='pet-shop-tile';grid.appendChild(tile);petArt(tile,item);petText('strong',item.name,tile);var owned=p.owned.indexOf(item.id)>=0,placed=p.placed.indexOf(item.id)>=0;var buyBtn=petButton(tile,owned?(placed?'보관하기':'배치하기'):item.price+'P 구매',function(){var now=kidState(k).pet;var already=now.owned.indexOf(item.id)>=0;if(already&&now.placed.indexOf(item.id)<0&&now.placed.length>=8){toast('가구를 하나 보관한 뒤 배치해 주세요.');return;}if(petCommit(k,already?0:item.price,function(state){var pp=state.pet;if(pp.owned.indexOf(item.id)<0){pp.owned.push(item.id);if(pp.placed.length<8)pp.placed.push(item.id);}else{var i=pp.placed.indexOf(item.id);if(i>=0)pp.placed.splice(i,1);else if(pp.placed.length<8)pp.placed.push(item.id);}}))renderPetRoom();},!owned&&st.total<item.price);buyBtn.classList.add(owned?'pa-soft':'pa-green');});if(petTab==='owned'&&!p.owned.length)petText('p','아직 구매한 가구가 없어요.',grid);}petContent.insertBefore(tabs,stage);var family=document.createElement('div');family.className='pet-family';petContent.insertBefore(family,stage);petText('strong','돌볼 동물',family);p.companions.forEach(function(q,i){var o=avatarOptions.find(function(a){return a[0]===q.type;});if(!o)return;var fb=petButton(family,(q.name||(o?o[1]:q.type))+' 선택',function(){chooseCompanion(i);});fb.classList.add('pa-soft');});family.hidden=petDecor||petTab!=='room';
+  if(petTab==='room'){
+    var top=document.createElement('div');top.className='pet-top';top.appendChild(bal);top.appendChild(tabs);
+    var main=document.createElement('div');main.className='pet-main';main.appendChild(stage);main.appendChild(decorBar);
+    var side=document.createElement('div');side.className='pet-side';side.appendChild(info);side.appendChild(goal);side.appendChild(status);side.appendChild(naming);side.appendChild(actions);side.appendChild(family);
+    petContent.textContent='';petContent.className='pet-layout'+(petDecor?' pet-decor':'');petContent.appendChild(top);petContent.appendChild(main);petContent.appendChild(side);
+    if(petDecor){info.hidden=true;naming.hidden=true;status.hidden=true;actions.hidden=true;family.hidden=true;}
+    petSleep(stage,petNight());
+    if(petNight()){status.textContent='밤 9시부터 아침 7시까지 꿈나라에서 쉬어요.';actor.setAttribute('aria-label','잠자는 동물에게 인사하기');}
+    petSay(actor,petNight()?'쿨쿨… 자고 있어요':'안녕! 오늘도 같이 놀자!');
+    clearTimeout(petSpeechTimer);petSpeechTimer=setTimeout(function(){if(petKid===k&&!petRoom.hidden&&!petDecor){var sb=actor.querySelector('.pet-speech');if(sb)sb.hidden=true;}},6500);
+    petTimer=setInterval(petWander,5000);
+  }else{
+    var top2=document.createElement('div');top2.className='pet-top';top2.appendChild(bal);top2.appendChild(tabs);petContent.insertBefore(top2,petContent.firstChild);
+    petContent.classList.add('pet-shopping');
+    stage.hidden=true;decorBar.hidden=true;info.hidden=true;naming.hidden=true;status.hidden=true;actions.hidden=true;family.hidden=true;
+    tabs.querySelectorAll('button').forEach(function(b){b.disabled=false;});
+  }}
   var petHomeParent=petRoom.parentNode,petHomeNext=petRoom.nextSibling;
   function setPetInline(on){if(on){boardEl.appendChild(petRoom);petRoom.classList.add('pet-inline');petRoom.setAttribute('role','region');petRoom.removeAttribute('aria-modal');}else{petRoom.classList.remove('pet-inline');petHomeParent.insertBefore(petRoom,petHomeNext);petRoom.setAttribute('role','dialog');petRoom.setAttribute('aria-modal','true');}document.getElementById('pet-close').textContent=on?'⛶':'✕';document.getElementById('pet-close').setAttribute('aria-label',on?'동물 방 전체 화면':'닫기');}
   function syncPetBoard(v){stopPetMotion();petDecor=false;selectedFurniture=null;petTab='room';if(v==='hong'||v==='seul'){setPetInline(true);petKid=v;petRoom.hidden=false;renderPetRoom();}else{petRoom.hidden=true;petKid=null;setPetInline(false);}}
