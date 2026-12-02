@@ -1,10 +1,10 @@
-<!-- kids-board · 듀오링고(Duolingo) 기본 테마 · 2026-12-02 -->
+<!-- kids-board · 듀오링고(Duolingo) 다크 기본 테마 · 2026-12-02 -->
 <!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#c6996a">
+<meta name="theme-color" content="#131F24">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -1470,223 +1470,272 @@ body.theme-diary .side-mini{background:#f8eee1;color:#705047;border:1px solid #b
 @media(max-width:759px){.board[data-view="hong"],.board[data-view="seul"]{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto}.board[data-view="hong"] #pet-room,.board[data-view="seul"] #pet-room{min-height:380px}#pet-room.pet-inline .pet-diorama{height:260px}}
 
 /* =====================================================================
-   🦉 듀오링고(Duolingo) 테마 · 기본값
-   - 촉감 있는 3D 푸시 버튼(두꺼운 아래 테두리 + 눌림), 밝은 화이트/아이보리 바탕
-   - 홍박사 = 스카이 블루, 슬 = 코랄/오렌지, 포인트·상점 = 골드, 신비한 카드 = 퍼플
+   🦉 듀오링고(Duolingo) 다크 테마 · 기본값
+   - 실제 듀오링고 다크 모드 감성: 딥 다크 네이비 바탕(#131F24), 카드(#202F36),
+     경계(#37464F), 3D 푸시 버튼, 골드 XP·초록 게이지·퍼플 신비한 카드.
+   - 홍박사 = 듀오 블루, 슬 = 듀오 퍼플(Super) 유닛 배너.
    - 기존 기능·데이터(localStorage 키, 동기화, 8칸 할 일, 잠금, 상점)는 그대로 두고
      변수와 표면(버튼/카드/타일)만 다시 칠한다.
    ===================================================================== */
 .theme-duolingo{
   --font-ui:"Nunito","Jua","Apple SD Gothic Neo","Pretendard","Malgun Gothic",system-ui,sans-serif;
-  --page:radial-gradient(120% 85% at 50% -18%,#FFFFFF 0%,#F8F8F8 52%,#F2F2F2 100%);
-  --side:#FFFFFF; --side-2:#F1F1F1; --side-ink:#4B4B4B; --side-line:#E5E5E5;
-  --wood:linear-gradient(180deg,#FFFFFF 0%,#FFFFFF 100%);
-  --paper:#FFFFFF; --memo:#FFFFFF; --memo-line:#E5E5E5;
-  --ink:#3C3C3C; --ink-soft:#777777; --ink-faint:#AFAFAF;
-  --line:#E5E5E5; --line-soft:#F7F7F7;
-  --kid1:#1CB0F6; --kid2:#FF9600;
-  --board1-a:#FFFFFF; --board1-b:#FFFFFF; --board2-a:#FFFFFF; --board2-b:#FFFFFF;
-  --board-edge:#E5E5E5; --title1:#1899D6; --title2:#E57C00;
-  --accent:#FFC800; --accent-soft:#FFF6D6; --accent-ink:#8A6300;
-  --ok:#58CC02; --ok-soft:#E8F8DC;
+  --dl-bg:#131F24; --dl-bg-deep:#0E171B; --dl-card:#202F36; --dl-card2:#1B2B32; --dl-raise:#26363E;
+  --dl-line:#37464F; --dl-line2:#2C3B43;
+  --page:
+    radial-gradient(70% 48% at 8% -8%,rgba(28,176,246,.20),rgba(28,176,246,0) 62%),
+    radial-gradient(62% 44% at 96% -10%,rgba(206,130,255,.16),rgba(206,130,255,0) 62%),
+    linear-gradient(180deg,#17262D 0%,#131F24 46%,#0F191E 100%);
+  --side:#202F36; --side-2:#1B2B32; --side-ink:#E7F1F5; --side-line:#37464F;
+  --wood:linear-gradient(180deg,#22333B 0%,#1B2B32 100%);
+  --paper:#202F36; --memo:#202F36; --memo-line:#37464F;
+  --ink:#F1F7FB; --ink-soft:#B4C9D1; --ink-faint:#7E959D;
+  --line:#37464F; --line-soft:#2C3B43;
+  --kid1:#1CB0F6; --kid2:#CE82FF;
+  --board1-a:#202F36; --board1-b:#1E2D34; --board2-a:#202F36; --board2-b:#1E2D34;
+  --board-edge:#37464F; --title1:#7FD6FF; --title2:#E5B6FF;
+  --accent:#FFC800; --accent-soft:#3B3418; --accent-ink:#FFD84D;
+  --ok:#58CC02; --ok-soft:#26381C;
   --warn:#FF9600; --danger:#FF4B4B;
-  --shadow:0 4px 0 #E5E5E5; --shadow-soft:0 2px 0 #E5E5E5;
-  --radius-card:20px;
-  --dl-edge:#E5E5E5; --dl-edge-soft:#EFEFEF;
-  --dl-green:#58CC02; --dl-green-dark:#58A700; --dl-green-edge:#46A302; --dl-green-soft:#D7FFB8;
-  --dl-blue:#1CB0F6; --dl-blue-dark:#1899D6; --dl-blue-soft:#DDF4FF;
-  --dl-orange:#FF9600; --dl-orange-dark:#E57C00; --dl-orange-soft:#FFF1DC;
-  --dl-gold:#FFC800; --dl-gold-dark:#E5A900; --dl-gold-soft:#FFF6D6;
-  --dl-purple:#CE82FF; --dl-purple-dark:#A560E8;
-  --dl-red:#FF4B4B; --dl-red-dark:#EA2B2B;
+  --shadow:0 4px 0 #0B1418; --shadow-soft:0 2px 0 #0B1418;
+  --radius-card:22px;
+  --dl-edge:#37464F; --dl-edge-soft:#2C3B43;
+  --dl-green:#58CC02; --dl-green-dark:#4CAF00; --dl-green-edge:#3B8C02; --dl-green-soft:#26381C; --dl-green-ink:#A5F05B;
+  --dl-blue:#1CB0F6; --dl-blue-dark:#1899D6; --dl-blue-soft:#123A4D; --dl-blue-ink:#8BDCFF;
+  --dl-purple:#CE82FF; --dl-purple-dark:#A560E8; --dl-purple-soft:#2E1E3D; --dl-purple-ink:#E3B4FF;
+  --dl-gold:#FFC800; --dl-gold-dark:#E5A900; --dl-gold-soft:#3B3418; --dl-gold-ink:#FFD84D;
+  --dl-red:#FF4B4B; --dl-red-dark:#D33A3A;
+  --dl-orange:#FF9600; --dl-orange-dark:#E57C00; --dl-orange-soft:#3A2A17;
 }
-body.theme-duolingo{background:var(--page);background-attachment:fixed}
-body.theme-duolingo.evening{--page:radial-gradient(120% 85% at 50% -18%,#FFFDF8 0%,#FFF8EF 55%,#FBEFE0 100%)}
+body.theme-duolingo{background:var(--page);background-attachment:fixed;color:var(--ink)}
+body.theme-duolingo.evening{
+  --page:
+    radial-gradient(70% 48% at 8% -8%,rgba(28,176,246,.14),rgba(28,176,246,0) 62%),
+    radial-gradient(62% 44% at 96% -10%,rgba(206,130,255,.13),rgba(206,130,255,0) 62%),
+    linear-gradient(180deg,#141F26 0%,#0E1A20 48%,#0A1418 100%);
+}
+body.theme-duolingo ::selection{background:rgba(28,176,246,.42);color:#FFFFFF}
 
-/* ---------------- 왼쪽 메뉴: 흰 카드 + 3D 메뉴 버튼 ---------------- */
+/* ---------------- 왼쪽 메뉴: 다크 카드 + 3D 메뉴 칩 ---------------- */
 body.theme-duolingo .side{
-  background:#FFFFFF;border:2px solid var(--dl-edge);border-radius:20px;
-  box-shadow:0 4px 0 var(--dl-edge);
+  background:linear-gradient(180deg,#22333B 0%,#1B2B32 100%);
+  border:2px solid var(--dl-line);border-radius:22px;
+  box-shadow:0 5px 0 #0B1418,inset 0 1px 0 rgba(255,255,255,.06);
   color:var(--side-ink);padding:clamp(9px,.8vw,15px) clamp(8px,.7vw,12px);
 }
 body.theme-duolingo .side:after{background:none}
 body.theme-duolingo .sign{
   background:transparent;border:0;box-shadow:none;transform:none;
-  color:var(--dl-green-dark);font-weight:900;letter-spacing:-.04em;
-  font-size:clamp(15px,1.35vw,23px);margin:.15em 0 .75em;padding:0 2px;
-  justify-content:flex-start;text-align:left;
+  color:#89E219;font-weight:900;letter-spacing:-.03em;
+  font-size:clamp(15px,1.35vw,23px);margin:.1em 0 .7em;padding:0 2px;
+  justify-content:flex-start;text-align:left;text-shadow:0 2px 0 rgba(0,0,0,.35);
 }
 body.theme-duolingo .sign:before,body.theme-duolingo .sign:after{display:none}
-body.theme-duolingo .sign .paw{font-size:1em}
+body.theme-duolingo .sign .paw{font-size:1em;filter:drop-shadow(0 2px 0 rgba(0,0,0,.3))}
 body.theme-duolingo .nav{gap:clamp(5px,.55vh,9px)}
 body.theme-duolingo .nav-btn{
-  background:#FFFFFF;color:#6C6C6C;border:2px solid var(--dl-edge);border-bottom-width:4px;
-  border-radius:14px;font-weight:800;letter-spacing:-.02em;
+  background:#1B2B32;color:#A9C0C8;border:2px solid var(--dl-line);border-bottom-width:4px;
+  border-bottom-color:#111C21;border-radius:15px;font-weight:900;letter-spacing:-.02em;
   padding:clamp(6px,.6vw,10px) clamp(8px,.7vw,12px);
   box-shadow:none;transition:transform .08s ease,background .16s ease,color .16s ease,border-color .16s ease;
 }
-body.theme-duolingo .nav-btn:hover{background:#F7F7F7}
+body.theme-duolingo .nav-btn .nv-ic{filter:drop-shadow(0 2px 2px rgba(0,0,0,.45)) saturate(1.1)}
+body.theme-duolingo .nav-btn:hover{background:#26363E;color:#E7F1F5}
 body.theme-duolingo .nav-btn.on{
-  background:var(--dl-green-soft);color:var(--dl-green-dark);border-color:#A5E86A;border-bottom-color:#8BD84A;
-  box-shadow:none;
+  background:#2C3B43;color:#FFFFFF;border-color:var(--dl-blue);border-bottom-color:#0F6E9E;
+  box-shadow:inset 0 0 0 1px rgba(28,176,246,.35);
 }
+body.theme-duolingo .nav-btn.on .nv-ic{filter:drop-shadow(0 2px 2px rgba(0,0,0,.5)) saturate(1.2) brightness(1.06)}
 body.theme-duolingo .nav-btn:active{transform:translateY(2px);border-bottom-width:2px}
 body.theme-duolingo .nav-btn:focus-visible{outline:3px solid var(--dl-blue);outline-offset:2px}
 body.theme-duolingo .side-mini{
-  background:#FFFFFF;border:2px solid var(--dl-edge);border-bottom-width:4px;color:#6C6C6C;
-  border-radius:14px;font-weight:800;
+  background:#1B2B32;border:2px solid var(--dl-line);border-bottom-width:4px;border-bottom-color:#111C21;
+  color:#A9C0C8;border-radius:14px;font-weight:900;
 }
+body.theme-duolingo .side-mini:hover{background:#26363E;color:#E7F1F5}
 body.theme-duolingo .side-mini:active{transform:translateY(2px);border-bottom-width:2px}
-body.theme-duolingo .side-mini.lock-btn.on{background:var(--dl-gold);border-color:var(--dl-gold-dark);border-bottom-color:#C99400;color:#6B4E00}
+body.theme-duolingo .side-mini.lock-btn.on{
+  background:var(--dl-gold);border-color:var(--dl-gold-dark);border-bottom-color:#C99400;color:#5A4000;
+}
 
-/* ---------------- 상단 바: 흰 칩 · 3D 세그먼트 ---------------- */
+/* ---------------- 상단 바: 다크 칩 · 3D 세그먼트 ---------------- */
 body.theme-duolingo .date-pill{
-  background:#FFFFFF;border:2px solid var(--dl-edge);border-bottom-width:4px;border-radius:14px;
-  box-shadow:none;color:var(--ink);font-weight:900;
+  background:#202F36;border:2px solid var(--dl-line);border-bottom-width:4px;border-bottom-color:#111C21;
+  border-radius:14px;box-shadow:none;color:#F1F7FB;font-weight:900;
 }
 body.theme-duolingo .mode,body.theme-duolingo .bar .tabs{
-  background:#F1F1F1;border:2px solid var(--dl-edge);border-radius:14px;backdrop-filter:none;
+  background:#1B2B32;border:2px solid var(--dl-line);border-radius:14px;backdrop-filter:none;
 }
-body.theme-duolingo .mode-btn,body.theme-duolingo .tab{color:#8A8A8A;font-weight:800;border-radius:10px}
+body.theme-duolingo .mode-btn,body.theme-duolingo .tab{color:#8FA6AE;font-weight:900;border-radius:11px}
 body.theme-duolingo .mode-btn.on,body.theme-duolingo .tab.on{
-  background:#FFFFFF;color:var(--dl-green-dark);box-shadow:0 2px 0 #DBDBDB;
+  background:#37464F;color:#FFFFFF;box-shadow:0 2px 0 #0B1418,inset 0 1px 0 rgba(255,255,255,.08);
 }
 body.theme-duolingo .mode-btn:active,body.theme-duolingo .tab:active{transform:translateY(1px)}
 body.theme-duolingo .icon-btn{
-  background:#FFFFFF;border:2px solid var(--dl-edge);border-bottom-width:4px;border-radius:14px;
-  color:#7A7A7A;box-shadow:none;font-weight:800;
+  background:#202F36;border:2px solid var(--dl-line);border-bottom-width:4px;border-bottom-color:#111C21;
+  border-radius:14px;color:#A9C0C8;box-shadow:none;font-weight:900;
 }
-body.theme-duolingo .icon-btn.on{background:#FFFFFF;border-color:var(--dl-blue-soft);border-bottom-color:#B6E5FA;color:var(--dl-blue-dark)}
+body.theme-duolingo .icon-btn:hover{background:#26363E;color:#E7F1F5}
+body.theme-duolingo .icon-btn.on{background:#123A4D;border-color:var(--dl-blue);border-bottom-color:#0F6E9E;color:#8BDCFF}
 body.theme-duolingo .icon-btn:active{transform:translateY(2px);border-bottom-width:2px}
 body.theme-duolingo .win{display:none}
 
 /* ---------------- 오늘 안내 한 줄 ---------------- */
 body.theme-duolingo .status{padding:0 .1em}
-body.theme-duolingo .cd-main{color:#7A7A7A;font-weight:700}
-body.theme-duolingo .cd-main .num{color:var(--ink);font-weight:900}
-body.theme-duolingo .eve-main b{color:var(--dl-orange-dark)}
+body.theme-duolingo .cd-main{color:#A9C0C8;font-weight:800}
+body.theme-duolingo .cd-main .num{color:#F1F7FB;font-weight:900}
+body.theme-duolingo .eve-main b{color:var(--dl-gold-ink)}
 body.theme-duolingo .hs{
-  background:#FFFFFF;border:2px solid var(--dl-edge);border-bottom-width:3px;border-radius:12px;
-  color:#7A7A7A;font-weight:900;
+  background:#202F36;border:2px solid var(--dl-line);border-bottom-width:3px;border-bottom-color:#111C21;
+  border-radius:12px;color:#A9C0C8;font-weight:900;
 }
-body.theme-duolingo .hs.hs-hong{border-left:4px solid var(--dl-blue)}
-body.theme-duolingo .hs.hs-seul{border-left:4px solid var(--dl-orange)}
-body.theme-duolingo .hs b{color:var(--ink)}
+body.theme-duolingo .hs.hs-hong{border-left:4px solid var(--dl-blue);border-left-color:var(--dl-blue)}
+body.theme-duolingo .hs.hs-seul{border-left:4px solid var(--dl-purple);border-left-color:var(--dl-purple)}
+body.theme-duolingo .hs b{color:#F1F7FB}
 
-/* ---------------- 아이 보드: 흰 카드 ---------------- */
+/* ---------------- 아이 보드: 다크 카드 + 유닛 배너 ---------------- */
 .kid.theme-duolingo{
-  background:#FFFFFF;border:2px solid var(--dl-edge);border-radius:20px;
-  box-shadow:0 5px 0 var(--dl-edge),0 14px 26px -22px rgba(0,0,0,.35);
-  padding:clamp(10px,.9vw,17px);padding-top:clamp(10px,.9vw,17px);
-  gap:clamp(6px,.6vw,11px);
+  background:linear-gradient(180deg,#1E2D34 0%,#1A282F 100%);
+  border:2px solid var(--dl-line);border-radius:22px;
+  box-shadow:0 6px 0 #0B1418;
+  padding:clamp(9px,.8vw,15px);padding-top:clamp(9px,.8vw,15px);
+  gap:clamp(6px,.6vw,11px);color:var(--ink);
 }
-.kid.theme-duolingo.kid-hong{--kid:var(--dl-blue);--title:var(--dl-blue-dark)}
-.kid.theme-duolingo.kid-seul{--kid:var(--dl-orange);--title:var(--dl-orange-dark)}
+.kid.theme-duolingo.kid-hong{--kid:var(--dl-blue)}
+.kid.theme-duolingo.kid-seul{--kid:var(--dl-purple)}
 .kid.theme-duolingo:before,.kid.theme-duolingo:after,.kid.theme-duolingo .kid-noise{display:none}
+.kid.theme-duolingo .kid-head{
+  display:flex;flex-wrap:wrap;align-items:center;gap:clamp(6px,.55vw,10px);
+  padding:clamp(7px,.62vw,11px) clamp(9px,.8vw,14px) clamp(8px,.7vw,12px);
+  border-radius:16px;
+  background:linear-gradient(180deg,#2FB4F8 0%,#1B9BDB 100%);
+  border:2px solid #1286BE;border-bottom-width:5px;border-bottom-color:#0E6E9C;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.30),0 2px 0 rgba(0,0,0,.22);
+}
+.kid-seul.theme-duolingo .kid-head{
+  background:linear-gradient(180deg,#D68FFF 0%,#A560E8 100%);
+  border-color:#8C4BD0;border-bottom-color:#62349C;
+}
+.kid.theme-duolingo .kid-head:before{
+  content:"오늘의 아침 루틴";flex:1 1 100%;order:-2;margin-bottom:-3px;
+  font-size:clamp(8px,.62vw,10.5px);font-weight:900;letter-spacing:.18em;
+  color:rgba(255,255,255,.72);text-shadow:0 1px 0 rgba(0,0,0,.18);
+}
+body.evening .kid.theme-duolingo .kid-head:before{content:"오늘의 저녁 루틴"}
 .kid.theme-duolingo .kid-avatar{
-  background:var(--dl-blue-soft)!important;border:2px solid #C7EBFF!important;border-radius:18px;
-  width:clamp(48px,4.2vw,78px);height:clamp(48px,4.2vw,78px);padding:2px;
+  background:#FFFFFF!important;border:3px solid #FFFFFF!important;border-radius:16px;
+  width:clamp(44px,3.7vw,66px);height:clamp(44px,3.7vw,66px);padding:1px;
+  box-shadow:0 3px 0 rgba(0,0,0,.18)!important;transform:none!important;object-fit:cover;
 }
-.kid-seul.theme-duolingo .kid-avatar{background:var(--dl-orange-soft)!important;border-color:#FFE0B6!important}
+.kid.theme-duolingo .kid-id{display:contents}
 .kid.theme-duolingo .kid-id h2{
-  background:var(--dl-blue);color:#FFFFFF;border:0;border-radius:12px;
-  box-shadow:0 3px 0 var(--dl-blue-dark);
-  font-weight:900;letter-spacing:-.02em;
-  padding:clamp(4px,.35vw,7px) clamp(12px,1vw,20px);
+  order:2;background:none;border:0;box-shadow:none;border-radius:0;
+  color:#FFFFFF;padding:0;margin:0;
+  font-size:clamp(18px,1.6vw,28px);font-weight:900;letter-spacing:-.03em;
+  text-shadow:0 2px 0 rgba(0,0,0,.22);
 }
-.kid-seul.theme-duolingo .kid-id h2{background:var(--dl-orange);box-shadow:0 3px 0 var(--dl-orange-dark)}
-.kid.theme-duolingo .kid-tools{gap:clamp(4px,.35vw,7px)}
+.kid.theme-duolingo .kid-tools{order:4;flex:0 1 auto;width:auto;gap:clamp(5px,.4vw,8px)}
+.kid.theme-duolingo .hw-btn{order:1}
+.kid.theme-duolingo .rd-btn{order:2}
+.kid.theme-duolingo .mystery-chip{order:3}
 .kid.theme-duolingo .hw-btn,.kid.theme-duolingo .rd-btn{
-  background:#FFFFFF;border:2px solid var(--dl-edge);border-bottom-width:3px;color:#6C6C6C;
-  border-radius:11px;font-weight:800;box-shadow:none;
+  background:rgba(255,255,255,.20);border:2px solid rgba(255,255,255,.48);border-bottom-width:3px;
+  border-bottom-color:rgba(0,0,0,.20);color:#FFFFFF;border-radius:11px;font-weight:900;box-shadow:none;
+  text-shadow:0 1px 0 rgba(0,0,0,.16);
 }
-.kid.theme-duolingo .hw-btn:active,.kid.theme-duolingo .rd-btn:active{transform:translateY(2px);border-bottom-width:2px}
+.kid.theme-duolingo .hw-btn:hover,.kid.theme-duolingo .rd-btn:hover{background:rgba(255,255,255,.30)}
+.kid.theme-duolingo .hw-btn:active,.kid.theme-duolingo .rd-btn:active{transform:translateY(2px);border-bottom-width:1px}
 .kid.theme-duolingo .pet-entry{
-  background:var(--dl-purple);border:2px solid var(--dl-purple-dark);border-bottom-width:3px;color:#FFFFFF;
-  border-radius:11px;font-weight:800;align-self:flex-start;padding:4px 11px;margin-top:2px;
+  background:#FFFFFF;border:2px solid #C9E9FA;border-bottom-width:3px;border-bottom-color:#9FD7F2;
+  color:#1286BE;border-radius:11px;font-weight:900;align-self:flex-start;padding:4px 11px;margin-top:2px;order:5;
 }
-.kid.theme-duolingo .pet-entry:active{transform:translateY(2px);border-bottom-width:2px}
+.kid-seul.theme-duolingo .pet-entry{border-color:#EBD3FF;border-bottom-color:#D3ADF5;color:#8C4BD0}
+.kid.theme-duolingo .pet-entry:active{transform:translateY(2px);border-bottom-width:1px}
 .kid.theme-duolingo .mystery-chip{
-  background:var(--dl-purple);border:2px solid var(--dl-purple-dark);border-bottom-width:3px;color:#FFFFFF;
-  border-radius:11px;font-weight:800;box-shadow:none;
+  background:var(--dl-gold);border:2px solid var(--dl-gold-dark);border-bottom-width:3px;border-bottom-color:#C99400;
+  color:#5A4000;border-radius:11px;font-weight:900;box-shadow:none;
 }
-/* 포모도로 칩 */
+/* 포모도로 칩 (배너 아래 다크 타이머 바) */
+.kid.theme-duolingo .pomo{
+  background:#1B2B32;border:2px solid var(--dl-line);border-bottom-width:3px;border-bottom-color:#111C21;
+  border-radius:13px;padding:4px 9px;justify-content:flex-start;
+}
 .kid.theme-duolingo .pomo-chips,.kid.theme-duolingo .pomo-big-chips{
-  background:#FFFFFF;border:2px solid var(--dl-edge);border-radius:12px;padding:2px;
+  background:rgba(8,22,29,.30);border:2px solid rgba(255,255,255,.28);border-radius:12px;padding:2px;
 }
-.kid.theme-duolingo .pomo-chip{
-  background:transparent;border:0;color:#8A8A8A;border-radius:9px;font-weight:800;
-}
+.kid.theme-duolingo .pomo-chip{background:transparent;border:0;color:rgba(255,255,255,.82);border-radius:9px;font-weight:900}
 .kid.theme-duolingo .pomo-chip.on{background:var(--dl-red);color:#FFFFFF}
 .kid.theme-duolingo .pomo-reset{
-  background:#FFFFFF;border:2px solid var(--dl-edge);border-bottom-width:3px;color:#7A7A7A;border-radius:10px;
+  background:rgba(8,22,29,.30);border:2px solid rgba(255,255,255,.30);color:#FFFFFF;border-radius:10px;
 }
-.kid.theme-duolingo .pomo-reset:active{transform:translateY(2px);border-bottom-width:2px}
-.kid.theme-duolingo .pomo-viz{background:#FFFFFF;border:2px solid var(--dl-edge);border-bottom-width:4px;box-shadow:none}
-.kid.theme-duolingo .pomo-viz:active{transform:translateY(2px);border-bottom-width:2px}
-.kid.theme-duolingo .pomo-track{fill:#FFFFFF;stroke:#EFEFEF}
-.kid.theme-duolingo .pomo-time{color:#3C3C3C}
-/* 포인트 = XP 배지 */
+.kid.theme-duolingo .pomo-reset:active{transform:translateY(2px);border-bottom-width:1px}
+.kid.theme-duolingo .pomo-viz{background:transparent;border:0;box-shadow:none}
+.kid.theme-duolingo .pomo-track{fill:#0E1A20;stroke:rgba(255,255,255,.32)}
+.kid.theme-duolingo .pomo-time{color:#FFD2D2}
+.kid.theme-duolingo .pomo.done .pomo-time{color:#A5F05B}
+/* 포인트 = 골드 XP 배지 */
 .kid.theme-duolingo .kid-points{
-  background:var(--dl-gold-soft);border:2px solid #FFE27A;border-bottom-width:4px;border-radius:16px;
-  box-shadow:none;gap:.4em;
+  order:3;margin-left:auto;
+  background:linear-gradient(180deg,#FFD84D 0%,#FFC800 100%);
+  border:2px solid var(--dl-gold-dark);border-bottom-width:4px;border-bottom-color:#C99400;
+  border-radius:14px;box-shadow:none;gap:.35em;color:#5A4000;
 }
-.kid.theme-duolingo .pt-total b{color:var(--ink)}
-.kid.theme-duolingo .pt-today b{color:var(--dl-green-dark)}
-.kid.theme-duolingo .pt > span,body.theme-duolingo .kid.theme-duolingo .pt i{color:#A68A4E}
-.kid.theme-duolingo .pt-dot{color:#D9C48A}
+.kid.theme-duolingo .piggy svg{width:1.35em;height:auto;filter:drop-shadow(0 1px 0 rgba(120,80,0,.35))}
+.kid.theme-duolingo .pt-total b{color:#4A3400}
+.kid.theme-duolingo .pt-today b{color:#3E7A00}
+.kid.theme-duolingo .pt > span,body.theme-duolingo .kid.theme-duolingo .pt i{color:#7A5B12}
+.kid.theme-duolingo .pt-dot{color:#B78C1E}
 .kid.theme-duolingo .cheer{
-  background:var(--dl-green);color:#FFFFFF;border:0;box-shadow:0 3px 0 var(--dl-green-dark);
+  order:5;background:var(--dl-green);color:#FFFFFF;border:0;box-shadow:0 3px 0 var(--dl-green-edge);
   font-weight:900;border-radius:12px;
 }
 
 /* ---------------- 8칸 할 일 타일 ---------------- */
 .kid.theme-duolingo .rt-wrap{background:transparent;border:0;box-shadow:none;padding:0;border-radius:16px}
 .kid.theme-duolingo .rt{
-  background:#FFFFFF;border:2px solid var(--dl-edge);border-bottom-width:4px;border-radius:16px;
-  box-shadow:none;color:var(--ink);
+  background:#202F36;border:2px solid var(--dl-line);border-bottom-width:4px;border-bottom-color:#111C21;
+  border-radius:16px;box-shadow:none;color:var(--ink);
   transition:transform .08s ease,background .16s ease,border-color .16s ease;
 }
-.kid.theme-duolingo .rt:hover{background:#FCFCFC;border-color:#DBDBDB}
-.kid.theme-duolingo .rt:active{transform:translateY(3px);border-bottom-width:2px;background:#F7F7F7}
-.kid.theme-duolingo .rt .l{color:var(--ink);font-weight:800;letter-spacing:-.02em}
-.kid.theme-duolingo .rt .lt{color:var(--ink-faint);font-weight:700}
+.kid.theme-duolingo .rt:hover{background:#26363E;border-color:#44606B}
+.kid.theme-duolingo .rt:active{transform:translateY(3px);border-bottom-width:2px;background:#1B2B32}
+.kid.theme-duolingo .rt .l{color:var(--ink);font-weight:900;letter-spacing:-.02em}
+.kid.theme-duolingo .rt .lt{color:#8FA6AE;font-weight:800}
 .kid.theme-duolingo .rt .pts{
-  color:var(--accent-ink);background:var(--dl-gold-soft);border-radius:8px;
-  padding:1px 6px;font-weight:900;
+  color:var(--dl-gold-ink);background:var(--dl-gold-soft);border:1px solid rgba(255,200,0,.28);
+  border-radius:8px;padding:1px 6px;font-weight:900;
 }
 .kid.theme-duolingo .rt .s{
   position:absolute;right:6px;top:6px;width:clamp(16px,2.8vh,24px);height:clamp(16px,2.8vh,24px);
-  border-radius:50%;border:2px solid var(--dl-edge);background:#FFFFFF;color:transparent;
+  border-radius:50%;border:2px solid var(--dl-line);background:#1B2B32;color:transparent;
   display:grid;place-items:center;font-weight:900;line-height:1;font-size:clamp(9px,1.5vh,14px);
 }
-.kid.theme-duolingo .rt.done{background:#F7F7F7;border-color:#E9E9E9;border-bottom-color:#E0E0E0}
+.kid.theme-duolingo .rt.done{background:#18252B;border-color:var(--dl-line2);border-bottom-color:#0E171B}
 .kid.theme-duolingo .rt.done .l{
-  color:#B0B0B0;font-weight:700;text-decoration:line-through;
-  text-decoration-color:#C4C4C4;text-decoration-thickness:2px;
+  color:#7E959D;font-weight:800;text-decoration:line-through;
+  text-decoration-color:#5C727A;text-decoration-thickness:2px;
 }
-.kid.theme-duolingo .rt.done .lt{color:#C4C4C4}
-.kid.theme-duolingo .rt.done .e{opacity:.45;filter:grayscale(1)}
-.kid.theme-duolingo .rt.done .pts{color:#B0B0B0;background:#EFEFEF}
-.kid.theme-duolingo .rt.done .s{background:var(--dl-green);border-color:var(--dl-green);color:#FFFFFF}
-.kid.theme-duolingo .rt.rt-big .l{color:var(--dl-orange-dark)}
-.kid.theme-duolingo .rt.rt-depart .l{color:var(--dl-red)}
-.kid.theme-duolingo .rt.rt-depart .pts{color:var(--dl-red);background:#FFE9E9}
-.kid.theme-duolingo .rt.rt-depart.done .l{color:#B0B0B0}
+.kid.theme-duolingo .rt.done .lt{color:#6E858E}
+.kid.theme-duolingo .rt.done .e{opacity:.55;filter:grayscale(.8)}
+.kid.theme-duolingo .rt.done .pts{color:#6E858E;background:#22333A;border-color:#2C3B43}
+.kid.theme-duolingo .rt.done .s{background:var(--dl-green);border-color:var(--dl-green);color:#0B1418}
+.kid.theme-duolingo .rt.rt-big .l{color:#FFB33A}
+.kid.theme-duolingo .rt.rt-depart .l{color:#FF6B6B}
+.kid.theme-duolingo .rt.rt-depart .pts{color:#FF9B9B;background:#3A1F1F;border-color:#5A2A2A}
+.kid.theme-duolingo .rt.rt-depart.done .l{color:#7E959D}
 
 /* ---------------- 진행도 바 (초록 게이지) ---------------- */
 .kid.theme-duolingo .kid-prog{padding:0 .1em;gap:.5em}
-.kid.theme-duolingo .pg-l{color:#8A8A8A;font-weight:900;letter-spacing:.02em}
+.kid.theme-duolingo .pg-l{color:#9FB6BE;font-weight:900;letter-spacing:.02em}
 .kid.theme-duolingo .pg-track{
-  height:clamp(12px,.95vw,17px);background:#E5E5E5;border-radius:999px;box-shadow:inset 0 1px 2px rgba(0,0,0,.08);
+  height:clamp(12px,.95vw,17px);background:#37464F;border-radius:999px;box-shadow:inset 0 2px 3px rgba(0,0,0,.35);
 }
 .kid.theme-duolingo .pg-fill{
   background:linear-gradient(180deg,#89E219 0%,#58CC02 62%,#4FB800 100%);
-  box-shadow:inset 0 -3px 0 rgba(0,0,0,.10),inset 0 2px 0 rgba(255,255,255,.35);
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.12),inset 0 2px 0 rgba(255,255,255,.32);
   border-radius:999px;transition:width .55s cubic-bezier(.2,.9,.3,1);
 }
-.kid.theme-duolingo.all-done .pg-fill{background:linear-gradient(180deg,#FFD84D,#FFC800);box-shadow:inset 0 -3px 0 rgba(0,0,0,.10)}
-.kid.theme-duolingo .pg-n{color:#8A8A8A;font-weight:900}
+.kid.theme-duolingo.all-done .pg-fill{background:linear-gradient(180deg,#FFD84D,#FFC800);box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+.kid.theme-duolingo .pg-n{color:#B4C9D1;font-weight:900}
 
 /* ---------------- 큰 화면: 3×3 칸에 8개를 스크롤 없이 ---------------- */
 @media (min-width:761px){
@@ -1702,81 +1751,102 @@ body.theme-duolingo .hs b{color:var(--ink)}
     aspect-ratio:auto;display:flex;
   }
   .kid.theme-duolingo .rt{padding:clamp(3px,.45vw,7px);gap:clamp(1px,.5vh,5px);min-height:0;height:100%;overflow:hidden}
-  .kid.theme-duolingo .rt .e{font-size:clamp(17px,4.4vh,38px);line-height:1.05}
-  .kid.theme-duolingo .rt .l{font-size:clamp(10.5px,1.55vh,18px);line-height:1.15}
-  .kid.theme-duolingo .rt .lt{font-size:clamp(8px,1.15vh,12px)}
-  .kid.theme-duolingo .rt .pts{font-size:clamp(9px,1.25vh,13px)}
+  .kid.theme-duolingo .rt .e{font-size:clamp(20px,5.4vh,46px);line-height:1.05}
+  .kid.theme-duolingo .rt .l{font-size:clamp(11px,1.9vh,20px);line-height:1.15}
+  .kid.theme-duolingo .rt .lt{font-size:clamp(8.5px,1.35vh,13px)}
+  .kid.theme-duolingo .rt .pts{font-size:clamp(9px,1.5vh,14px)}
 }
 
 /* ---------------- 공통 창(모달) · 버튼 ---------------- */
-body.theme-duolingo .sheet,body.theme-duolingo .mystery,body.theme-duolingo .pomo-big{background:rgba(24,24,24,.45)}
+body.theme-duolingo .sheet,body.theme-duolingo .mystery,body.theme-duolingo .pomo-big{background:rgba(4,10,13,.74)}
 body.theme-duolingo .sheet-card,body.theme-duolingo .unlock-card,body.theme-duolingo .hw-card,
 body.theme-duolingo .rd-card,body.theme-duolingo .pomo-big-card,body.theme-duolingo .mystery-card{
-  background:#FFFFFF;border:2px solid var(--dl-edge);border-radius:20px;
-  box-shadow:0 6px 0 var(--dl-edge),0 30px 60px -34px rgba(0,0,0,.45);
+  background:#202F36;border:2px solid var(--dl-line);border-radius:20px;color:var(--ink);
+  box-shadow:0 6px 0 #0B1418,0 30px 60px -34px rgba(0,0,0,.85);
 }
+body.theme-duolingo .sheet-card h2,body.theme-duolingo .sheet-card h3,
+body.theme-duolingo .hw-card h2,body.theme-duolingo .hw-card h3,
+body.theme-duolingo .rd-card h2,body.theme-duolingo .rd-card h3,
+body.theme-duolingo .pomo-big-card h2,body.theme-duolingo .mystery-card h2,
+body.theme-duolingo .unlock-card h2{color:var(--ink)}
 body.theme-duolingo .mini,body.theme-duolingo .q-btn{
-  background:#FFFFFF;border:2px solid var(--dl-edge);border-bottom-width:3px;color:#6C6C6C;
-  border-radius:11px;font-weight:800;box-shadow:none;
+  background:#26363E;border:2px solid var(--dl-line);border-bottom-width:3px;border-bottom-color:#111C21;
+  color:#D6E4E9;border-radius:11px;font-weight:900;box-shadow:none;
 }
-body.theme-duolingo .mini:active,body.theme-duolingo .q-btn:active{transform:translateY(2px);border-bottom-width:2px}
+body.theme-duolingo .mini:hover,body.theme-duolingo .q-btn:hover{background:#2F424B;color:#FFFFFF}
+body.theme-duolingo .mini:active,body.theme-duolingo .q-btn:active{transform:translateY(2px);border-bottom-width:1px}
 body.theme-duolingo .mini:focus-visible,body.theme-duolingo .q-btn:focus-visible{outline:3px solid var(--dl-blue);outline-offset:2px}
 body.theme-duolingo .sheet-row,body.theme-duolingo .note.help{
-  background:#F7F7F7;border:1px solid var(--dl-edge-soft);border-radius:14px;
+  background:#1B2B32;border:2px solid var(--dl-line2);border-radius:14px;color:var(--ink-soft);
 }
+body.theme-duolingo .note{color:var(--ink-soft)}
 body.theme-duolingo .sheet-row input[type="text"],body.theme-duolingo .rd-field input,
 body.theme-duolingo .lock input,body.theme-duolingo .unlock-input,body.theme-duolingo .pts-cell input{
-  background:#FFFFFF;border:2px solid var(--dl-edge);border-radius:12px;color:var(--ink);
+  background:#16242B;border:2px solid var(--dl-line);border-radius:12px;color:var(--ink);
 }
-body.theme-duolingo .seg{background:#F1F1F1;border:2px solid var(--dl-edge);border-radius:14px}
-body.theme-duolingo .seg button{color:#8A8A8A;font-weight:800;border-radius:10px}
-body.theme-duolingo .seg button.on{background:#FFFFFF;color:var(--dl-green-dark);box-shadow:0 2px 0 #DBDBDB}
-body.theme-duolingo .pts-acts .pts-save{background:var(--dl-green)!important;border:2px solid var(--dl-green-dark)!important;border-bottom-width:4px!important;color:#FFFFFF!important}
-body.theme-duolingo .btn-danger{background:#FFF0F0!important;border-color:#FFC9C9!important;color:var(--dl-red-dark)!important}
-body.theme-duolingo .btn-warn{background:var(--dl-gold-soft)!important;border-color:#FFE27A!important;color:#8A6300!important}
+body.theme-duolingo input::placeholder{color:#6F868E}
+body.theme-duolingo .seg{background:#1B2B32;border:2px solid var(--dl-line);border-radius:14px}
+body.theme-duolingo .seg button{color:#8FA6AE;font-weight:900;border-radius:10px}
+body.theme-duolingo .seg button.on{background:#37464F;color:#FFFFFF;box-shadow:0 2px 0 #0B1418}
+body.theme-duolingo .pts-acts .pts-save{background:var(--dl-green)!important;border:2px solid var(--dl-green-edge)!important;border-bottom-width:4px!important;color:#0B1418!important}
+body.theme-duolingo .btn-danger{background:#3A1F1F!important;border-color:#6E3030!important;color:#FF9B9B!important}
+body.theme-duolingo .btn-warn{background:#3A2A17!important;border-color:#6E4A1E!important;color:#FFC26A!important}
 
 /* 잠금 해제 창 */
-body.theme-duolingo .unlock-q{color:var(--dl-green-dark)}
+body.theme-duolingo .unlock-q{color:var(--dl-green-ink)}
 body.theme-duolingo .unlock-pad button{
-  background:#FFFFFF;border:2px solid var(--dl-edge);border-bottom-width:4px;border-radius:14px;color:var(--ink);font-weight:900;
+  background:#26363E;border:2px solid var(--dl-line);border-bottom-width:4px;border-bottom-color:#111C21;
+  border-radius:14px;color:var(--ink);font-weight:900;
 }
-body.theme-duolingo .unlock-pad button:active{transform:translateY(3px);border-bottom-width:2px;background:#F7F7F7}
-body.theme-duolingo .unlock-pad .pad-fn{color:#8A8A8A}
-body.theme-duolingo .unlock-pad .pad-ok{background:var(--dl-green);border-color:var(--dl-green-dark);border-bottom-color:var(--dl-green-edge);color:#FFFFFF}
-body.theme-duolingo .unlock-pad .pad-ok:active{background:var(--dl-green-dark)}
-body.theme-duolingo .unlock-x{border:2px solid var(--dl-edge);background:#FFFFFF;color:#8A8A8A}
+body.theme-duolingo .unlock-pad button:active{transform:translateY(3px);border-bottom-width:2px;background:#1B2B32}
+body.theme-duolingo .unlock-pad .pad-fn{color:#9FB6BE}
+body.theme-duolingo .unlock-pad .pad-ok{background:var(--dl-green);border-color:var(--dl-green-edge);border-bottom-color:#2F7A02;color:#0B1418}
+body.theme-duolingo .unlock-pad .pad-ok:active{background:#4FB800}
+body.theme-duolingo .unlock-x{border:2px solid var(--dl-line);background:#26363E;color:#9FB6BE}
 body.theme-duolingo .lockgate-pill{
-  background:var(--dl-orange);border:2px solid var(--dl-orange-dark);border-bottom-width:4px;color:#FFFFFF;font-weight:900;
+  background:var(--dl-orange);border:2px solid var(--dl-orange-dark);border-bottom-width:4px;color:#1A1208;font-weight:900;
 }
 
 /* 숙제·독서·타이머 큰 창 */
-body.theme-duolingo .hw-item{background:#F7F7F7;border:1px solid var(--dl-edge-soft);border-radius:14px}
-body.theme-duolingo .hw-done{background:var(--dl-green);border:2px solid var(--dl-green-dark);border-bottom-width:4px;color:#FFFFFF;border-radius:14px}
-body.theme-duolingo .rd-acts .rd-save{background:var(--dl-blue);border:2px solid var(--dl-blue-dark);border-bottom-width:4px;color:#FFFFFF}
-body.theme-duolingo .rd-acts .rd-skip{background:#FFFFFF;border:2px solid var(--dl-edge);border-bottom-width:4px;color:#777777}
+body.theme-duolingo .hw-item{background:#1B2B32;border:2px solid var(--dl-line2);border-radius:14px}
+body.theme-duolingo .hw-done{background:var(--dl-green);border:2px solid var(--dl-green-edge);border-bottom-width:4px;color:#0B1418;border-radius:14px}
+body.theme-duolingo .rd-acts .rd-save{background:var(--dl-blue);border:2px solid var(--dl-blue-dark);border-bottom-width:4px;color:#04222F}
+body.theme-duolingo .rd-acts .rd-skip{background:#26363E;border:2px solid var(--dl-line);border-bottom-width:4px;color:#B4C9D1}
 body.theme-duolingo .pomo-big-toggle{background:var(--dl-red);border-color:var(--dl-red-dark);border-bottom-color:var(--dl-red-dark);color:#FFFFFF}
-body.theme-duolingo .pomo-big-act{background:#FFFFFF;border:2px solid var(--dl-edge);border-bottom-width:4px;color:#6C6C6C;border-radius:14px}
-body.theme-duolingo .pomo-big-time{color:var(--dl-red)}
-body.theme-duolingo .pomo-big-card.done .pomo-big-time{color:var(--dl-green-dark)}
+body.theme-duolingo .pomo-big-act{background:#26363E;border:2px solid var(--dl-line);border-bottom-width:4px;color:#D6E4E9;border-radius:14px}
+body.theme-duolingo .pomo-big-time{color:#FF6B6B}
+body.theme-duolingo .pomo-big-card.done .pomo-big-time{color:var(--dl-green-ink)}
+body.theme-duolingo .pomo-big-note{color:var(--ink-soft)}
 
 /* 신비한 카드 */
 body.theme-duolingo .mcard{
-  background:linear-gradient(160deg,var(--dl-purple) 0%,var(--dl-purple-dark) 100%);
-  border:2px solid #B876ED;border-bottom-width:5px;border-radius:18px;
+  background:linear-gradient(160deg,#B96BFF 0%,#8A46D6 100%);
+  border:2px solid #A560E8;border-bottom-width:5px;border-color:#7F3FC6;border-radius:18px;
 }
-body.theme-duolingo .mcard.picked{background:linear-gradient(160deg,#FFFBE8,#FFF0FA)}
-body.theme-duolingo .mystery-result{border:2px dashed #E3BFFA;border-radius:16px;background:#FBFAFF}
-body.theme-duolingo .mr-close{background:var(--dl-purple-dark);border:2px solid #8E4ACD;border-bottom-width:4px}
-body.theme-duolingo .mcard-mini{background:#F7F7F7;border:1px solid var(--dl-edge-soft);border-radius:12px}
+body.theme-duolingo .mcard.picked{
+  background:linear-gradient(160deg,#3A2E14 0%,#3B2138 100%);
+  border-color:#FFC800;box-shadow:0 18px 38px -16px rgba(0,0,0,.9),inset 0 0 0 3px #FFC800;
+}
+body.theme-duolingo .mcard .mc-face{color:#FFE9A8}
+body.theme-duolingo .mystery-result{border:2px dashed #7B54A8;border-radius:16px;background:#241833}
+body.theme-duolingo .mystery-result .mr-n{color:#E3B4FF}
+body.theme-duolingo .mystery-result .mr-note{color:#A5F05B}
+body.theme-duolingo .mr-close{background:var(--dl-purple-dark);border:2px solid #8E4ACD;border-bottom-width:4px;color:#FFFFFF}
+body.theme-duolingo .mr-skip{color:var(--ink-soft)}
+body.theme-duolingo .mcard-mini{background:#1B2B32;border:2px solid var(--dl-line2);border-radius:12px}
+body.theme-duolingo .mcard-empty b{color:var(--ink)}
 
 /* 보기(카드·독서장·주간·설정) 공통 카드 */
 body.theme-duolingo .view-card{
-  background:#FFFFFF;border:2px solid var(--dl-edge);border-radius:18px;box-shadow:0 4px 0 var(--dl-edge);padding:clamp(10px,.9vw,16px);
+  background:#202F36;border:2px solid var(--dl-line);border-radius:18px;box-shadow:0 4px 0 #0B1418;
+  padding:clamp(10px,.9vw,16px);color:var(--ink);
 }
+body.theme-duolingo .view-card h3{color:var(--ink)}
 body.theme-duolingo .view-head h2{color:var(--ink)}
-body.theme-duolingo .view-head .vh-sub{color:#8A8A8A}
+body.theme-duolingo .view-head .vh-sub{color:#9FB6BE}
+body.theme-duolingo .view-note{color:#9FB6BE}
 body.theme-duolingo .rd-item,body.theme-duolingo .wk-cell,body.theme-duolingo .wk-total{
-  background:#F7F7F7;border:1px solid var(--dl-edge-soft);border-radius:12px;
+  background:#1B2B32;border:2px solid var(--dl-line2);border-radius:12px;color:var(--ink);
 }
 body.theme-duolingo .wk-cell.today{box-shadow:inset 0 0 0 2px var(--dl-green)}
 body.theme-duolingo .wk-cell.head,body.theme-duolingo .wk-cell.kidname{background:transparent;border:0}
@@ -1784,34 +1854,53 @@ body.theme-duolingo .card-panel .cp-count,body.theme-duolingo .rdview-col .rv-to
   background:var(--dl-gold-soft);color:var(--accent-ink);font-weight:900;
 }
 body.theme-duolingo .theme-card{
-  background:#FFFFFF;border:2px solid var(--dl-edge);border-bottom-width:4px;border-radius:16px;box-shadow:none;
+  background:#1B2B32;border:2px solid var(--dl-line);border-bottom-width:4px;border-color:var(--dl-line);
+  border-bottom-color:#111C21;border-radius:16px;box-shadow:none;
 }
-body.theme-duolingo .theme-card.on{border-color:var(--dl-green);box-shadow:0 0 0 3px var(--dl-green-soft)}
-body.theme-duolingo .theme-card .tc-check{border-color:var(--dl-edge)}
-body.theme-duolingo .theme-card.on .tc-check{background:var(--dl-green);border-color:var(--dl-green);color:#FFFFFF}
-.theme-card[data-theme="duolingo"] .tm{--t-page:#F7F7F7;--t-side:#FFFFFF;--t-b1:#E7F6FF;--t-b2:#FFF1DE;--t-title:#58CC02;background:#F7F7F7;box-shadow:inset 0 0 0 1px #E5E5E5}
+body.theme-duolingo .theme-card:hover{background:#26363E}
+body.theme-duolingo .theme-card.on{border-color:var(--dl-green);box-shadow:0 0 0 3px rgba(88,204,2,.22)}
+body.theme-duolingo .theme-card .tc-name{color:var(--ink)}
+body.theme-duolingo .theme-card .tc-desc{color:#8FA6AE}
+body.theme-duolingo .theme-card .tc-check{border-color:var(--dl-line)}
+body.theme-duolingo .theme-card.on .tc-check{background:var(--dl-green);border-color:var(--dl-green);color:#0B1418}
+.theme-card[data-theme="duolingo"] .tm{
+  --t-page:#131F24;--t-side:#26363E;--t-b1:#202F36;--t-b2:#2C3B43;--t-title:#FFC800;
+  background:#131F24;box-shadow:inset 0 0 0 1px #37464F;
+}
+.theme-card[data-theme="duolingo"] .tm .tm-board{box-shadow:inset 0 0 0 2px rgba(255,255,255,.10)}
+.theme-card[data-theme="duolingo"] .tm .tm-board:after{
+  background:repeating-linear-gradient(180deg,#2C3B43 0 3px,rgba(255,255,255,0) 3px 7px),#1B2B32;box-shadow:none;
+}
 
 /* 상점 · 쿠폰함 */
+body.theme-duolingo .shop-title{color:var(--ink)}
+body.theme-duolingo .shop-note{color:#9FB6BE}
 body.theme-duolingo .bank{
-  background:#FFFFFF;border:2px solid var(--dl-edge);border-bottom-width:4px;box-shadow:none;border-radius:14px;
+  background:#202F36;border:2px solid var(--dl-line);border-bottom-width:4px;border-bottom-color:#111C21;
+  box-shadow:none;border-radius:14px;color:var(--ink);
 }
+body.theme-duolingo .bank .bk-l{color:#9FB6BE}
+body.theme-duolingo .bank .bk-n b{color:var(--dl-gold-ink)}
 body.theme-duolingo .reward{
-  background:#FFFFFF;border:2px solid var(--dl-edge);border-bottom-width:4px;border-radius:18px;box-shadow:none;
+  background:#202F36;border:2px solid var(--dl-line);border-bottom-width:4px;border-bottom-color:#111C21;
+  border-radius:18px;box-shadow:none;color:var(--ink);
 }
-body.theme-duolingo .reward .rw-c{background:var(--dl-gold-soft);color:var(--accent-ink);font-weight:900}
+body.theme-duolingo .reward .rw-t{color:var(--ink)}
+body.theme-duolingo .reward .rw-c{background:var(--dl-gold-soft);color:var(--dl-gold-ink);font-weight:900;border-radius:10px}
 body.theme-duolingo .rw-btn{
-  background:var(--dl-blue);border:2px solid var(--dl-blue-dark);border-bottom-width:4px;color:#FFFFFF;border-radius:12px;font-weight:900;
+  background:var(--dl-blue);border:2px solid var(--dl-blue-dark);border-bottom-width:4px;color:#FFFFFF;border-radius:12px;font-weight:900;text-shadow:0 1px 0 rgba(0,0,0,.18);
 }
-body.theme-duolingo .rw-btn[data-kid="seul"]{background:var(--dl-orange);border-color:var(--dl-orange-dark);border-bottom-color:#C96B00;color:#FFFFFF}
+body.theme-duolingo .rw-btn[data-kid="seul"]{background:var(--dl-purple);border-color:var(--dl-purple-dark);border-bottom-color:#7F3FC6;color:#FFFFFF;text-shadow:0 1px 0 rgba(0,0,0,.22)}
 body.theme-duolingo .rw-btn:active{transform:translateY(3px);border-bottom-width:2px}
-body.theme-duolingo .shop-switch{background:#F1F1F1;border:2px solid var(--dl-edge);border-radius:14px}
-body.theme-duolingo .shop-switch button{color:#8A8A8A;border-radius:10px}
-body.theme-duolingo .shop-switch button[aria-pressed="true"]{background:#FFFFFF;color:var(--dl-green-dark);box-shadow:0 2px 0 #DBDBDB}
-body.theme-duolingo .coupon-box{background:#FFFFFF;border:2px solid var(--dl-edge);border-bottom-width:4px;border-radius:18px;box-shadow:none}
-body.theme-duolingo .cp{background:#F7F7F7;border:1px solid var(--dl-edge-soft);border-radius:12px}
-body.theme-duolingo .cp .cp-done{background:var(--dl-green);color:#FFFFFF;border-radius:10px}
-body.theme-duolingo .cp .cp-cancel{background:#FFFFFF;border:2px solid var(--dl-edge);border-bottom-width:3px;color:#777777;border-radius:10px}
-body.theme-duolingo .cp.used{background:var(--dl-green-soft)}
+body.theme-duolingo .shop-switch{background:#1B2B32;border:2px solid var(--dl-line);border-radius:14px}
+body.theme-duolingo .shop-switch button{color:#8FA6AE;border-radius:10px}
+body.theme-duolingo .shop-switch button[aria-pressed="true"]{background:#37464F;color:#FFFFFF;box-shadow:0 2px 0 #0B1418}
+body.theme-duolingo .coupon-box{background:#202F36;border:2px solid var(--dl-line);border-bottom-width:4px;border-bottom-color:#111C21;border-radius:18px;box-shadow:none;color:var(--ink)}
+body.theme-duolingo .cp{background:#1B2B32;border:2px solid var(--dl-line2);border-radius:12px;color:var(--ink)}
+body.theme-duolingo .cp .cp-done{background:var(--dl-green);color:#0B1418;border-radius:10px}
+body.theme-duolingo .cp .cp-cancel{background:#26363E;border:2px solid var(--dl-line);border-bottom-width:3px;color:#B4C9D1;border-radius:10px}
+body.theme-duolingo .cp.used{background:#1D2C1D}
+body.theme-duolingo .shop-empty{color:#9FB6BE}
 
 /* 입력 포커스 링도 듀오링고 색으로 */
 body.theme-duolingo input:focus,body.theme-duolingo .sheet-row input[type="text"]:focus,
@@ -1823,25 +1912,28 @@ body.theme-duolingo .lock input:focus,body.theme-duolingo .unlock-input:focus{ou
 
 /* 알람·토스트·동전 */
 body.theme-duolingo .alarm{
-  background:var(--dl-orange);border:2px solid var(--dl-orange-dark);border-bottom-width:4px;color:#FFFFFF;
-  border-radius:16px;font-weight:900;
+  background:linear-gradient(180deg,#FFA724,#FF9600);border:2px solid var(--dl-orange-dark);border-bottom-width:5px;
+  border-bottom-color:#C96B00;color:#1A1208;border-radius:16px;font-weight:900;
+  box-shadow:0 10px 26px -18px rgba(0,0,0,.9);
 }
-body.theme-duolingo .alarm .alarm-close{background:rgba(255,255,255,.9);border:0;color:var(--dl-orange-dark)}
-body.theme-duolingo .toast{background:#3C3C3C;color:#FFFFFF;border-radius:14px;font-weight:800;box-shadow:0 3px 0 #2A2A2A}
-body.theme-duolingo .gain{color:var(--dl-green-dark)}
-body.theme-duolingo .coin{background:var(--dl-gold);border:2px solid var(--dl-gold-dark);color:#4A3400}
+body.theme-duolingo .alarm .alarm-close{background:rgba(255,255,255,.92);border:0;color:#8A4A00}
+body.theme-duolingo .toast{background:#26363E;color:#F1F7FB;border:2px solid var(--dl-line);border-radius:14px;font-weight:900;box-shadow:0 4px 0 #0B1418}
+body.theme-duolingo .gain{color:var(--dl-green-ink);text-shadow:0 2px 6px rgba(0,0,0,.8)}
+body.theme-duolingo .coin{background:linear-gradient(180deg,#FFD84D,#FFC800);border:2px solid var(--dl-gold-dark);color:#4A3400}
 
-/* 동물의 방은 자체 '듀오링고 게임 화면' 스타일을 쓴다 — 아래 🐾 섹션 참고 */
-body.theme-duolingo .avatar-options button{background:#FFFFFF;border:2px solid var(--dl-edge);border-radius:14px;color:#6C6C6C}
+/* 동물의 방은 자체 '듀오링고 다크 게임 화면' 스타일을 쓴다 — 아래 🐾 섹션 참고 */
+body.theme-duolingo .avatar-options button{background:#1B2B32;border:2px solid var(--dl-line);border-radius:14px;color:#D6E4E9}
 body.theme-duolingo .avatar-options button[aria-pressed="true"]{outline-color:var(--dl-green)}
 
 /* 좁은 화면: 기존 3열 정사각 타일 감성 유지 + 테두리만 듀오링고 */
 @media (max-width:760px){
   .kid.theme-duolingo .rt{border-bottom-width:3px}
   .kid.theme-duolingo .rt:active{transform:translateY(2px);border-bottom-width:1px}
-  body.theme-duolingo .side{border-radius:16px;box-shadow:0 3px 0 var(--dl-edge)}
+  body.theme-duolingo .side{border-radius:16px;box-shadow:0 3px 0 #0B1418}
   body.theme-duolingo .nav-btn{border-radius:12px;font-size:11.5px}
   .kid.theme-duolingo .kid-id h2{font-size:18px}
+  .kid.theme-duolingo .kid-head:before{display:none}
+  .kid.theme-duolingo .kid-avatar{width:40px;height:40px}
 }
 @media (prefers-reduced-motion:reduce){
   .kid.theme-duolingo .rt,.kid.theme-duolingo .pg-fill{transition:none}
@@ -2257,6 +2349,127 @@ body.theme-duolingo .avatar-options button[aria-pressed="true"]{outline-color:va
   #pet-room .pop-xp,#pet-room .pop-bit{animation-duration:.01s}
   #pet-room .pet-animal{animation:none!important}
 }
+/* ============================================================
+   🦉 듀오링고 다크 — 동물의 방 (밤 무대 · 다크 프레임)
+   ============================================================ */
+body.theme-duolingo #pet-room{
+  --pet-line:#37464F;--pet-ink:#F1F7FB;--pet-sub:#9FB6BE;--track:#37464F;
+  --pet-green:#58CC02;--pet-green-d:#46A302;
+}
+body.theme-duolingo #pet-room.sheet{background:#0A1418}
+body.theme-duolingo #pet-room .pet-room-card{
+  background:
+    radial-gradient(120% 80% at 50% -10%,#1C2D35 0%,#131F24 55%,#0E171B 100%);
+  color:#E7F1F5;
+}
+body.theme-duolingo #pet-room.pet-inline.sheet{border:2px solid var(--dl-line);border-bottom-width:4px;background:#131F24}
+body.theme-duolingo #pet-room #pet-room-title{color:#A5F05B;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+body.theme-duolingo #pet-room.pet-kid-seul #pet-room-title{color:#E3B4FF}
+body.theme-duolingo #pet-room #pet-room-title:before{filter:drop-shadow(0 2px 0 rgba(0,0,0,.4))}
+body.theme-duolingo #pet-room .sheet-close{background:#26363E;border:2px solid var(--dl-line);border-bottom-width:4px;border-radius:12px;color:#F1F7FB}
+body.theme-duolingo #pet-room .pet-balance{
+  background:linear-gradient(180deg,#FFD84D,#FFC800);border:2px solid var(--dl-gold-dark);
+  border-bottom-width:4px;border-bottom-color:#C99400;color:#5A4000;
+}
+body.theme-duolingo #pet-room .pet-tabs .pet-action{background:#1B2B32;border-color:var(--dl-line);color:#9FB6BE}
+body.theme-duolingo #pet-room .pet-tabs .pet-action[aria-pressed="true"]{
+  background:#26381C;border-color:var(--dl-green);border-bottom-color:var(--dl-green-edge);color:#A5F05B;
+}
+body.theme-duolingo #pet-room .pet-action{
+  background:#26363E;border-color:var(--dl-line);border-bottom-color:#111C21;color:#D6E4E9;
+}
+body.theme-duolingo #pet-room .pet-action:hover{background:#2F424B}
+body.theme-duolingo #pet-room .pet-action.pa-soft{background:#1B2B32;border-color:var(--dl-line2);color:#9FB6BE}
+body.theme-duolingo #pet-room .pet-level,
+body.theme-duolingo #pet-room .pet-goal{
+  background:#202F36;border-color:var(--dl-line);border-bottom-color:#111C21;color:#E7F1F5;
+}
+body.theme-duolingo #pet-room .pl-head strong{color:#F1F7FB}
+body.theme-duolingo #pet-room .pl-stage{background:#26363E;color:#B4C9D1}
+body.theme-duolingo #pet-room .pl-lb,
+body.theme-duolingo #pet-room .pl-num{color:#9FB6BE}
+body.theme-duolingo #pet-room .pl-track{background:#37464F;box-shadow:inset 0 2px 3px rgba(0,0,0,.4)}
+body.theme-duolingo #pet-room .pg-title{color:#9FB6BE}
+body.theme-duolingo #pet-room .pg-title b{color:#A5F05B}
+body.theme-duolingo #pet-room .pg-items span{background:#26363E;color:#8FA6AE}
+body.theme-duolingo #pet-room .pg-items span.done{background:#26381C;color:#A5F05B}
+body.theme-duolingo #pet-room .pet-status{background:#1B2B32;border-color:var(--dl-line2);color:#B4C9D1}
+body.theme-duolingo #pet-room .pet-name-input{background:#16242B;border-color:var(--dl-line);color:#F1F7FB}
+body.theme-duolingo #pet-room .pet-name-input:focus{border-color:var(--pc)}
+body.theme-duolingo #pet-room .pet-family{color:#9FB6BE}
+body.theme-duolingo #pet-room .pet-family strong{color:#D6E4E9}
+/* 무대: 달빛 내리는 밤 */
+body.theme-duolingo #pet-room .pet-diorama{
+  border-color:var(--dl-line);background:#0E1A20;
+  box-shadow:0 6px 0 #0B1418,inset 0 0 0 3px rgba(255,255,255,.05);
+}
+body.theme-duolingo #pet-room .pet-wall{background:linear-gradient(180deg,#15242C 0%,#1A2E38 62%,#203A46 100%)}
+body.theme-duolingo #pet-room .pet-wall:before{
+  background:radial-gradient(rgba(255,255,255,.55) 2.2px,transparent 2.8px) 0 0/60px 60px;opacity:.22;
+}
+body.theme-duolingo #pet-room .pet-wall:after{background:linear-gradient(#1E3038,#1A2A31);border-bottom:4px solid var(--dl-line)}
+body.theme-duolingo #pet-room .pet-floor{background:linear-gradient(180deg,#2F6B33 0%,#255A2A 55%,#1B4620 100%)}
+body.theme-duolingo #pet-room .pet-floor:before{
+  background:radial-gradient(50% 100% at 50% 100%,#2F6B33 97%,transparent 100%) 0 0/118px 34px repeat-x;
+}
+body.theme-duolingo #pet-room .pet-floor:after{opacity:.45}
+body.theme-duolingo #pet-room .pet-clouds{opacity:.16}
+body.theme-duolingo #pet-room .pet-birds{display:none}
+body.theme-duolingo #pet-room .pet-window{
+  background:linear-gradient(180deg,#0E1B2E 0%,#1B2A4A 62%,#263B5C 100%);
+  border-color:var(--dl-line);
+  box-shadow:0 5px 0 #0B1418,inset 0 0 0 3px rgba(255,255,255,.06),0 10px 18px -12px rgba(0,0,0,.8);
+}
+body.theme-duolingo #pet-room .pw-sun{display:none}
+body.theme-duolingo #pet-room .pw-moon{display:block}
+body.theme-duolingo #pet-room .pw-cloud{opacity:.22}
+body.theme-duolingo #pet-room .pw-hill.h1{background:#23532B}
+body.theme-duolingo #pet-room .pw-hill.h2{background:#1C4623}
+body.theme-duolingo #pet-room .pet-window .pw-tree{background:#1C4623}
+body.theme-duolingo #pet-room .pet-night:after{background:linear-gradient(180deg,rgba(2,8,12,.5),rgba(2,8,12,.22))}
+body.theme-duolingo #pet-room .pet-bowl{
+  background:linear-gradient(#E8F4FA,#B9D9E6);border-color:#37464F;box-shadow:0 3px 0 #0B1418;
+}
+body.theme-duolingo #pet-room .pet-bowl:before{background:#EAF6FB;border-color:#37464F;box-shadow:inset 0 -3px 0 #CFE3EC}
+body.theme-duolingo #pet-room .pet-actor:before{background:radial-gradient(ellipse at center,rgba(255,255,255,.16) 0%,transparent 68%)}
+body.theme-duolingo #pet-room .pet-shadow{background:rgba(0,0,0,.38)}
+body.theme-duolingo #pet-room .pet-speech{
+  background:#202F36;border-color:var(--dl-line);color:#F1F7FB;box-shadow:0 3px 0 #0B1418;
+}
+body.theme-duolingo #pet-room .pet-speech:after{border-top-color:var(--dl-line)}
+body.theme-duolingo #pet-room .pet-speech:before{border-top-color:#202F36}
+body.theme-duolingo #pet-room .pet-zzz{color:#DCE9F2;text-shadow:0 2px 4px #000}
+/* 꾸미기 · 상점 · 입양 */
+body.theme-duolingo #pet-room .pet-decor-bar{color:#9FB6BE}
+body.theme-duolingo #pet-room .pet-decor-bar:not(.is-editing) .pet-decor-toggle{
+  background:rgba(32,47,54,.94);border-color:var(--dl-line);border-bottom-color:#111C21;color:#D6E4E9;
+  box-shadow:0 3px 8px rgba(0,0,0,.5);
+}
+body.theme-duolingo #pet-room .pet-decor-bar.is-editing{background:#202F36;border-color:var(--dl-line);border-bottom-color:#111C21}
+body.theme-duolingo #pet-room .pet-furniture-select{background:#16242B;color:#F1F7FB;border-color:var(--dl-line)}
+body.theme-duolingo #pet-room .pet-decor-modes{background:#16242B;border-color:var(--dl-line)}
+body.theme-duolingo #pet-room .pet-decor-modes button{color:#8FA6AE}
+body.theme-duolingo #pet-room .pet-decor-modes button[aria-pressed="true"]{background:#37464F;color:#FFFFFF;box-shadow:0 2px 0 #0B1418}
+body.theme-duolingo #pet-room .pet-angle-control{background:#1B2B32;border-color:var(--dl-line);color:#9FB6BE}
+body.theme-duolingo #pet-room .pet-angle-control strong{color:#F1F7FB}
+body.theme-duolingo #pet-room .pet-decor-hint{color:#8FA6AE}
+body.theme-duolingo #pet-room .pet-edit-tools .pet-remove{background:#3A1F1F;border-color:#7A3030;color:#FF9B9B}
+body.theme-duolingo #pet-room .pet-edit-tools .pet-undo{background:#26381C;border-color:var(--dl-green-edge);color:#A5F05B}
+body.theme-duolingo #pet-room .pet-gizmo{background:#202F36;border-color:var(--dl-line);border-bottom-color:#111C21;box-shadow:0 4px 12px rgba(0,0,0,.6)}
+body.theme-duolingo #pet-room .pet-gizmo .pet-action{background:#26363E;border-color:var(--dl-line);color:#D6E4E9}
+body.theme-duolingo #pet-room .pet-gizmo .pet-gizmo-save{background:var(--dl-green);border-color:var(--dl-green-edge);color:#0B1418}
+body.theme-duolingo #pet-room .pet-shop-tile{
+  background:#202F36;border-color:var(--dl-line);border-bottom-color:#111C21;
+}
+body.theme-duolingo #pet-room .pet-shop-tile strong{color:#F1F7FB}
+body.theme-duolingo #pet-room .pet-shop-category{color:#A5F05B}
+body.theme-duolingo #pet-room .pet-shop-note,
+body.theme-duolingo #pet-room .avatar-note{color:#9FB6BE}
+body.theme-duolingo #pet-room .avatar-options button{background:#202F36;border-color:var(--dl-line);border-bottom-color:#111C21;color:#D6E4E9}
+body.theme-duolingo #pet-room .pet-adopt-title{color:#A5F05B}
+body.theme-duolingo #pet-room .pet-adopt-card{background:#202F36;border-color:var(--dl-line);color:#E7F1F5}
+body.theme-duolingo #pet-room .pet-adopt-card:not(:disabled):hover{background:#26363E}
+body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
 </style>
 </head>
 <body class="morning theme-duolingo" data-view="all">
@@ -3226,7 +3439,7 @@ body.theme-duolingo .avatar-options button[aria-pressed="true"]{outline-color:va
     if(metaTheme){
       var th = themeOf('global');
       metaTheme.setAttribute('content',
-        th === 'duolingo' ? '#58CC02' :
+        th === 'duolingo' ? '#131F24' :
         th === 'space' ? '#151c3c' :
         th === 'pixel' ? '#4a477f' :
         th === 'forest' ? '#7e9d72' :
@@ -6131,7 +6344,7 @@ body.theme-duolingo .avatar-options button[aria-pressed="true"]{outline-color:va
      🎨 테마 고르기 · 🃏 카드 보관함 · 📖 독서장 화면 · 📊 주간 기록
      ===================================================================== */
   var THEMES = [
-    { id: 'duolingo', name: '듀오링고', desc: '기본 · 밝은 화이트 · 3D 버튼과 초록 게이지' },
+    { id: 'duolingo', name: '듀오링고', desc: '기본 · 딥 다크 네이비 · 3D 버튼과 골드 XP' },
     { id: 'village', name: '노을빛 마을', desc: '보랏빛 마을 · 하늘색과 살구색 미션판' },
     { id: 'diary',  name: '포근한 다이어리', desc: '따뜻한 나무 · 크림 종이 · 하늘핑크 체크' },
     { id: 'forest', name: '작은 숲속 마을',  desc: '세이지 그린 · 나뭇잎 · 민트와 피치' },
