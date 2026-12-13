@@ -1059,6 +1059,46 @@
   .wk-total b{font-size:clamp(12px,.95vw,17px);font-weight:900;color:var(--ink)}
   .wk-total span{font-size:clamp(11px,.86vw,15px);font-weight:900;color:var(--accent-ink);font-variant-numeric:tabular-nums}
 
+  /* --- 주간 기록 · 날짜 칸을 눌러 그날 항목 보기 --- */
+  .wk-cell.day{font:inherit;color:inherit;cursor:pointer;appearance:none;text-align:center;transition:box-shadow .12s ease,transform .12s ease}
+  .wk-cell.day:hover{box-shadow:inset 0 0 0 2px var(--accent)}
+  .wk-cell.day:active{transform:scale(.97)}
+  .wk-cell.day:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .wk-cell.day.sel{box-shadow:inset 0 0 0 2.5px var(--accent);background:var(--accent-soft)}
+  .wk-cell.day.sel .wk-p{color:var(--accent-ink)}
+  .wk-cell.day.sel .wk-d{color:var(--ink-soft)}
+  .wk-detail{display:flex;flex-direction:column;gap:clamp(5px,.45vw,9px);border-top:1px dashed var(--line);padding-top:clamp(7px,.6vw,12px)}
+  .wk-detail:empty{display:none}
+  .wk-dhead-row{display:flex;align-items:center;gap:.5em;flex-wrap:wrap}
+  .wk-dhead-row .wk-date{font-size:clamp(12px,.95vw,17px);font-weight:900;color:var(--ink);letter-spacing:-.01em}
+  .wk-tag{font-size:clamp(9.5px,.7vw,12px);font-weight:900;color:var(--accent-ink);background:var(--accent-soft);border-radius:999px;padding:2px 9px}
+  .wk-dcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(7px,.6vw,12px);align-items:start}
+  .wk-dcol{background:var(--line-soft);border:1px solid var(--line);border-radius:15px;padding:clamp(7px,.6vw,11px);display:flex;flex-direction:column;gap:6px;min-width:0}
+  .wk-dcol.sel{box-shadow:inset 0 0 0 2px var(--accent)}
+  .wk-dcol-head{display:flex;align-items:baseline;gap:.5em;flex-wrap:wrap}
+  .wk-dcol-head b{font-size:clamp(11.5px,.9vw,16px);font-weight:900;color:var(--ink)}
+  .wk-dcount{font-size:clamp(10px,.75vw,12.5px);font-weight:800;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+  .wk-dpts{margin-left:auto;font-size:clamp(10.5px,.8vw,14px);font-weight:900;color:var(--accent-ink);font-variant-numeric:tabular-nums}
+  .wk-dsec{display:flex;flex-direction:column;gap:3px}
+  .wk-dsec-head{display:flex;align-items:baseline;gap:.45em}
+  .wk-dsec-head b{font-size:clamp(10.5px,.78vw,13px);font-weight:900;color:var(--ink)}
+  .wk-dsec-head span{font-size:clamp(9.5px,.7vw,11.5px);font-weight:800;color:var(--ink-faint);font-variant-numeric:tabular-nums}
+  .wk-dlist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+  .wk-item{display:flex;align-items:center;gap:4px;min-width:0;border-radius:9px;padding:3px 6px;background:var(--paper);border:1px solid transparent;color:var(--ink-faint)}
+  .wk-item .wk-mark{font-weight:900;font-size:.95em;flex:none;color:var(--ink-faint);line-height:1}
+  .wk-item .wk-lab{font-size:clamp(9.5px,.72vw,12px);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .wk-item.on{color:var(--ink);background:var(--ok-soft);border-color:var(--ok)}
+  .wk-item.on .wk-mark{color:var(--ok)}
+  .wk-dempty,.wk-dlegacy{margin:0;font-size:clamp(10px,.76vw,12.5px);font-weight:700;color:var(--ink-soft);line-height:1.5}
+  .wk-dlegacy b{display:block;color:var(--ink)}
+  .wk-dlegacy span{color:var(--ink-faint);font-weight:600}
+  @media (max-width:760px){
+    .wk-dcols{grid-template-columns:minmax(0,1fr)}
+  }
+  @media (max-width:430px){
+    .wk-dlist{grid-template-columns:minmax(0,1fr)}
+  }
+
   /* --- 설정(테마) 화면 --- */
   .seg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--line-soft);border:1px solid var(--line);flex:none}
   .seg button{
@@ -1157,6 +1197,9 @@
     .wk-cell{padding:4px 1px}
   }
   @media (max-width:560px){
+    /* 📊 주간 기록: 좁은 화면에서는 주 이름이 지난주·다음주 버튼과 겹치지 않게 한 줄을 차지한다 */
+    #view-weekly .view-head .vh-right{flex:1 1 100%}
+    #wk-label{order:-1;flex:1 1 100%;text-align:center;white-space:nowrap}
     .kid-avatar{width:46px;height:46px;border-radius:14px}
     .kid-id h2{font-size:16px}
     .theme-grid{grid-template-columns:minmax(0,1fr)}
@@ -2902,8 +2945,9 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
       </div>
       <div class="view-card wk-wrap">
         <div class="wk-grid" id="wk-grid"></div>
+        <div class="wk-detail" id="wk-detail" role="region" aria-label="고른 날짜의 항목별 기록" aria-live="polite"></div>
         <div class="wk-totals" id="wk-totals"></div>
-        <p class="view-note">오늘부터 하루씩 쌓여요 · 이 기기에 저장되고, 날짜가 바뀌면 자동으로 새 줄이 생겨요</p>
+        <p class="view-note">날짜 칸을 누르면 그날 체크한 항목을 볼 수 있어요 · 오늘부터 하루씩 쌓이고, 이 기기에 저장돼요</p>
       </div>
     </section>
 
@@ -6084,6 +6128,11 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
           }
         });
       }
+      /* 📊 주간 기록은 통째로 갈아 끼우지 않고 날짜별로 합친다 (이 기기 기록을 지우지 않는다) */
+      if(data.hist && typeof data.hist === 'object'){
+        var mergedHist = histMergeWire(data.hist);
+        if(mergedHist) keys.push([HIST_KEY, JSON.stringify(mergedHist)]);
+      }
       if(!keys.length) return false;
       keys.forEach(function(kv){ localStorage.setItem(kv[0], kv[1]); });
     }catch(e){ return false; }
@@ -6096,6 +6145,7 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
     coupons = loadCoupons();
     mysteryLog = loadMystery();
     reading = { hong: loadReading('hong'), seul: loadReading('seul') };
+    hist = loadHist();
     POINTS = loadPoints();
     applyThemeNow();
     renderThemeGrid();
@@ -6105,6 +6155,10 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
     prevDone = { hong: 0, seul: 0 };
     paintAll();
     paintShop();
+    /* 받아 온 상태가 오늘 체크를 담고 있으니, 오늘(상태 날짜) 기록의 항목도 그 상태로 맞춘다 */
+    recordHistory('hong', states.hong);
+    recordHistory('seul', states.seul);
+    renderWeeklyView();
     return true;
   }
 
@@ -6174,17 +6228,30 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
     var p = backupPayload();
     p.updatedAt = Date.now();
     p.sync = { updatedAt: Date.now(), at: dateKey(kstNow()) + ' ' + hhmmShort(kstNow()), room: syncRoom };
+    var wire = histWire(HIST_SYNC_DAYS);      /* 📊 주간 기록의 항목별 기록도 다른 기기에서 볼 수 있게 */
+    if(wire) p.hist = wire;
     return p;
+  }
+  function byteLen(s){
+    try{ return new Blob([s]).size; }catch(e){ return ('' + s).length; }
   }
   /* 방 메시지 크기 제한(≈4KB)에 걸리지 않게 오래된 것부터 덜어 낸다 (이 기기 기록은 그대로) */
   function syncTrim(p){
-    var txt = JSON.stringify(p);
-    if(txt.length <= 3600) return p;
-    var q = JSON.parse(txt);
+    if(byteLen(JSON.stringify(p)) <= 3600) return p;
+    var q = JSON.parse(JSON.stringify(p));
     ['hong', 'seul'].forEach(function(k){
       if(q.reading && q.reading[k] && q.reading[k].length > 40) q.reading[k] = q.reading[k].slice(-40);
     });
     if(q.coupons && q.coupons.length > 40) q.coupons = q.coupons.slice(-40);
+    if(byteLen(JSON.stringify(q)) <= 3600) return q;
+    /* 그래도 크면 주간 기록을 최근 날짜부터 남기고 줄인다 (기기에 쌓인 기록은 그대로) */
+    var caps = [10, 7, 5, 3, 1];
+    for(var i = 0; i < caps.length; i++){
+      q.hist = trimHistWire(q.hist, caps[i]);
+      if(!q.hist) break;
+      if(byteLen(JSON.stringify(q)) <= 3600) return q;
+    }
+    delete q.hist;
     return q;
   }
 
@@ -6571,32 +6638,69 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
     });
   })();
 
-  /* ---------- 📊 주간 기록 (이 기기에 하루씩 쌓인다) ---------- */
+  /* ---------- 📊 주간 기록 (이 기기에 하루씩 쌓인다) ----------
+     하루 기록 = { p: 그날 포인트, m: 아침 완료 수, e: 저녁 완료 수,
+                   mi: [아침 완료 항목 ID], ei: [저녁 완료 항목 ID] }
+     mi·ei 는 2026-12-13 업데이트부터 남는다. 예전 기록({p,m,e} 만)도 그대로 읽고,
+     그런 날은 항목별 상세 대신 "아침 N개 · 저녁 N개 완료" 로 보여 준다. */
   var HIST_KEY = 'hoochu-hist-v1';
   var HIST_DAYS = 120;
+  var HIST_SYNC_DAYS = 14;            /* ☁️ 다른 기기와 맞출 때 올리는 최근 날짜 수 */
   var wkOffset = 0;
-  var hist = (function(){
+  var wkSel = { ymd: TODAY, kid: 'hong' };
+
+  function histIsList(v){ return Object.prototype.toString.call(v) === '[object Array]'; }
+  function escText(s){
+    return ('' + (s == null ? '' : s)).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                                     .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  /* 저장·동기화에서 온 항목 ID 목록을 믿을 만한 모양으로 다듬는다 (m1 · ev3 같은 짧은 ID만, 중복 없이) */
+  function histIdList(v){
+    var src = histIsList(v) ? v : (typeof v === 'string' ? v.split(',') : []);
+    var out = [];
+    for(var i = 0; i < src.length && out.length < 24; i++){
+      var x = ('' + src[i]).replace(/^\s+|\s+$/g, '');
+      if(!/^[a-z]{1,3}\d{1,2}$/.test(x)) continue;
+      if(out.indexOf(x) < 0) out.push(x);
+    }
+    return out;
+  }
+  function histInt(v){
+    var n = parseInt(v, 10);
+    return (isFinite(n) && n > 0) ? Math.floor(n) : 0;
+  }
+  /* 예전 기록·백업·동기화에서 온 하루치를 같은 모양으로 맞춘다 */
+  function histNormRecord(r){
+    if(!r || typeof r !== 'object') return null;
+    var rec = { p: histInt(r.p), m: histInt(r.m), e: histInt(r.e) };
+    if(r.mi !== undefined) rec.mi = histIdList(r.mi);
+    if(r.ei !== undefined) rec.ei = histIdList(r.ei);
+    return rec;
+  }
+  function histHasDetail(r){ return !!r && (histIsList(r.mi) || histIsList(r.ei)); }
+  /* 2026-13-40 처럼 달력에 없는 날짜는 기록으로 치지 않는다 */
+  function histValidYmd(s){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test('' + s)) return false;
+    return utcToYmd(ymdToUTC(s)) === s;
+  }
+  function loadHist(){
+    var out = { hong: {}, seul: {} };
     try{
       var v = JSON.parse(localStorage.getItem(HIST_KEY) || '{}');
-      if(!v || typeof v !== 'object') return { hong: {}, seul: {} };
-      var out = { hong: {}, seul: {} };
+      if(!v || typeof v !== 'object') return out;
       ['hong', 'seul'].forEach(function(k){
         var src = v[k];
         if(!src || typeof src !== 'object') return;
         Object.keys(src).forEach(function(d){
-          var r = src[d];
-          if(!r || typeof r !== 'object') return;
-          if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
-          out[k][d] = {
-            p: (typeof r.p === 'number' && r.p > 0) ? Math.floor(r.p) : 0,
-            m: (typeof r.m === 'number' && r.m > 0) ? Math.floor(r.m) : 0,
-            e: (typeof r.e === 'number' && r.e > 0) ? Math.floor(r.e) : 0
-          };
+          if(!histValidYmd(d)) return;
+          var rec = histNormRecord(src[d]);
+          if(rec) out[k][d] = rec;
         });
       });
-      return out;
-    }catch(e){ return { hong: {}, seul: {} }; }
-  })();
+    }catch(e){}
+    return out;
+  }
+  var hist = loadHist();
   function saveHist(){
     try{
       ['hong', 'seul'].forEach(function(k){
@@ -6606,14 +6710,117 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
       localStorage.setItem(HIST_KEY, JSON.stringify(hist));
     }catch(e){}
   }
+  /* 그 아이 화면에 있는 할 일 목록(번호·이름·ID) — 순서도 화면 그대로 */
+  function histTasks(kidKey, mode){
+    var kidEl = document.querySelector('.kid[data-kid="' + kidKey + '"]');
+    var list = kidEl ? listOf(kidEl, mode) : null;
+    var out = [];
+    if(list){
+      Array.prototype.slice.call(list.querySelectorAll('.rt')).forEach(function(b){
+        var lab = b.querySelector('.l'), num = b.querySelector('.n');
+        out.push({
+          id: b.dataset.id,
+          n: num ? (num.textContent || '').replace(/\s+/g, '') : '',
+          label: (lab ? lab.textContent : (b.getAttribute('aria-label') || ''))
+                   .replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '')
+        });
+      });
+    }
+    if(!out.length){
+      (mode === 'morning' ? ['m1','m2','m3','m4','m5','m6','m7','m8']
+                          : ['ev1','ev2','ev3','ev4','ev5','ev6','ev7','ev8'])
+        .forEach(function(id){ out.push({ id: id, n: '', label: id }); });
+    }
+    return out;
+  }
+  function sameIdList(a, b){
+    if(!histIsList(a) || !histIsList(b) || a.length !== b.length) return false;
+    for(var i = 0; i < a.length; i++){ if(a[i] !== b[i]) return false; }
+    return true;
+  }
   function recordHistory(kid, st){
     if(!hist || !hist[kid] || !st) return;
     var d = (/^\d{4}-\d{2}-\d{2}$/.test(st.date || '') ? st.date : TODAY);
-    var rec = { p: todayPoints(st), m: countDone(st, 'morning'), e: countDone(st, 'evening') };
+    function doneIds(mode){
+      var b = st[mode] || {}, out = [];
+      histTasks(kid, mode).forEach(function(t){ if(b[t.id]) out.push(t.id); });
+      return out;
+    }
+    var mi = doneIds('morning'), ei = doneIds('evening');
+    var rec = { p: todayPoints(st), m: countDone(st, 'morning'), e: countDone(st, 'evening'), mi: mi, ei: ei };
     var prev = hist[kid][d];
-    if(prev && prev.p === rec.p && prev.m === rec.m && prev.e === rec.e) return;
+    if(prev && prev.p === rec.p && prev.m === rec.m && prev.e === rec.e &&
+       sameIdList(prev.mi, mi) && sameIdList(prev.ei, ei)) return;
     hist[kid][d] = rec;
     saveHist();
+    if(typeof currentView !== 'undefined' && currentView === 'weekly') renderWeeklyView();
+  }
+  /* ☁️ 다른 기기로 올릴 최근 기록 — 항목 ID는 쉼표로 이어 붙여 짧게 보낸다 */
+  function histWire(days){
+    if(!hist) return null;
+    var out = {}, any = false;
+    ['hong', 'seul'].forEach(function(k){
+      var src = hist[k] || {};
+      var dates = Object.keys(src).sort().slice(-Math.max(1, days));
+      if(!dates.length) return;
+      var o = {};
+      dates.forEach(function(d){
+        var r = src[d];
+        if(!r) return;
+        var rec = { p: r.p, m: r.m, e: r.e };
+        if(histIsList(r.mi)) rec.mi = r.mi.join(',');
+        if(histIsList(r.ei)) rec.ei = r.ei.join(',');
+        o[d] = rec;
+      });
+      if(Object.keys(o).length){ out[k] = o; any = true; }
+    });
+    return any ? out : null;
+  }
+  function trimHistWire(wire, days){
+    if(!wire || typeof wire !== 'object') return null;
+    var out = {}, any = false;
+    ['hong', 'seul'].forEach(function(k){
+      var src = wire[k];
+      if(!src || typeof src !== 'object') return;
+      var dates = Object.keys(src).sort().slice(-Math.max(0, days));
+      if(!dates.length) return;
+      var o = {};
+      dates.forEach(function(d){ o[d] = src[d]; });
+      out[k] = o; any = true;
+    });
+    return any ? out : null;
+  }
+  /* 다른 기기에서 온 기록 합치기 — 이 기기에 없는 날은 더하고,
+     이 기기 기록은 지우지 않는다. 예전 형식(항목 ID 없음)뿐이면 상세가 있는 쪽을 쓴다. */
+  function histMergeWire(wire){
+    if(!wire || typeof wire !== 'object' || !hist) return null;
+    var out = { hong: {}, seul: {} };
+    ['hong', 'seul'].forEach(function(k){
+      var src = hist[k] || {};
+      Object.keys(src).forEach(function(d){ out[k][d] = JSON.parse(JSON.stringify(src[d])); });
+    });
+    var changed = false;
+    ['hong', 'seul'].forEach(function(k){
+      var src = wire[k];
+      if(!src || typeof src !== 'object') return;
+      Object.keys(src).forEach(function(d){
+        if(!histValidYmd(d)) return;
+        var inc = histNormRecord(src[d]);
+        if(!inc) return;
+        var cur = out[k][d];
+        if(!cur){ out[k][d] = inc; changed = true; return; }
+        if(!histHasDetail(cur) && histHasDetail(inc)){ out[k][d] = inc; changed = true; return; }
+        if(histHasDetail(cur) && histHasDetail(inc)){
+          if(!histIsList(cur.mi) && histIsList(inc.mi)){ cur.mi = inc.mi; changed = true; }
+          if(!histIsList(cur.ei) && histIsList(inc.ei)){ cur.ei = inc.ei; changed = true; }
+          /* 이 기기 기록에 아직 아무 항목도 없는데 받은 기록에 있으면 받은 쪽을 쓴다 */
+          var curEmpty = (!histIsList(cur.mi) || !cur.mi.length) && (!histIsList(cur.ei) || !cur.ei.length);
+          var incSome = (histIsList(inc.mi) && inc.mi.length) || (histIsList(inc.ei) && inc.ei.length);
+          if(curEmpty && incSome){ out[k][d] = inc; changed = true; }
+        }
+      });
+    });
+    return changed ? out : null;
   }
   function ymdToUTC(s){
     var p = ('' + s).split('-');
@@ -6626,6 +6833,60 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
     var t = ymdToUTC(TODAY);
     var dow = (t.getUTCDay() + 6) % 7;            /* 월=0 … 일=6 */
     return new Date(t.getTime() - dow * 86400000 + (offset || 0) * 7 * 86400000);
+  }
+  function wkDayLabel(ymd){
+    var p = ('' + ymd).split('-');
+    var WD = ['일', '월', '화', '수', '목', '금', '토'];
+    return parseInt(p[1], 10) + '월 ' + parseInt(p[2], 10) + '일 (' + WD[ymdToUTC(ymd).getUTCDay()] + ')';
+  }
+  /* 날짜 하나의 아침·저녁 항목을 항목 이름과 함께 보여 준다 */
+  function histSectionHtml(title, mode, kidKey, ids, done){
+    var picked = histIdList(ids || []);
+    var tasks = histTasks(kidKey, mode);
+    var total = tasks.length;
+    var known = {};
+    tasks.forEach(function(t){ known[t.id] = true; });
+    /* 지난 버전에 있던 항목이 기록에 남아 있으면 ID 그대로 덧붙인다 */
+    picked.forEach(function(id){ if(!known[id]){ tasks.push({ id: id, n: '', label: id }); known[id] = true; } });
+    var html = '<div class="wk-dsec"><div class="wk-dsec-head"><b>' + title + '</b><span>' +
+               picked.length + '/' + total + ' 완료</span></div><ul class="wk-dlist">';
+    tasks.forEach(function(t){
+      var on = picked.indexOf(t.id) >= 0;
+      html += '<li class="wk-item' + (on ? ' on' : '') + '" aria-label="' +
+              escText((t.n ? t.n + '번 ' : '') + t.label) + (on ? ' 완료' : ' 안 함') + '">' +
+              '<span class="wk-mark" aria-hidden="true">' + (on ? '✓' : '○') + '</span>' +
+              '<span class="wk-lab">' + escText(t.label) + '</span></li>';
+    });
+    return html + '</ul></div>';
+  }
+  function renderWeeklyDetail(){
+    var box = document.getElementById('wk-detail');
+    if(!box) return;
+    var ymd = (wkSel && /^\d{4}-\d{2}-\d{2}$/.test(wkSel.ymd || '')) ? wkSel.ymd : TODAY;
+    var html = '<div class="wk-dhead-row"><b class="wk-date">' + wkDayLabel(ymd) + '</b>' +
+               (ymd === TODAY ? '<span class="wk-tag">오늘</span>' : '') + '</div><div class="wk-dcols">';
+    ['hong', 'seul'].forEach(function(k){
+      var r = hist[k] && hist[k][ymd];
+      var selKid = (wkSel && wkSel.kid === k);
+      html += '<div class="wk-dcol' + (selKid ? ' sel' : '') + '" data-kid="' + k + '">' +
+              '<div class="wk-dcol-head"><b>' + (k === 'hong' ? '🐶 홍박사' : '🦊 슬') + '</b>';
+      if(r){
+        html += '<span class="wk-dcount">아침 ' + r.m + '개 · 저녁 ' + r.e + '개</span>' +
+                '<span class="wk-dpts">' + r.p + 'P</span>';
+      }
+      html += '</div>';
+      if(!r){
+        html += '<p class="wk-dempty">이 날은 아직 기록이 없어요</p>';
+      } else if(!histHasDetail(r)){
+        html += '<p class="wk-dlegacy"><b>아침 ' + r.m + '개 · 저녁 ' + r.e + '개 완료</b>' +
+                '<span>항목별 상세 기록은 이번 업데이트 이후 날짜부터 남아요</span></p>';
+      } else {
+        html += histSectionHtml('☀️ 아침', 'morning', k, r.mi);
+        html += histSectionHtml('🌙 저녁', 'evening', k, r.ei);
+      }
+      html += '</div>';
+    });
+    box.innerHTML = html + '</div>';
   }
   function renderWeeklyView(){
     var grid = document.getElementById('wk-grid');
@@ -6645,6 +6906,19 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
     var nextBtn = document.getElementById('wk-next');
     if(nextBtn) nextBtn.disabled = (wkOffset >= 0);
 
+    /* 고른 날짜가 이 주에 없으면 오늘(이번 주에 있으면) 또는 그 주의 가장 최근 기록으로 */
+    function inWeek(ymd){ return ymd >= days[0].ymd && ymd <= days[6].ymd; }
+    if(!wkSel || !inWeek(wkSel.ymd)){
+      var keepKid = (wkSel && wkSel.kid) || 'hong';
+      if(inWeek(TODAY)){
+        wkSel = { ymd: TODAY, kid: keepKid };
+      } else {
+        var last = '';
+        days.forEach(function(dd){ if((hist.hong && hist.hong[dd.ymd]) || (hist.seul && hist.seul[dd.ymd])) last = dd.ymd; });
+        wkSel = { ymd: last || days[6].ymd, kid: keepKid };
+      }
+    }
+
     var html = '<div class="wk-cell head" aria-hidden="true"></div>';
     days.forEach(function(d){
       html += '<div class="wk-cell head' + (d.ymd === TODAY ? ' today' : '') + '">' + d.label +
@@ -6654,14 +6928,17 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
       html += '<div class="wk-cell kidname"><span>' + (k === 'hong' ? '🐶 홍박사' : '🦊 슬') + '</span></div>';
       days.forEach(function(d){
         var r = hist[k] && hist[k][d.ymd];
-        var cls = 'wk-cell' + (d.ymd === TODAY ? ' today' : '') + (r ? '' : ' empty');
-        if(r){
-          html += '<div class="' + cls + '" title="' + d.ymd + ' · 아침 ' + r.m + ' · 저녁 ' + r.e + '">' +
-                  '<span class="wk-p">' + r.p + '<i>P</i></span>' +
-                  '<span class="wk-d">✓ ' + (r.m + r.e) + '</span></div>';
-        } else {
-          html += '<div class="' + cls + '"><span class="wk-p">–</span><span class="wk-d">·</span></div>';
-        }
+        var sel = (wkSel.ymd === d.ymd);
+        var cls = 'wk-cell day' + (d.ymd === TODAY ? ' today' : '') + (r ? '' : ' empty') + (sel ? ' sel' : '');
+        var aria = wkDayLabel(d.ymd) + ' ' + (k === 'hong' ? '홍박사' : '슬') + ' · ' +
+                   (r ? (r.p + '포인트 · 아침 ' + r.m + '개 · 저녁 ' + r.e + '개 완료' +
+                         (histHasDetail(r) ? ' · 항목별 기록 있음' : ''))
+                      : '기록 없음');
+        html += '<button type="button" class="' + cls + '" data-ymd="' + d.ymd + '" data-kid="' + k + '"' +
+                ' aria-pressed="' + (sel ? 'true' : 'false') + '" aria-label="' + escText(aria) + '">' +
+                (r ? '<span class="wk-p">' + r.p + '<i>P</i></span><span class="wk-d">✓ ' + (r.m + r.e) + '</span>'
+                   : '<span class="wk-p">–</span><span class="wk-d">·</span>') +
+                '</button>';
       });
     });
     grid.innerHTML = html;
@@ -6682,12 +6959,28 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
       });
       totalEl.innerHTML = out;
     }
+    renderWeeklyDetail();
   }
   (function wireWeeklyView(){
     var prev = document.getElementById('wk-prev');
     var next = document.getElementById('wk-next');
     if(prev) prev.addEventListener('click', function(){ wkOffset -= 1; renderWeeklyView(); });
     if(next) next.addEventListener('click', function(){ if(wkOffset >= 0) return; wkOffset += 1; renderWeeklyView(); });
+    /* 날짜 칸을 누르면 그날 항목을 아래에 펼친다 — 다시 그리지 않고 표시만 바꿔 키보드 초점을 지킨다 */
+    var grid = document.getElementById('wk-grid');
+    if(grid) grid.addEventListener('click', function(e){
+      var el = e.target;
+      while(el && el !== grid && !(el.classList && el.classList.contains('wk-cell'))) el = el.parentNode;
+      if(!el || el === grid || !el.dataset || !el.dataset.ymd) return;
+      if(screenLocked) return;
+      wkSel = { ymd: el.dataset.ymd, kid: el.dataset.kid || 'hong' };
+      Array.prototype.slice.call(grid.querySelectorAll('.wk-cell.day')).forEach(function(c){
+        var on = (c.dataset.ymd === wkSel.ymd);
+        c.classList.toggle('sel', on);
+        c.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      renderWeeklyDetail();
+    });
   })();
 
   /* ---------- 사이드바 메뉴 · 설정 화면의 바로가기 ---------- */
