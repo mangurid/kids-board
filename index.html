@@ -796,6 +796,8 @@
   }
   .rw-btn[data-kid="seul"]{background:#fbeff3;color:#8a5a6e}
   .rw-btn.no{opacity:.65}
+  .rw-btn.locked{opacity:.8;cursor:default;background:#f1ece6;color:#8a7c70;font-style:normal}
+  .reward .rw-note{margin:0;font-size:clamp(10.5px,.78vw,13px);font-weight:800;line-height:1.35;color:#b4543f;letter-spacing:-.01em}
   .rw-btn:active{transform:scale(.98)}
   .coupon-box{
     flex:0 1 auto;min-height:0;display:flex;flex-direction:column;gap:clamp(4px,.4vw,8px);
@@ -1934,6 +1936,8 @@ body.theme-duolingo .rw-btn{
   background:var(--dl-blue);border:2px solid var(--dl-blue-dark);border-bottom-width:4px;color:#FFFFFF;border-radius:12px;font-weight:900;text-shadow:0 1px 0 rgba(0,0,0,.18);
 }
 body.theme-duolingo .rw-btn[data-kid="seul"]{background:var(--dl-purple);border-color:var(--dl-purple-dark);border-bottom-color:#7F3FC6;color:#FFFFFF;text-shadow:0 1px 0 rgba(0,0,0,.22)}
+body.theme-duolingo .rw-btn.locked,body.theme-duolingo .rw-btn.locked[data-kid="seul"]{background:#37464F;border-color:#2B3A40;border-bottom-color:#1C282E;color:#9FB6BE;text-shadow:none;transform:none;cursor:default;opacity:1}
+body.theme-duolingo .reward .rw-note{color:#FFB48A}
 body.theme-duolingo .rw-btn:active{transform:translateY(3px);border-bottom-width:2px}
 body.theme-duolingo .shop-switch{background:#1B2B32;border:2px solid var(--dl-line);border-radius:14px}
 body.theme-duolingo .shop-switch button{color:#8FA6AE;border-radius:10px}
@@ -2698,7 +2702,7 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
       <div class="status-main" id="countdown">
         <p class="cd-main" id="cd-main">🏫 08:00 출발까지 <span class="num">계산 중</span></p>
         <div class="gone" hidden>
-          <span class="chip next-chip" id="next-appt"><span class="e" aria-hidden="true">📞</span><span class="b">06:40 모닝콜 영어</span></span>
+          <span class="chip next-chip" id="next-appt"><span class="e" aria-hidden="true">🗣️</span><span class="b">20:00 저녁 영어 · 한 문장 10번 × 5문장</span></span>
           <span class="chip wx-chip" id="wx-chip"><span class="e" aria-hidden="true">☀️</span><span class="b">대전 효동 5℃~17℃ · 🧥 겉옷</span></span>
           <span class="cd-now" id="cd-now">지금 --:--</span>
           <div class="cd-bar" role="progressbar" aria-label="08:00 출발 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="cd-bar"><div class="cd-fill" id="cd-fill"></div><span class="runners" id="runners" aria-hidden="true"><span class="runner">🐶</span><span class="runner">🦊</span></span></div>
@@ -2777,17 +2781,17 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
             <span class="hint" data-hint>눌러서 별 받기 · 08:00 전에 🚀 출발 누르면 +50P ⭐</span>
           </div>
           <ul class="rt-list" data-mode="morning">
-          <li><button class="rt" type="button" aria-pressed="false" aria-label="1번 06:40 모닝콜 영어 (5분 이상)" data-id="m1" data-pts="10"><span class="n" aria-hidden="true">1</span><span class="e" aria-hidden="true"><svg class="mission-art" viewBox="0 0 48 48" stroke="#8c786e" stroke-width="1.3" stroke-linejoin="round"><rect x="10" y="3" width="28" height="42" rx="7" fill="#91b4da"/><rect x="13" y="9" width="22" height="27" rx="3" fill="#eff5fc"/><path d="M18 18h12m-12 5h8m-8 5h10" stroke="#719ac4" stroke-width="2"/><circle cx="24" cy="40" r="2" fill="#fff"/></svg></span><span class="l">06:40 모닝콜 영어</span><span class="lt">5분 이상</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
-          <li><button class="rt" type="button" aria-pressed="false" aria-label="2번 이불 개기" data-id="m2" data-pts="10"><span class="n" aria-hidden="true">2</span><span class="e" aria-hidden="true"><span class="mission-art sprite-0"></span></span><span class="l">이불 개기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="1번 이불 개기" data-id="m2" data-pts="10"><span class="n" aria-hidden="true">1</span><span class="e" aria-hidden="true"><span class="mission-art sprite-0"></span></span><span class="l">이불 개기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="2번 잠옷 개기" data-id="m1" data-pts="10"><span class="n" aria-hidden="true">2</span><span class="e" aria-hidden="true"><svg class="mission-art" viewBox="0 0 48 48" stroke="#8c786e" stroke-width="1.3" stroke-linejoin="round"><path d="M14 5h20l7 7-6 10-3-1v11H16V21l-3 1-6-10Z" fill="#c9b6e4"/><path d="M20 7q4 7 8 0" fill="#fdf4fc"/><path d="M21 22h6" stroke="#8f77ad" stroke-width="2"/><rect x="8" y="31" width="32" height="12" rx="3" fill="#a9c4e0"/><path d="M24 31v12" stroke="#7f9cbd" stroke-width="2"/></svg></span><span class="l">잠옷 개기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
           <li><button class="rt" type="button" aria-pressed="false" aria-label="3번 세수·로션" data-id="m3" data-pts="10"><span class="n" aria-hidden="true">3</span><span class="e" aria-hidden="true"><svg class="mission-art" viewBox="0 0 48 48" stroke="#8c786e" stroke-width="1.3" stroke-linejoin="round"><rect x="10" y="20" width="15" height="24" rx="4" fill="#b2ccdf"/><path d="M15 20V9h12v4H20v7" fill="#e8c17f"/><rect x="28" y="13" width="13" height="31" rx="5" fill="#e6b6c6"/><path d="M30 13V7h9v6" fill="#e8d1b0"/><path d="M31 27h7" stroke="#fff" stroke-width="3"/></svg></span><span class="l">세수·로션</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
           <li><button class="rt" type="button" aria-pressed="false" aria-label="4번 옷 입기" data-id="m7" data-pts="10"><span class="n" aria-hidden="true">4</span><span class="e" aria-hidden="true"><svg class="mission-art" viewBox="0 0 48 48" stroke="#8c786e" stroke-width="1.3" stroke-linejoin="round"><path d="M15 8 5 15l5 12 7-4v20h15V23l7 4 5-12-10-7-5 5h-9Z" fill="#9cb8df"/><path d="M20 10q5 9 10 0" fill="#fff2dd"/><path d="M23 24h6v6h-6Z" fill="#edc17a"/></svg></span><span class="l">옷 입기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
           <li><button class="rt" type="button" aria-pressed="false" aria-label="5번 아침밥 먹기" data-id="m4" data-pts="10"><span class="n" aria-hidden="true">5</span><span class="e" aria-hidden="true"><span class="mission-art sprite-3"></span></span><span class="l">아침밥 먹기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
           <li><button class="rt" type="button" aria-pressed="false" aria-label="6번 양치하기" data-id="m5" data-pts="10"><span class="n" aria-hidden="true">6</span><span class="e" aria-hidden="true"><span class="mission-art sprite-1"></span></span><span class="l">양치하기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
           <li><button class="rt" type="button" aria-pressed="false" aria-label="7번 가방·겉옷 챙기기" data-id="m6" data-pts="10"><span class="n" aria-hidden="true">7</span><span class="e" aria-hidden="true"><span class="mission-art sprite-2"></span></span><span class="l">가방·겉옷 챙기기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
-          <li><button class="rt rt-depart" type="button" aria-pressed="false" aria-label="8번 8시 전 출발! · 08:00 전에 누르면 +50P" data-id="m8" data-pts="0" data-depart="1"><span class="n" aria-hidden="true">8</span><span class="e" aria-hidden="true"><span class="mission-art sprite-6"></span></span><span class="l">8시 전 출발!</span><span class="lt">현관 나갈 때</span><span class="pts" aria-hidden="true">+50P</span><span class="go">눌러서 완료</span><span class="s" aria-hidden="true">✓</span></button></li>
+          <li><button class="rt rt-depart" type="button" aria-pressed="false" aria-label="8번 학교 출발! · 08:00 전에 누르면 +50P" data-id="m8" data-pts="0" data-depart="1"><span class="n" aria-hidden="true">8</span><span class="e" aria-hidden="true"><span class="mission-art sprite-6"></span></span><span class="l">학교 출발!</span><span class="lt">현관 나갈 때</span><span class="pts" aria-hidden="true">+50P</span><span class="go">눌러서 완료</span><span class="s" aria-hidden="true">✓</span></button></li>
         </ul>
         <ul class="rt-list" data-mode="evening" hidden>
-          <li><button class="rt" type="button" aria-pressed="false" aria-label="1번 가방·옷 정리" data-id="ev1" data-pts="20"><span class="n" aria-hidden="true">1</span><span class="e" aria-hidden="true"><span class="mission-art sprite-2"></span></span><span class="l">가방·옷 정리</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+20P</span><span class="s" aria-hidden="true">✓</span></button></li>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="1번 숙제·물통 꺼내기" data-id="ev1" data-pts="20"><span class="n" aria-hidden="true">1</span><span class="e" aria-hidden="true"><span class="mission-art sprite-2"></span></span><span class="l">숙제·물통 꺼내기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+20P</span><span class="s" aria-hidden="true">✓</span></button></li>
           <li><button class="rt" type="button" aria-pressed="false" aria-label="2번 숙제하기 · 최신 알림장은 숙제 버튼에서 확인" data-id="ev2" data-pts="20"><span class="n" aria-hidden="true">2</span><span class="e" aria-hidden="true"><svg class="mission-art" viewBox="0 0 48 48" stroke="#8c786e" stroke-width="1.3" stroke-linejoin="round"><rect x="7" y="7" width="29" height="36" rx="5" fill="#eacb9c"/><rect x="12" y="10" width="24" height="29" rx="3" fill="#fff5df"/><path d="M16 18h15m-15 6h13m-13 6h10" stroke="#9aafc6" stroke-width="2"/><path d="m24 36 14-26 5 3-14 26-6 3Z" fill="#e6ac64"/></svg></span><span class="l">숙제하기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+20P</span><span class="s" aria-hidden="true">✓</span></button></li>
           <li><button class="rt" type="button" aria-pressed="false" aria-label="3번 슈퍼팟" data-id="ev3" data-pts="20"><span class="n" aria-hidden="true">3</span><span class="e" aria-hidden="true"><svg class="mission-art" viewBox="0 0 48 48" stroke="#8c786e" stroke-width="1.3" stroke-linejoin="round"><rect x="10" y="3" width="28" height="42" rx="7" fill="#c5b4dc"/><rect x="13" y="8" width="22" height="30" rx="4" fill="#fcf3df"/><path d="m24 13 3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z" fill="#efc260"/><circle cx="24" cy="41" r="2" fill="#fff"/></svg></span><span class="l">슈퍼팟</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+20P</span><span class="s" aria-hidden="true">✓</span></button></li>
           <li><button class="rt" type="button" aria-pressed="false" aria-label="4번 스마트올" data-id="ev4" data-pts="20"><span class="n" aria-hidden="true">4</span><span class="e" aria-hidden="true"><svg class="mission-art" viewBox="0 0 48 48" stroke="#8c786e" stroke-width="1.3" stroke-linejoin="round"><rect x="6" y="6" width="36" height="27" rx="4" fill="#90a9cc"/><rect x="10" y="10" width="28" height="19" rx="2" fill="#e8eff9"/><path d="M6 33 1 42h46l-5-9Z" fill="#bcc8dc"/><path d="M20 36h8" stroke="#fff" stroke-width="2"/></svg></span><span class="l">스마트올</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+20P</span><span class="s" aria-hidden="true">✓</span></button></li>
@@ -2856,17 +2860,17 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
             <span class="hint" data-hint>눌러서 별 받기 · 08:00 전에 🚀 출발 누르면 +50P ⭐</span>
           </div>
           <ul class="rt-list" data-mode="morning">
-          <li><button class="rt" type="button" aria-pressed="false" aria-label="1번 06:40 모닝콜 영어 (5분 이상)" data-id="m1" data-pts="10"><span class="n" aria-hidden="true">1</span><span class="e" aria-hidden="true"><svg class="mission-art" viewBox="0 0 48 48" stroke="#8c786e" stroke-width="1.3" stroke-linejoin="round"><rect x="10" y="3" width="28" height="42" rx="7" fill="#91b4da"/><rect x="13" y="9" width="22" height="27" rx="3" fill="#eff5fc"/><path d="M18 18h12m-12 5h8m-8 5h10" stroke="#719ac4" stroke-width="2"/><circle cx="24" cy="40" r="2" fill="#fff"/></svg></span><span class="l">06:40 모닝콜 영어</span><span class="lt">5분 이상</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
-          <li><button class="rt" type="button" aria-pressed="false" aria-label="2번 이불 개기" data-id="m2" data-pts="10"><span class="n" aria-hidden="true">2</span><span class="e" aria-hidden="true"><span class="mission-art sprite-0"></span></span><span class="l">이불 개기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="1번 이불 개기" data-id="m2" data-pts="10"><span class="n" aria-hidden="true">1</span><span class="e" aria-hidden="true"><span class="mission-art sprite-0"></span></span><span class="l">이불 개기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="2번 잠옷 개기" data-id="m1" data-pts="10"><span class="n" aria-hidden="true">2</span><span class="e" aria-hidden="true"><svg class="mission-art" viewBox="0 0 48 48" stroke="#8c786e" stroke-width="1.3" stroke-linejoin="round"><path d="M14 5h20l7 7-6 10-3-1v11H16V21l-3 1-6-10Z" fill="#c9b6e4"/><path d="M20 7q4 7 8 0" fill="#fdf4fc"/><path d="M21 22h6" stroke="#8f77ad" stroke-width="2"/><rect x="8" y="31" width="32" height="12" rx="3" fill="#a9c4e0"/><path d="M24 31v12" stroke="#7f9cbd" stroke-width="2"/></svg></span><span class="l">잠옷 개기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
           <li><button class="rt" type="button" aria-pressed="false" aria-label="3번 세수·로션" data-id="m3" data-pts="10"><span class="n" aria-hidden="true">3</span><span class="e" aria-hidden="true"><svg class="mission-art" viewBox="0 0 48 48" stroke="#8c786e" stroke-width="1.3" stroke-linejoin="round"><rect x="10" y="20" width="15" height="24" rx="4" fill="#b2ccdf"/><path d="M15 20V9h12v4H20v7" fill="#e8c17f"/><rect x="28" y="13" width="13" height="31" rx="5" fill="#e6b6c6"/><path d="M30 13V7h9v6" fill="#e8d1b0"/><path d="M31 27h7" stroke="#fff" stroke-width="3"/></svg></span><span class="l">세수·로션</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
           <li><button class="rt" type="button" aria-pressed="false" aria-label="4번 옷 입기" data-id="m7" data-pts="10"><span class="n" aria-hidden="true">4</span><span class="e" aria-hidden="true"><svg class="mission-art" viewBox="0 0 48 48" stroke="#8c786e" stroke-width="1.3" stroke-linejoin="round"><path d="M15 8 5 15l5 12 7-4v20h15V23l7 4 5-12-10-7-5 5h-9Z" fill="#9cb8df"/><path d="M20 10q5 9 10 0" fill="#fff2dd"/><path d="M23 24h6v6h-6Z" fill="#edc17a"/></svg></span><span class="l">옷 입기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
           <li><button class="rt" type="button" aria-pressed="false" aria-label="5번 아침밥 먹기" data-id="m4" data-pts="10"><span class="n" aria-hidden="true">5</span><span class="e" aria-hidden="true"><span class="mission-art sprite-3"></span></span><span class="l">아침밥 먹기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
           <li><button class="rt" type="button" aria-pressed="false" aria-label="6번 양치하기" data-id="m5" data-pts="10"><span class="n" aria-hidden="true">6</span><span class="e" aria-hidden="true"><span class="mission-art sprite-1"></span></span><span class="l">양치하기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
           <li><button class="rt" type="button" aria-pressed="false" aria-label="7번 가방·겉옷 챙기기" data-id="m6" data-pts="10"><span class="n" aria-hidden="true">7</span><span class="e" aria-hidden="true"><span class="mission-art sprite-2"></span></span><span class="l">가방·겉옷 챙기기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+10P</span><span class="s" aria-hidden="true">✓</span></button></li>
-          <li><button class="rt rt-depart" type="button" aria-pressed="false" aria-label="8번 8시 전 출발! · 08:00 전에 누르면 +50P" data-id="m8" data-pts="0" data-depart="1"><span class="n" aria-hidden="true">8</span><span class="e" aria-hidden="true"><span class="mission-art sprite-6"></span></span><span class="l">8시 전 출발!</span><span class="lt">현관 나갈 때</span><span class="pts" aria-hidden="true">+50P</span><span class="go">눌러서 완료</span><span class="s" aria-hidden="true">✓</span></button></li>
+          <li><button class="rt rt-depart" type="button" aria-pressed="false" aria-label="8번 학교 출발! · 08:00 전에 누르면 +50P" data-id="m8" data-pts="0" data-depart="1"><span class="n" aria-hidden="true">8</span><span class="e" aria-hidden="true"><span class="mission-art sprite-6"></span></span><span class="l">학교 출발!</span><span class="lt">현관 나갈 때</span><span class="pts" aria-hidden="true">+50P</span><span class="go">눌러서 완료</span><span class="s" aria-hidden="true">✓</span></button></li>
         </ul>
         <ul class="rt-list" data-mode="evening" hidden>
-          <li><button class="rt" type="button" aria-pressed="false" aria-label="1번 가방·옷 정리" data-id="ev1" data-pts="20"><span class="n" aria-hidden="true">1</span><span class="e" aria-hidden="true"><span class="mission-art sprite-2"></span></span><span class="l">가방·옷 정리</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+20P</span><span class="s" aria-hidden="true">✓</span></button></li>
+          <li><button class="rt" type="button" aria-pressed="false" aria-label="1번 숙제·물통 꺼내기" data-id="ev1" data-pts="20"><span class="n" aria-hidden="true">1</span><span class="e" aria-hidden="true"><span class="mission-art sprite-2"></span></span><span class="l">숙제·물통 꺼내기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+20P</span><span class="s" aria-hidden="true">✓</span></button></li>
           <li><button class="rt" type="button" aria-pressed="false" aria-label="2번 숙제하기 · 수학 학습지 1장 풀기 · 남의 물건·몸 손대지 않기 · 바르고 고운 말" data-id="ev2" data-pts="20"><span class="n" aria-hidden="true">2</span><span class="e" aria-hidden="true"><svg class="mission-art" viewBox="0 0 48 48" stroke="#8c786e" stroke-width="1.3" stroke-linejoin="round"><rect x="7" y="7" width="29" height="36" rx="5" fill="#eacb9c"/><rect x="12" y="10" width="24" height="29" rx="3" fill="#fff5df"/><path d="M16 18h15m-15 6h13m-13 6h10" stroke="#9aafc6" stroke-width="2"/><path d="m24 36 14-26 5 3-14 26-6 3Z" fill="#e6ac64"/></svg></span><span class="l">숙제하기</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+20P</span><span class="s" aria-hidden="true">✓</span></button></li>
           <li><button class="rt" type="button" aria-pressed="false" aria-label="3번 슈퍼팟" data-id="ev3" data-pts="20"><span class="n" aria-hidden="true">3</span><span class="e" aria-hidden="true"><svg class="mission-art" viewBox="0 0 48 48" stroke="#8c786e" stroke-width="1.3" stroke-linejoin="round"><rect x="10" y="3" width="28" height="42" rx="7" fill="#c5b4dc"/><rect x="13" y="8" width="22" height="30" rx="4" fill="#fcf3df"/><path d="m24 13 3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z" fill="#efc260"/><circle cx="24" cy="41" r="2" fill="#fff"/></svg></span><span class="l">슈퍼팟</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+20P</span><span class="s" aria-hidden="true">✓</span></button></li>
           <li><button class="rt" type="button" aria-pressed="false" aria-label="4번 스마트올" data-id="ev4" data-pts="20"><span class="n" aria-hidden="true">4</span><span class="e" aria-hidden="true"><svg class="mission-art" viewBox="0 0 48 48" stroke="#8c786e" stroke-width="1.3" stroke-linejoin="round"><rect x="6" y="6" width="36" height="27" rx="4" fill="#90a9cc"/><rect x="10" y="10" width="28" height="19" rx="2" fill="#e8eff9"/><path d="M6 33 1 42h46l-5-9Z" fill="#bcc8dc"/><path d="M20 36h8" stroke="#fff" stroke-width="2"/></svg></span><span class="l">스마트올</span><span class="go">눌러서 완료</span><span class="pts" aria-hidden="true">+20P</span><span class="s" aria-hidden="true">✓</span></button></li>
@@ -3013,6 +3017,7 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
           <button class="rw-btn" type="button" data-buy="screen" data-kid="hong" aria-label="홍박사 교환">🐶 홍박사</button>
           <button class="rw-btn" type="button" data-buy="screen" data-kid="seul" aria-label="슬 교환">🦊 슬</button>
         </div>
+        <p class="rw-note" id="screen-note" hidden></p>
       </article>
       <article class="reward" data-reward="icecream" data-cost="500">
         <div class="rw-mid">
@@ -3173,24 +3178,24 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
       <button class="q-btn" type="button" data-help="help-points" aria-controls="help-points" aria-expanded="false" aria-label="설명 보기" title="설명 보기">?</button>
     </div>
     <p class="note" id="points-left">주간 목표 2,500P 중 현재 배정 2,070P · 남은 값 +430P</p>
-    <p class="note help" id="help-points" hidden>주간 목표(평일 5일 + 주말 2일) 안에서 아침·저녁 항목 점수를 하나씩 나눠 줘요 · 숫자를 바꾸면 위 <b>남은 값</b>이 바로 줄거나 늘고, 목표를 넘기면 빨간 <b>초과!</b> 로 알려 줘요 · 🚀 8시 전 출발 보너스와 8시 지나 출발 보너스도 여기서 바꿔요 · <b>배점 저장</b>을 누르면 보드 카드의 +10P·+20P 와 클라우드 동기화까지 함께 바뀝니다 (이미 받은 오늘 점수는 그대로).</p>
+    <p class="note help" id="help-points" hidden>주간 목표(평일 5일 + 주말 2일) 안에서 아침·저녁 항목 점수를 하나씩 나눠 줘요 · 숫자를 바꾸면 위 <b>남은 값</b>이 바로 줄거나 늘고, 목표를 넘기면 빨간 <b>초과!</b> 로 알려 줘요 · 🏫 학교 출발 보너스(8시 전 · 8시 지나)도 여기서 바꿔요 · <b>배점 저장</b>을 누르면 보드 카드의 +10P·+20P 와 클라우드 동기화까지 함께 바뀝니다 (이미 받은 오늘 점수는 그대로).</p>
     <div class="pts-acts">
       <button class="mini" type="button" id="points-reset">기본값 되돌리기</button>
       <button class="mini pts-save" type="button" id="points-save">배점 저장</button>
     </div>
     <div class="pts-editor" id="points-editor" role="group" aria-label="항목별 포인트 배점">
       <div class="pts-sec">☀️ 아침 (주 7일 · 출발 보너스는 평일 5회)</div>
-      <label class="pts-cell"><span class="who">📞 06:40 모닝콜 영어</span><input id="pt-m1" data-pt-id="m1" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="06:40 모닝콜 영어 포인트"><i>P</i></label>
       <label class="pts-cell"><span class="who">🛏️ 이불 개기</span><input id="pt-m2" data-pt-id="m2" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="이불 개기 포인트"><i>P</i></label>
+      <label class="pts-cell"><span class="who">🩳 잠옷 개기</span><input id="pt-m1" data-pt-id="m1" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="잠옷 개기 포인트"><i>P</i></label>
       <label class="pts-cell"><span class="who">🧴 세수·로션</span><input id="pt-m3" data-pt-id="m3" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="세수·로션 포인트"><i>P</i></label>
       <label class="pts-cell"><span class="who">👕 옷 입기</span><input id="pt-m7" data-pt-id="m7" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="옷 입기 포인트"><i>P</i></label>
       <label class="pts-cell"><span class="who">🍚 아침밥 먹기</span><input id="pt-m4" data-pt-id="m4" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="아침밥 먹기 포인트"><i>P</i></label>
       <label class="pts-cell"><span class="who">🪥 양치하기</span><input id="pt-m5" data-pt-id="m5" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="양치하기 포인트"><i>P</i></label>
       <label class="pts-cell"><span class="who">🎒 가방·겉옷 챙기기</span><input id="pt-m6" data-pt-id="m6" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="가방·겉옷 챙기기 포인트"><i>P</i></label>
-      <label class="pts-cell"><span class="who">🚀 8시 전 출발</span><input id="pt-super" data-pt-key="departSuper" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="8시 전 출발 보너스 포인트"><i>P</i></label>
-      <label class="pts-cell"><span class="who">🚀 8시 지나 출발</span><input id="pt-late" data-pt-key="departLate" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="8시 지나 출발 보너스 포인트"><i>P</i></label>
+      <label class="pts-cell"><span class="who">🏫 학교 출발 · 8시 전</span><input id="pt-super" data-pt-key="departSuper" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="학교 출발 8시 전 보너스 포인트"><i>P</i></label>
+      <label class="pts-cell"><span class="who">🏫 학교 출발 · 8시 지나</span><input id="pt-late" data-pt-key="departLate" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="학교 출발 8시 지나 보너스 포인트"><i>P</i></label>
       <div class="pts-sec">🌙 저녁 (주 7일)</div>
-      <label class="pts-cell"><span class="who">🎒 가방·옷 정리</span><input id="pt-ev1" data-pt-id="ev1" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="가방·옷 정리 포인트"><i>P</i></label>
+      <label class="pts-cell"><span class="who">🎒 숙제·물통 꺼내기</span><input id="pt-ev1" data-pt-id="ev1" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="숙제·물통 꺼내기 포인트"><i>P</i></label>
       <label class="pts-cell"><span class="who">✏️ 숙제하기</span><input id="pt-ev2" data-pt-id="ev2" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="숙제하기 포인트"><i>P</i></label>
       <label class="pts-cell"><span class="who">📱 슈퍼팟</span><input id="pt-ev3" data-pt-id="ev3" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="슈퍼팟 포인트"><i>P</i></label>
       <label class="pts-cell"><span class="who">💻 스마트올</span><input id="pt-ev4" data-pt-id="ev4" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="스마트올 포인트"><i>P</i></label>
@@ -3562,7 +3567,6 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
 
   /* ---------- 오늘의 약속 한 줄 ---------- */
   var APPT = [
-    { t: 410,  e: '📞', n: '06:40 모닝콜 영어', s: '5분 이상' },
     { t: 1200, e: '🗣️', n: '20:00 저녁 영어',   s: '한 문장 10번 × 5문장' },
     { t: 1220, e: '📺', n: '20:20 인물 한국사',  s: 'EBS2 4-2번' }
   ];
@@ -3580,7 +3584,7 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
     nextChip.classList.remove('next', 'live', 'past');
     if(!pick){
       nextChip.classList.add('past');
-      nextChip.innerHTML = '<span class="e" aria-hidden="true">🌙</span><span class="b">오늘 약속은 다 끝! 내일 06:40</span>';
+      nextChip.innerHTML = '<span class="e" aria-hidden="true">🌙</span><span class="b">오늘 약속은 다 끝! 내일 다시 만나요</span>';
       return;
     }
     nextChip.classList.add(live ? 'live' : 'next');
@@ -3701,7 +3705,7 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
     return '눌러서 별 받기 · 08:00 전에 🚀 출발 누르면 +' + P_SUPER + 'P ⭐';
   }
   function eveningHint(){ return '눌러서 별 받기 · 8개 다 하면 +' + P_BONUS_EVE + 'P ⭐'; }
-  /* ⓴ 🚀 출발 칸에 지금 상태를 보여 준다
+  /* ⓴ 🏫 학교 출발 칸에 지금 상태를 보여 준다
      08:00 전 +50P · 08:00~08:05 +10P · 08:05 부터 -3P/분(지금까지 깎인 점수) · 누르면 '감점 멈춤' · 주말은 점수 없음 */
   function departTexts(st){
     var d = kstNow(), wk = d.getDay();
@@ -3737,7 +3741,7 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
         if(lt && lt.textContent !== t.lt) lt.textContent = t.lt;
         var go = b.querySelector('.go');
         if(go && go.textContent !== t.go) go.textContent = t.go;
-        var aria = '8번 8시 전 출발! · ' + t.go;
+        var aria = '8번 학교 출발! · ' + t.go;
         if(b.getAttribute('aria-label') !== aria) b.setAttribute('aria-label', aria);
       });
     });
@@ -3764,7 +3768,7 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
     });
   })();
 
-  /* ⓴ 일부 항목(🚀 8시 전 출발!)은 항목 점수가 0이고 보너스로만 오른다 */
+  /* ⓴ 일부 항목(🏫 학교 출발!)은 항목 점수가 0이고 보너스로만 오른다 */
   function ptsOf(mode, id){
     var t = PTS[mode] || {};
     var p = t[id];
@@ -4150,7 +4154,7 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
         if(dPts) dPts.textContent = dt.pts;
         var dLt = b.querySelector('.lt');
         if(dLt) dLt.textContent = dt.lt;
-        b.setAttribute('aria-label', '8번 8시 전 출발! · ' + dt.go);
+        b.setAttribute('aria-label', '8번 학교 출발! · ' + dt.go);
       } else if(go){
         go.textContent = on ? ('✅ 완료! +' + ptsOf(currentMode, b.dataset.id) + 'P') : '눌러서 완료';
       }
@@ -4726,7 +4730,7 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
         var ids = idsOf(list);
         var allNow = ids.length > 0 && ids.every(function(x){ return !!bucket[x]; });
         var hadBonus = bonusOf(st, mode);
-        var isDepart = !!btn.dataset.depart;      /* ⓴ 🚀 8시 전 출발! 칸 */
+        var isDepart = !!btn.dataset.depart;      /* ⓴ 🏫 학교 출발! 칸 */
 
         var earnedBonus = 0;
         if(mode === 'morning' && isDepart){
@@ -5444,6 +5448,52 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
   }
   function hhmmShort(d){ return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
 
+  /* 🎮 영상·게임은 이틀에 1번 — 아이별로 마지막으로 산 날을 보고 오늘·어제 샀으면 막는다.
+     쿠폰을 취소(환불)하면 목록에서 사라지므로 저절로 다시 살 수 있게 된다. */
+  var SCREEN_REWARD = 'screen';
+  function lastBuyDate(kid, key){
+    var r = REWARDS[key] || {};
+    var last = '';
+    for(var i = 0; i < coupons.length; i++){
+      var c = coupons[i];
+      if(!c || c.kid !== kid || c.name !== r.name) continue;
+      if((c.kind && c.kind !== 'buy') || !(c.cost > 0)) continue;   /* 신비한 카드·선물 쿠폰은 세지 않는다 */
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(c.date || '')) continue;
+      if(c.date > last) last = c.date;                          /* YYYY-MM-DD 는 글자 순서가 날짜 순서 */
+    }
+    return last;
+  }
+  function dayGap(from, to){
+    var a = String(from).split('-'), b = String(to).split('-');
+    var da = Date.UTC(+a[0], +a[1] - 1, +a[2]), db = Date.UTC(+b[0], +b[1] - 1, +b[2]);
+    return Math.round((db - da) / 86400000);
+  }
+  /* 오늘 샀으면 모레, 어제 샀으면 내일부터 다시 살 수 있다 (없으면 null) */
+  function screenLock(kid){
+    var last = lastBuyDate(kid, SCREEN_REWARD);
+    if(!last) return null;
+    var gap = dayGap(last, TODAY);
+    if(gap !== 0 && gap !== 1) return null;
+    return {
+      last: last,
+      gap: gap,
+      btn: (gap === 0) ? '모레 가능' : '내일 가능',
+      note: (gap === 0) ? '오늘 구매 완료 · 이틀에 1번이라 모레 다시 살 수 있어요'
+                        : '어제 구매함 · 내일 다시 살 수 있어요'
+    };
+  }
+  function paintScreenNote(){
+    var el = document.getElementById('screen-note');
+    if(!el) return;
+    var parts = [];
+    ['hong', 'seul'].forEach(function(k){
+      var lock = screenLock(k);
+      if(lock) parts.push((k === 'seul' ? '🦊 ' : '🐶 ') + kidName(k) + ' ' + lock.note);
+    });
+    if(el.textContent !== parts.join(' · ')) el.textContent = parts.join(' · ');
+    el.hidden = parts.length === 0;
+  }
+
   /* 상점 화면: 보유 포인트·교환 가능 여부·쿠폰함을 다시 그린다 */
   function paintShop(){
     if(!shopEl) return;
@@ -5455,11 +5505,25 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
     shopEl.querySelectorAll('[data-buy]').forEach(function(b){
       var r = REWARDS[b.dataset.buy], st = states ? states[b.dataset.kid] : null;
       if(!r || !st) return;
+      var kid = b.dataset.kid;
+      var lock = (b.dataset.buy === SCREEN_REWARD) ? screenLock(kid) : null;   /* 🎮 이틀에 1번 */
       var short = st.total < r.cost;
-      b.classList.toggle('no', short);
-      if(short) b.setAttribute('title', (r.cost - st.total) + 'P 더 필요해요');
-      else b.setAttribute('title', kidName(b.dataset.kid) + ' ' + r.cost + 'P로 교환');
+      b.classList.toggle('no', short || !!lock);
+      b.classList.toggle('locked', !!lock);
+      b.disabled = !!lock;
+      b.textContent = lock ? lock.btn : ((kid === 'seul') ? '🦊 슬' : '🐶 홍박사');
+      if(lock){
+        b.setAttribute('aria-disabled', 'true');
+        b.setAttribute('aria-label', kidName(kid) + ' ' + r.name + ' · ' + lock.note);
+        b.setAttribute('title', lock.note);
+      } else {
+        b.removeAttribute('aria-disabled');
+        b.setAttribute('aria-label', kidName(kid) + ' 교환');
+        if(short) b.setAttribute('title', (r.cost - st.total) + 'P 더 필요해요');
+        else b.setAttribute('title', kidName(kid) + ' ' + r.cost + 'P로 교환');
+      }
     });
+    paintScreenNote();
     paintCoupons();
   }
 
@@ -5541,6 +5605,10 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
     if(screenLocked) return;             /* 잠긴 화면에서는 상점 교환도 막는다 */
     var r = REWARDS[key], st = states[kid];
     if(!r || !st) return;
+    if(key === SCREEN_REWARD){
+      var lock = screenLock(kid);        /* 🎮 영상·게임은 이틀에 1번 */
+      if(lock){ toast('🎮 ' + kidTopic(kid) + ' ' + lock.note); return; }
+    }
     if(st.total < r.cost){
       toast((kid === 'seul' ? '🦊 ' : '🐶 ') + kidTopic(kid) + ' ' +
             (r.cost - st.total) + 'P 더 모으면 바꿀 수 있어요!');
@@ -5554,7 +5622,7 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
     coupons.push({
       id: 'c' + d.getTime().toString(36) + '-' + (++couponSeq),
       kid: kid, name: r.name, cost: r.cost,
-      date: dateKey(d), at: hhmmShort(d), used: false, usedAt: ''
+      date: dateKey(d), at: hhmmShort(d), kind: 'buy', used: false, usedAt: ''
     });
     if(coupons.length > 80) coupons = coupons.slice(coupons.length - 80);
     saveCoupons();
