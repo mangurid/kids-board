@@ -3702,10 +3702,11 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
   var DEPART = 8 * 3600;              /* 목표 08:00 (초)          */
   var LEAVE_END = 8 * 3600 + 20 * 60; /* 08:00~08:20 "지금 나가자" */
   var BAR_START = 5 * 3600;           /* 진행 바 시작 05:00        */
-  /* ⏰ 08:05 지각 감점 — 평일 08:05 까지 🚀 출발을 안 누르면 그 뒤 1분마다 3P 씩 깎는다.
-     09:30 부터는 더 깎지 않는다 (최대 85분 = -255P). 버튼을 누르면 그 자리에서 멈춤. */
+  /* ⏰ 08:05 지각 감점 — 평일 08:05 까지 🚀 출발을 안 누르면 그 뒤 1분마다 2P 씩 깎는다.
+     09:30 부터는 더 깎지 않는다 (최대 85분 = -170P). 버튼을 누르면 그 자리에서 멈춤.
+     2026-12-16 분당 3P → 2P (사용자 요청 "3포인트는 너무 많은거 같아 2포인트로할까"). */
   var DEPART_GRACE_MIN = DEPART_MIN + 5;  /* 08:05 — 이때까지 나가면 감점 0 */
-  var LATE_PTS_PER_MIN = 3;               /* 1분에 잃는 포인트 */
+  var LATE_PTS_PER_MIN = 2;               /* 1분에 잃는 포인트 */
   var LATE_CAP_MIN = 9 * 60 + 30;         /* 09:30 상한 (분) */
 
   function hhmm(d){ return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
@@ -3811,7 +3812,7 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
   }
   function eveningHint(){ return '눌러서 별 받기 · 8개 다 하면 +' + P_BONUS_EVE + 'P ⭐'; }
   /* ⓴ 🏫 학교 출발 칸에 지금 상태를 보여 준다
-     08:00 전 +50P · 08:00~08:05 +10P · 08:05 부터 -3P/분(지금까지 깎인 점수) · 누르면 '감점 멈춤' · 주말은 점수 없음 */
+     08:00 전 +50P · 08:00~08:05 +10P · 08:05 부터 -2P/분(지금까지 깎인 점수) · 누르면 '-NP 멈춤' · 주말은 점수 없음 */
   function departTexts(st){
     var d = kstNow(), wk = d.getDay();
     var nowMin = d.getHours() * 60 + d.getMinutes();
@@ -3822,8 +3823,11 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
                 : { pts: '', lt: '현관 나갈 때', go: '눌러서 출발' };
     }
     if(on){
-      return bonus > 0
-        ? { pts: '+' + bonus + 'P', lt: '출발 완료!', go: '✅ 출발! +' + bonus + 'P' }
+      if(bonus > 0) return { pts: '+' + bonus + 'P', lt: '출발 완료!', go: '✅ 출발! +' + bonus + 'P' };
+      var cut = (st && typeof st.latePenalty === 'number' && st.latePenalty > 0) ? Math.floor(st.latePenalty) : 0;
+      /* 지각 출발을 눌러 멈춘 뒤에도 오늘 깎인 점수(-NP)를 계속 보여 준다 */
+      return cut > 0
+        ? { pts: '-' + cut + 'P 멈춤', lt: '출발 완료!', go: '✅ 출발! (-' + cut + 'P에서 멈춤)' }
         : { pts: '감점 멈춤', lt: '출발 완료!', go: '✅ 출발! 감점 멈췄어요' };
     }
     if(nowMin < DEPART_MIN) return { pts: '+' + P_SUPER + 'P', lt: '현관 나갈 때', go: '눌러서 출발' };
@@ -4110,7 +4114,8 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
   }
   function bonusSum(st){ return bonusOf(st, 'morning') + bonusOf(st, 'evening'); }
   /* 🚀 출발 칸을 누른 순간이 08:00 전이면 슈퍼 보너스, 08:05 전이면 +10P,
-     08:05 를 넘긴 지각 출발이면 0P — 깎인 점수를 보너스로 상쇄하지 않고 '감점 멈춤'만 한다.
+     08:05 를 넘긴 지각 출발이면 0P — 깎인 점수를 보너스로 상쇄하지 않고 '감점 멈춤'만 하며,
+     이미 깎인 -NP 는 그날 계속 출발 칸에 남겨 둔다.
      주말은 등교 출발이 없으니 보너스 없이 항목 점수만 (주간 2,500P 안쪽 유지). */
   function bonusValue(mode, nowMin){
     if(mode === 'morning'){
@@ -4123,7 +4128,7 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
     return P_BONUS_EVE;
   }
 
-  /* ⏰ 지각 감점 계산 — 평일 08:05 을 넘긴 분 수 × 3P (09:30 에서 멈춤). 주말은 0. */
+  /* ⏰ 지각 감점 계산 — 평일 08:05 을 넘긴 분 수 × 2P (09:30 에서 멈춤). 주말은 0. */
   function lateMinutes(nowMin, wk){
     if(wk === 0 || wk === 6) return 0;
     return Math.max(0, Math.min(nowMin, LATE_CAP_MIN) - DEPART_GRACE_MIN);
