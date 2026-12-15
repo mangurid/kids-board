@@ -2517,6 +2517,111 @@ body.theme-duolingo #pet-room .pet-adopt-title{color:#A5F05B}
 body.theme-duolingo #pet-room .pet-adopt-card{background:#202F36;border-color:var(--dl-line);color:#E7F1F5}
 body.theme-duolingo #pet-room .pet-adopt-card:not(:disabled):hover{background:#26363E}
 body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
+
+  /* ============================================================
+     🧩 미션 카드 배치 통일 — 어느 테마·어느 화면에서나 한 줄에 3칸
+     (아침·저녁 8칸을 3 · 3 · 2 세 줄로. 카드 크기·글자는 칸에 맞춰 줄인다)
+     테마별 선택자(.kid.theme-village 등)보다 세게 걸리도록 테마 이름을 함께 적는다.
+     ============================================================ */
+  body .kid .rt-wrap,
+  body .kid.theme-village .rt-wrap,
+  body .kid.theme-diary .rt-wrap{
+    display:flex;flex-direction:column;flex:1 1 0;min-height:0;
+    padding:0;overflow:auto;
+    container-type:normal; /* 예전 container-query 크기 계산을 끊는다 */
+  }
+  body .kid .rt-list[data-mode]:not([hidden]),
+  body .kid.theme-village .rt-list[data-mode]:not([hidden]),
+  body .kid.theme-diary .rt-list[data-mode]:not([hidden]){
+    display:grid!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    grid-template-rows:none!important;
+    grid-auto-flow:row;
+    grid-auto-rows:minmax(clamp(76px,14vh,124px),1fr);
+    gap:clamp(6px,.7vw,12px)!important;
+    width:100%!important;max-width:none!important;
+    height:100%;min-height:0;flex:1 1 0;
+    margin:0!important;padding:0!important;
+    align-content:stretch;align-items:stretch;justify-content:stretch;
+    overflow:visible;
+  }
+  body .kid .rt-list[data-mode]:not([hidden])>li,
+  body .kid.theme-village .rt-list[data-mode]:not([hidden])>li,
+  body .kid.theme-diary .rt-list[data-mode]:not([hidden])>li{
+    display:flex;width:100%!important;height:auto;min-width:0;min-height:0;max-height:none!important;
+    aspect-ratio:auto!important;margin:0!important;flex:1 1 auto;
+  }
+  body .kid .rt,
+  body .kid.theme-village .rt,
+  body .kid.theme-diary .rt{
+    height:100%;min-height:0;width:100%;
+    padding:clamp(5px,.7vw,11px) 5px;gap:clamp(1px,.6vh,6px);
+    border-radius:calc(var(--radius-card,16px)*.55);
+  }
+  body .kid .rt .e,
+  body .kid.theme-village .rt .e,
+  body .kid.theme-diary .rt .e{font-size:clamp(21px,4.4vh,58px);line-height:1.05}
+  body .kid .rt .l,
+  body .kid.theme-village .rt .l,
+  body .kid.theme-diary .rt .l{font-size:clamp(11.5px,2.1vh,23px);line-height:1.18;white-space:normal}
+  body .kid .rt .lt,
+  body .kid.theme-village .rt .lt,
+  body .kid.theme-diary .rt .lt{font-size:clamp(9px,1.5vh,14px);line-height:1.15}
+  body .kid .rt .pts,
+  body .kid.theme-village .rt .pts,
+  body .kid.theme-diary .rt .pts{font-size:clamp(9.5px,1.7vh,17px);padding:1px 6px;border-radius:7px}
+  body .kid .rt .s,
+  body .kid.theme-village .rt .s,
+  body .kid.theme-diary .rt .s{width:clamp(14px,2.4vh,24px);height:clamp(14px,2.4vh,24px);right:5px;top:5px}
+
+  /* 낮은 화면(TV 아래쪽·작은 노트북): 카드 안 내용이 넘치지 않게 조금 더 조인다 */
+  @media (max-height:720px) and (min-width:901px){
+    body .kid .rt,
+    body .kid.theme-village .rt,
+    body .kid.theme-diary .rt{padding:3px 4px;gap:1px}
+    body .kid .rt .e,
+    body .kid.theme-village .rt .e,
+    body .kid.theme-diary .rt .e{font-size:clamp(18px,3.1vh,34px)}
+    body .kid .rt .l,
+    body .kid.theme-village .rt .l,
+    body .kid.theme-diary .rt .l{font-size:clamp(11px,1.9vh,17px);line-height:1.12}
+    body .kid .rt .lt,
+    body .kid.theme-village .rt .lt,
+    body .kid.theme-diary .rt .lt{font-size:clamp(8px,1.3vh,11px)}
+    body .kid .rt .pts,
+    body .kid.theme-village .rt .pts,
+    body .kid.theme-diary .rt .pts{font-size:clamp(9px,1.5vh,13px);padding:0 5px}
+  }
+
+  /* 좁은 화면(폰·세로 태블릿): 보드가 세로로 쌓이므로 카드 높이는 내용에 맞춘다 */
+  @media (max-width:900px){
+    /* 세로 화면에서는 화면 높이를 고정하지 않는다 — 보드가 세로로 쌓여도 잘리지 않게 */
+    body .app{height:auto!important;max-height:none!important;min-height:0;grid-template-rows:none!important}
+    body .side{height:auto}
+    body .main,body .board,body .kid{height:auto!important;min-height:0}
+    body .board{flex:0 0 auto}
+    body .kid .rt-wrap,
+    body .kid.theme-village .rt-wrap,
+    body .kid.theme-diary .rt-wrap{flex:0 0 auto;overflow:visible;min-height:0}
+    body .kid .rt-list[data-mode]:not([hidden]),
+    body .kid.theme-village .rt-list[data-mode]:not([hidden]),
+    body .kid.theme-diary .rt-list[data-mode]:not([hidden]){
+      height:auto!important;flex:0 0 auto;
+      grid-auto-rows:minmax(86px,auto);
+    }
+    body .kid .rt-list[data-mode]:not([hidden])>li,
+    body .kid.theme-village .rt-list[data-mode]:not([hidden])>li,
+    body .kid.theme-diary .rt-list[data-mode]:not([hidden])>li{height:auto}
+    body .kid .rt,
+    body .kid.theme-village .rt,
+    body .kid.theme-diary .rt{height:100%;min-height:86px;padding:8px 4px 6px}
+    body .kid .rt .e,
+    body .kid.theme-village .rt .e,
+    body .kid.theme-diary .rt .e{font-size:clamp(23px,6vw,38px)}
+    body .kid .rt .l,
+    body .kid.theme-village .rt .l,
+    body .kid.theme-diary .rt .l{font-size:clamp(12px,3.1vw,16px)}
+  }
 </style>
 </head>
 <body class="morning theme-duolingo" data-view="all">
