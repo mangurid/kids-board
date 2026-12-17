@@ -3483,6 +3483,21 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
   function pad(n){ return n < 10 ? '0' + n : '' + n; }
   function dateKey(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
 
+  // 고정 공휴일은 매년, 음력·대체·별도 지정일은 공표된 날짜만 적용한다.
+  // 2027년 월력요항: https://www.kasa.go.kr/prog/plcyBrf/brief/kor/sub01_01_04/view.do?plcyBrfNo=431
+  var SCHOOL_FIXED_HOLIDAYS = ['01-01','03-01','05-01','05-05','06-06','07-17','08-15','10-03','10-09','12-25'];
+  var SCHOOL_DATED_HOLIDAYS = {
+    2026: ['02-16','02-17','02-18','03-02','05-25','06-03','08-17','09-24','09-25','09-26','10-05'],
+    2027: ['02-06','02-07','02-08','02-09','05-03','05-13','07-19','08-16','09-14','09-15','09-16','10-04','10-11','12-27']
+  };
+  function schoolDayOff(d){
+    var day = d.getDay();
+    if(day === 0 || day === 6) return true;
+    var md = pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    var dated = SCHOOL_DATED_HOLIDAYS[d.getFullYear()] || [];
+    return SCHOOL_FIXED_HOLIDAYS.indexOf(md) !== -1 || dated.indexOf(md) !== -1;
+  }
+
   var DAYS = ['일요일','월요일','화요일','수요일','목요일','금요일','토요일'];
   var todayEl = document.getElementById('today');
   var now0 = kstNow();
@@ -3804,23 +3819,23 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
   var P_SUPER_DEFAULT = 50;
   var P_SUPER = P_SUPER_DEFAULT;
   function morningHint(){
-    var d = kstNow(), wk = d.getDay();
-    if(wk >= 1 && wk <= 5 && (d.getHours() * 60 + d.getMinutes()) >= DEPART_GRACE_MIN){
+    var d = kstNow();
+    if(schoolDayOff(d)) return '오늘은 등교 쉬는 날 · 출발 보너스와 감점 없어요';
+    if((d.getHours() * 60 + d.getMinutes()) >= DEPART_GRACE_MIN){
       return '⏰ 08:05 넘으면 1분마다 -' + LATE_PTS_PER_MIN + 'P · 🚀 출발 누르면 멈춤!';
     }
     return '눌러서 별 받기 · 08:00 전에 🚀 출발 누르면 +' + P_SUPER + 'P ⭐';
   }
   function eveningHint(){ return '눌러서 별 받기 · 8개 다 하면 +' + P_BONUS_EVE + 'P ⭐'; }
   /* ⓴ 🏫 학교 출발 칸에 지금 상태를 보여 준다
-     08:00 전 +50P · 08:00~08:05 +10P · 08:05 부터 -2P/분(지금까지 깎인 점수) · 누르면 '-NP 멈춤' · 주말은 점수 없음 */
+     08:00 전 +50P · 08:00~08:05 +10P · 08:05 부터 -2P/분(지금까지 깎인 점수) · 누르면 '-NP 멈춤' · 쉬는 날은 출발 점수 없음 */
   function departTexts(st){
-    var d = kstNow(), wk = d.getDay();
+    var d = kstNow();
     var nowMin = d.getHours() * 60 + d.getMinutes();
     var on = !!(st && st.morning && st.morning.m8);
     var bonus = st ? bonusOf(st, 'morning') : 0;
-    if(wk === 0 || wk === 6){
-      return on ? { pts: '', lt: '현관 나갈 때', go: '✅ 출발! (주말은 점수 없음)' }
-                : { pts: '', lt: '현관 나갈 때', go: '눌러서 출발' };
+    if(schoolDayOff(d)){
+      return { pts: '', lt: '오늘은 등교 쉬는 날', go: on ? '✅ 완료! (출발 보너스·감점 없음)' : '출발 보너스·감점 없음' };
     }
     if(on){
       if(bonus > 0) return { pts: '+' + bonus + 'P', lt: '출발 완료!', go: '✅ 출발! +' + bonus + 'P' };
@@ -4116,11 +4131,10 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
   /* 🚀 출발 칸을 누른 순간이 08:00 전이면 슈퍼 보너스, 08:05 전이면 +10P,
      08:05 를 넘긴 지각 출발이면 0P — 깎인 점수를 보너스로 상쇄하지 않고 '감점 멈춤'만 하며,
      이미 깎인 -NP 는 그날 계속 출발 칸에 남겨 둔다.
-     주말은 등교 출발이 없으니 보너스 없이 항목 점수만 (주간 2,500P 안쪽 유지). */
+     쉬는 날에는 등교 출발 보너스 없이 일반 항목 점수만 유지한다. */
   function bonusValue(mode, nowMin){
     if(mode === 'morning'){
-      var w = kstNow().getDay();
-      if(w === 0 || w === 6) return 0;
+      if(schoolDayOff(kstNow())) return 0;
       if(nowMin < DEPART_MIN) return P_SUPER;
       if(nowMin < DEPART_GRACE_MIN) return P_BONUS_M;
       return 0;
@@ -4128,26 +4142,25 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
     return P_BONUS_EVE;
   }
 
-  /* ⏰ 지각 감점 계산 — 평일 08:05 을 넘긴 분 수 × 2P (09:30 에서 멈춤). 주말은 0. */
-  function lateMinutes(nowMin, wk){
-    if(wk === 0 || wk === 6) return 0;
+  /* ⏰ 지각 감점 계산 — 등교일 08:05 을 넘긴 분 수 × 2P (09:30 에서 멈춤). */
+  function lateMinutes(nowMin){
     return Math.max(0, Math.min(nowMin, LATE_CAP_MIN) - DEPART_GRACE_MIN);
   }
-  function latePenaltyTarget(st, nowMin, wk){
+  function latePenaltyTarget(st, nowMin){
     if(st && st.morning && st.morning.m8) return 0;   /* 🚀 출발을 눌렀으면 그대로 멈춤 */
-    return lateMinutes(nowMin, wk) * LATE_PTS_PER_MIN;
+    return lateMinutes(nowMin) * LATE_PTS_PER_MIN;
   }
   /* 1초마다: 오늘 이미 깎은 몫(latePenalty)과 지금까지 깎여야 할 몫의 차이만큼만 총 포인트에서 뺀다
      → 앱을 껐다 켜거나 두 기기가 같이 떠 있어도 같은 몫을 두 번 깎지 않는다. */
   function applyLatePenalty(){
-    var d = kstNow(), wk = d.getDay();
-    if(wk === 0 || wk === 6) return false;
+    var d = kstNow();
+    if(schoolDayOff(d)) return false;
     var nowMin = d.getHours() * 60 + d.getMinutes();
     var changed = false;
     ['hong', 'seul'].forEach(function(key){
       var st = kidState(key);
       if(!st) return;
-      var target = latePenaltyTarget(st, nowMin, wk);
+      var target = latePenaltyTarget(st, nowMin);
       var had = (typeof st.latePenalty === 'number' && st.latePenalty > 0) ? Math.floor(st.latePenalty) : 0;
       if(target <= had) return;
       var cut = target - had;
@@ -4844,7 +4857,7 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
 
         var earnedBonus = 0;
         if(mode === 'morning' && isDepart){
-          /* 아이가 직접 누른 순간에만 출발 보너스 — 08:00 전 +50P · 넘기면 +10P (주말 없음).
+          /* 아이가 직접 누른 순간에만 출발 보너스 — 08:00 전 +50P · 넘기면 +10P (쉬는 날 없음).
              이미 오늘 받은 보너스가 있으면 두 번 주지 않는다. */
           if(!wasDone){
             if(!hadBonus){
