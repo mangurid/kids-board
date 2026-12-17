@@ -530,6 +530,8 @@
   .rt.rt-big .lt{color:#b07b2a}
   .rt.rt-depart .l{color:#b3261e}
   .rt.rt-depart .pts{color:#b3261e;background:#fdeae7}
+  .rt.rt-depart.rt-exempt .pts{color:var(--ok);background:var(--ok-soft)}
+  .rt.rt-depart.rt-exempt .lt{color:var(--ok)}
   .rt.rt-depart.done .l{color:var(--ink-faint)}
   .rt.rt-depart .pts:empty{display:none}
 
@@ -629,6 +631,15 @@
   .ka-top .who{flex:1 1 auto}
   .ka-pts{display:flex;gap:4px;flex-wrap:nowrap;min-width:0}
   .ka-pts .mini{flex:1 1 0;min-width:0;text-align:center;padding:4px 2px;white-space:nowrap}
+  .ns-switch{display:flex;align-items:center;gap:8px;width:100%;appearance:none;cursor:pointer;text-align:left;font:inherit;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:5px 9px;transition:background .18s ease}
+  .ns-switch:focus-visible{outline:3px solid #f2c66b;outline-offset:1px}
+  .ns-track{flex:none;position:relative;width:36px;height:20px;border-radius:999px;background:var(--line);transition:background .18s ease}
+  .ns-knob{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .18s ease}
+  .ns-switch[aria-checked="true"] .ns-track{background:var(--ok)}
+  .ns-switch[aria-checked="true"] .ns-knob{transform:translateX(16px)}
+  .ns-label{flex:1 1 auto;min-width:0;font-weight:800;font-size:clamp(10.5px,.82vw,14px)}
+  .ns-state{flex:none;font-weight:900;font-size:clamp(9.5px,.74vw,12.5px);color:var(--ink-faint)}
+  .ns-switch[aria-checked="true"] .ns-state{color:var(--ok)}
   .lock{display:flex;flex-direction:column;gap:7px;background:var(--line-soft);border:1px solid #ecc7c1;border-radius:12px;padding:12px}
   .lock .q{margin:0;font-size:clamp(16px,1.3vw,23px);font-weight:900;letter-spacing:-.02em}
   .lock input{font-family:inherit;font-size:clamp(16px,1.25vw,23px);font-weight:900;text-align:center;width:5.2em;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink)}
@@ -1767,6 +1778,8 @@ body.evening .kid.theme-duolingo .kid-head:before{content:"오늘의 저녁 루�
 .kid.theme-duolingo .rt.rt-depart .l{color:#FF6B6B}
 .kid.theme-duolingo .rt.rt-depart .pts{color:#FF9B9B;background:#3A1F1F;border-color:#5A2A2A}
 .kid.theme-duolingo .rt.rt-depart.done .l{color:#7E959D}
+.kid.theme-duolingo .rt.rt-depart.rt-exempt .pts{color:var(--dl-green-ink);background:var(--dl-green-soft);border-color:#2F5A12}
+.kid.theme-duolingo .rt.rt-depart.rt-exempt .lt{color:var(--dl-green-ink)}
 
 /* ---------------- 진행도 바 (초록 게이지) ---------------- */
 .kid.theme-duolingo .kid-prog{padding:0 .1em;gap:.5em}
@@ -1836,6 +1849,10 @@ body.theme-duolingo .seg button.on{background:#37464F;color:#FFFFFF;box-shadow:0
 body.theme-duolingo .pts-acts .pts-save{background:var(--dl-green)!important;border:2px solid var(--dl-green-edge)!important;border-bottom-width:4px!important;color:#0B1418!important}
 body.theme-duolingo .btn-danger{background:#3A1F1F!important;border-color:#6E3030!important;color:#FF9B9B!important}
 body.theme-duolingo .btn-warn{background:#3A2A17!important;border-color:#6E4A1E!important;color:#FFC26A!important}
+body.theme-duolingo .ns-switch{background:#1B2B32;border:2px solid var(--dl-line2);border-radius:12px;color:#D6E4E9}
+body.theme-duolingo .ns-track{background:#37464F}
+body.theme-duolingo .ns-switch[aria-checked="true"] .ns-track{background:var(--dl-green)}
+body.theme-duolingo .ns-switch[aria-checked="true"] .ns-state{color:var(--dl-green-ink)}
 
 /* 잠금 해제 창 */
 body.theme-duolingo .unlock-q{color:var(--dl-green-ink)}
@@ -3252,6 +3269,7 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
         <button class="mini" type="button" data-pts="-10" data-kid="hong">-10P</button>
         <button class="mini" type="button" data-pts="-50" data-kid="hong">-50P</button>
       </div>
+      <button class="ns-switch" type="button" role="switch" aria-checked="false" data-noschool="hong" aria-label="홍박사 오늘 등교 안 함 · 지각 감점 면제"><span class="ns-track" aria-hidden="true"><span class="ns-knob"></span></span><span class="ns-label">🏫 오늘 등교 안 함 · 지각 감점 면제</span><span class="ns-state" data-noschool-state="hong">꺼짐</span></button>
     </div>
     <div class="sheet-row kid-admin">
       <div class="ka-top">
@@ -3266,8 +3284,9 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
         <button class="mini" type="button" data-pts="-10" data-kid="seul">-10P</button>
         <button class="mini" type="button" data-pts="-50" data-kid="seul">-50P</button>
       </div>
+      <button class="ns-switch" type="button" role="switch" aria-checked="false" data-noschool="seul" aria-label="슬 오늘 등교 안 함 · 지각 감점 면제"><span class="ns-track" aria-hidden="true"><span class="ns-knob"></span></span><span class="ns-label">🏫 오늘 등교 안 함 · 지각 감점 면제</span><span class="ns-state" data-noschool-state="seul">꺼짐</span></button>
     </div>
-    <p class="note help" id="help-kids" hidden>칭찬·벌칙은 여기서 바로 조정해요 · 오늘 체크는 보드에서 하나씩 다시 눌러 취소하면 돼요 · 기록 전체 초기화는 선택한 아이의 포인트·할 일·신비한 카드·쿠폰·독서장·주간 기록을 지웁니다. 동물과 가구는 유지해요.</p>
+    <p class="note help" id="help-kids" hidden>칭찬·벌칙은 여기서 바로 조정해요 · 오늘 체크는 보드에서 하나씩 다시 눌러 취소하면 돼요 · 🏫 <b>오늘 등교 안 함</b> 스위치를 켜면 그날 하루 지각 감점이 멈추고 이미 깎인 점수도 바로 돌려줘요 (날짜가 지나면 저절로 꺼져요) · 기록 전체 초기화는 선택한 아이의 포인트·할 일·신비한 카드·쿠폰·독서장·주간 기록을 지웁니다. 동물과 가구는 유지해요.</p>
 
     <div class="sheet-row">
       <span class="who">🔔 정시 알람</span>
@@ -3503,6 +3522,51 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
   var now0 = kstNow();
   var TODAY = dateKey(now0);
 
+  /* ---------- 🏫 오늘 등교 안 함 (지각 감점 면제) ----------
+     아이별로 '등교 안 함' 날짜(YYYY-MM-DD) 하나만 저장한다(hoochu-noschool-v1).
+     그 날짜에만 지각 감점이 멈추고, 날짜가 지나면 TODAY 와 달라져 저절로 풀린다.
+     켜는 순간 오늘 이미 깎인 몫(latePenalty)은 누적 포인트(total)로 그대로 돌려준다.
+     기존 포인트·쿠폰·독서장·체크 저장값(다른 키)은 건드리지 않는다. */
+  var NOSCHOOL_KEY = 'hoochu-noschool-v1';
+  var NOSCHOOL_AUTO_DATE = '2026-12-18';    /* 2026-12-18 슬: 오늘 학교 안 감 — 처음 한 번만 자동으로 켠다 */
+  var NOSCHOOL_AUTO_KIDS = ['seul'];
+  function isDateKeyLike(v){ return typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v); }
+  function normalizeNoSchool(raw){
+    var out = { hong: '', seul: '' };
+    if(raw && typeof raw === 'object' && typeof raw.length !== 'number'){
+      ['hong', 'seul'].forEach(function(k){ if(isDateKeyLike(raw[k])) out[k] = raw[k]; });
+    }
+    return out;
+  }
+  function loadNoSchoolState(){
+    try{
+      var s = localStorage.getItem(NOSCHOOL_KEY);
+      if(s === null) return null;
+      return normalizeNoSchool(JSON.parse(s));
+    }catch(e){ return null; }
+  }
+  function writeNoSchool(o){
+    var n = normalizeNoSchool(o);
+    try{ localStorage.setItem(NOSCHOOL_KEY, JSON.stringify(n)); }catch(e){}
+    return n;
+  }
+  var noSchool = (function(){
+    var cur = loadNoSchoolState();
+    if(cur === null && TODAY === NOSCHOOL_AUTO_DATE){
+      /* 2026-12-18 슬이: 사용자가 '오늘 학교 안 가'라고 알려 줘 하루만 자동으로 켜 둔다. 엄마가 끄면 그대로 둔다. */
+      var auto = { hong: '', seul: '' };
+      NOSCHOOL_AUTO_KIDS.forEach(function(k){ auto[k] = NOSCHOOL_AUTO_DATE; });
+      return writeNoSchool(auto);
+    }
+    return cur || { hong: '', seul: '' };
+  })();
+  function isNoSchool(kid){ return (kid === 'hong' || kid === 'seul') && noSchool[kid] === TODAY; }
+  function setNoSchool(kid, on){
+    if(kid !== 'hong' && kid !== 'seul') return;
+    noSchool[kid] = on ? TODAY : '';
+    noSchool = writeNoSchool(noSchool);
+  }
+
   function paintDate(d){
     if(todayEl){
       todayEl.textContent = d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + DAYS[d.getDay()];
@@ -3618,7 +3682,7 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
     }
     document.querySelectorAll('[data-rt-title]').forEach(function(el){ el.textContent = c.rt; });
     document.querySelectorAll('[data-hint]').forEach(function(el){
-      el.textContent = (currentMode === 'morning') ? morningHint() : eveningHint();
+      el.textContent = hintTextFor(el);
     });
     document.querySelectorAll('.rt-list').forEach(function(ul){
       ul.hidden = ul.dataset.mode !== currentMode;
@@ -3818,22 +3882,33 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
   var SUPER_KEY = 'hoochu-super-v1';       /* 예전 값 — 새 배점이 없을 때만 이어받는다 */
   var P_SUPER_DEFAULT = 50;
   var P_SUPER = P_SUPER_DEFAULT;
-  function morningHint(){
+  function morningHint(key){
     var d = kstNow();
+    if(isNoSchool(key)) return '🏫 오늘은 등교 안 함 · 지각 감점 없음';
     if(schoolDayOff(d)) return '오늘은 등교 쉬는 날 · 출발 보너스와 감점 없어요';
     if((d.getHours() * 60 + d.getMinutes()) >= DEPART_GRACE_MIN){
       return '⏰ 08:05 넘으면 1분마다 -' + LATE_PTS_PER_MIN + 'P · 🚀 출발 누르면 멈춤!';
     }
     return '눌러서 별 받기 · 08:00 전에 🚀 출발 누르면 +' + P_SUPER + 'P ⭐';
   }
+  /* 힌트 줄은 아이마다 하나씩 — 그 줄이 속한 아이 기준으로 문구를 고른다 */
+  function hintTextFor(el){
+    var kid = (el && el.closest) ? el.closest('.kid') : null;
+    var key = kid ? kid.dataset.kid : '';
+    return (currentMode === 'morning') ? morningHint(key) : eveningHint();
+  }
   function eveningHint(){ return '눌러서 별 받기 · 8개 다 하면 +' + P_BONUS_EVE + 'P ⭐'; }
   /* ⓴ 🏫 학교 출발 칸에 지금 상태를 보여 준다
      08:00 전 +50P · 08:00~08:05 +10P · 08:05 부터 -2P/분(지금까지 깎인 점수) · 누르면 '-NP 멈춤' · 쉬는 날은 출발 점수 없음 */
-  function departTexts(st){
+  function departTexts(st, key){
     var d = kstNow();
     var nowMin = d.getHours() * 60 + d.getMinutes();
     var on = !!(st && st.morning && st.morning.m8);
     var bonus = st ? bonusOf(st, 'morning') : 0;
+    if(isNoSchool(key)){
+      /* 🏫 오늘 등교 안 함 — 지각 감점 대신 면제 표시 */
+      return { pts: '등교 안 함', lt: '지각 감점 면제', go: '🏫 오늘은 등교 안 함 · 지각 감점 없음' };
+    }
     if(schoolDayOff(d)){
       return { pts: '', lt: '오늘은 등교 쉬는 날', go: on ? '✅ 완료! (출발 보너스·감점 없음)' : '출발 보너스·감점 없음' };
     }
@@ -3856,9 +3931,11 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
   }
   function paintDepartPts(){
     Array.prototype.forEach.call(document.querySelectorAll('.kid'), function(kid){
-      var st = states ? states[kid.dataset.kid] : null;   /* 처음 그릴 때(states 만들기 전)는 null */
-      var t = departTexts(st);
+      var key = kid.dataset.kid;
+      var st = states ? states[key] : null;   /* 처음 그릴 때(states 만들기 전)는 null */
+      var t = departTexts(st, key);
       Array.prototype.forEach.call(kid.querySelectorAll('[data-depart]'), function(b){
+        b.classList.toggle('rt-exempt', isNoSchool(key));
         var pts = b.querySelector('.pts');
         if(pts && pts.textContent !== t.pts) pts.textContent = t.pts;
         var lt = b.querySelector('.lt');
@@ -3872,7 +3949,7 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
     /* 08:05 를 넘기면 아침 힌트도 감점 안내로 바뀐다 */
     var hints = document.querySelectorAll('[data-hint]');
     for(var i = 0; i < hints.length; i++){
-      var txt = (currentMode === 'morning') ? morningHint() : eveningHint();
+      var txt = hintTextFor(hints[i]);
       if(hints[i].textContent !== txt) hints[i].textContent = txt;
     }
   }
@@ -3902,7 +3979,7 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
   function paintHints(){
     var hints = document.querySelectorAll('[data-hint]');
     for(var i = 0; i < hints.length; i++){
-      hints[i].textContent = (currentMode === 'morning') ? morningHint() : eveningHint();
+      hints[i].textContent = hintTextFor(hints[i]);
     }
   }
 
@@ -4151,17 +4228,36 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
     return lateMinutes(nowMin) * LATE_PTS_PER_MIN;
   }
   /* 1초마다: 오늘 이미 깎은 몫(latePenalty)과 지금까지 깎여야 할 몫의 차이만큼만 총 포인트에서 뺀다
-     → 앱을 껐다 켜거나 두 기기가 같이 떠 있어도 같은 몫을 두 번 깎지 않는다. */
+     → 앱을 껐다 켜거나 두 기기가 같이 떠 있어도 같은 몫을 두 번 깎지 않는다.
+     🏫 오늘 등교 안 함(면제)인 아이는 더 깎지 않고, 오늘 이미 깎인 몫(latePenalty)이 있으면 total 로 돌려준다. */
   function applyLatePenalty(){
     var d = kstNow();
-    if(schoolDayOff(d)) return false;
+    var offDay = schoolDayOff(d);
     var nowMin = d.getHours() * 60 + d.getMinutes();
     var changed = false;
     ['hong', 'seul'].forEach(function(key){
       var st = kidState(key);
       if(!st) return;
-      var target = latePenaltyTarget(st, nowMin);
       var had = (typeof st.latePenalty === 'number' && st.latePenalty > 0) ? Math.floor(st.latePenalty) : 0;
+      var kid = document.querySelector('.kid[data-kid="' + key + '"]');
+      if(isNoSchool(key)){
+        if(had <= 0) return;
+        /* 이미 깎인 몫을 그대로 돌려주고 latePenalty 는 0 으로 — 다음 초부터는 아무것도 안 바뀐다 */
+        st.total = (st.total || 0) + had;
+        st.latePenalty = 0;
+        st.date = TODAY;
+        save(key, st);
+        changed = true;
+        if(kid){
+          paintKid(kid);
+          var mlistR = listOf(kid, 'morning');
+          var btnR = mlistR ? mlistR.querySelector('[data-depart]') : null;
+          if(btnR) gain(btnR, had);
+        }
+        return;
+      }
+      if(offDay) return;
+      var target = latePenaltyTarget(st, nowMin);
       if(target <= had) return;
       var cut = target - had;
       st.total = Math.max(0, (st.total || 0) - cut);
@@ -4169,7 +4265,6 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
       st.date = TODAY;
       save(key, st);
       changed = true;
-      var kid = document.querySelector('.kid[data-kid="' + key + '"]');
       if(kid){
         paintKid(kid);
         var mlist = listOf(kid, 'morning');
@@ -4177,7 +4272,7 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
         if(btn) gain(btn, -cut);
       }
     });
-    if(changed){ paintEveBanner(); paintDepartPts(); }
+    if(changed){ paintEveBanner(); paintDepartPts(); paintNoSchoolUI(); }
     return changed;
   }
 
@@ -4270,8 +4365,9 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
       var isDepart = !!b.dataset.depart;
       var go = b.querySelector('.go');
       if(isDepart){
-        /* 🚀 출발 칸: 지금 상태(받을 점수 / 지금까지 깎인 점수 / 감점 멈춤)를 그대로 보여 준다 */
-        var dt = departTexts(st);
+        /* 🚀 출발 칸: 지금 상태(받을 점수 / 지금까지 깎인 점수 / 감점 멈춤 / 등교 안 함)를 그대로 보여 준다 */
+        b.classList.toggle('rt-exempt', isNoSchool(key));
+        var dt = departTexts(st, key);
         if(go) go.textContent = dt.go;
         var dPts = b.querySelector('.pts');
         if(dPts) dPts.textContent = dt.pts;
@@ -4843,6 +4939,11 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
         if(!list) return;
         var bucket = st[mode] || (st[mode] = {});
         var id = btn.dataset.id;
+        /* 🏫 오늘 등교 안 함 — 출발 카드는 면제 표시만 하고, 눌러도 체크·점수가 바뀌지 않는다 */
+        if(btn.dataset.depart && isNoSchool(key)){
+          toast('🏫 ' + kidTopic(key) + ' 오늘 등교 안 함 · 지각 감점 없음');
+          return;
+        }
         var wasDone = !!bucket[id];
         var pts = ptsOf(mode, id);
         var delta;
@@ -4939,6 +5040,7 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
     sheetTitleNormal();
     paintTitleField();
     paintPointsEditor();
+    paintNoSchoolUI();
     sheet.hidden = false;
   }
   function closeSheet(){
@@ -5072,6 +5174,35 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
       }
     });
   });
+
+  /* 🏫 오늘 등교 안 함(지각 감점 면제) 스위치 — 관리 창에서 아이별로 켜고 끈다 */
+  var noSchoolBtns = Array.prototype.slice.call(document.querySelectorAll('[data-noschool]'));
+  function paintNoSchoolUI(){
+    noSchoolBtns.forEach(function(b){
+      var k = b.dataset.noschool, on = isNoSchool(k);
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+      var stateEl = document.querySelector('[data-noschool-state="' + k + '"]');
+      if(stateEl) stateEl.textContent = on ? '오늘 켜짐' : '꺼짐';
+    });
+  }
+  noSchoolBtns.forEach(function(b){
+    b.addEventListener('click', function(){
+      if(screenLocked) return;
+      var k = b.dataset.noschool;
+      var on = !isNoSchool(k);
+      setNoSchool(k, on);
+      applyLatePenalty();   /* 켜면 오늘 깎인 몫을 바로 돌려주고, 끄면 지금 시각 기준으로 다시 계산한다 */
+      paintAll();
+      paintDepartPts();
+      paintEveBanner();
+      paintShop();
+      paintNoSchoolUI();
+      cloudTouch();
+      toast(on ? ('🏫 ' + kidTopic(k) + ' 오늘 등교 안 함 · 지각 감점 면제!')
+               : ('🏫 ' + kidTopic(k) + ' 이제 등교하는 날 · 보통 규칙대로 깎여요'));
+    });
+  });
+  paintNoSchoolUI();
 
   function tryLock(){
     var v = lockInput ? String(lockInput.value).trim() : '';
@@ -6360,6 +6491,7 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
       exportedAt: new Date().toISOString(),
       title: boardName,
       theme: readThemeRaw(),
+      noschool: { hong: noSchool.hong || '', seul: noSchool.seul || '' },
       super: P_SUPER,
       points: POINTS,
       states: { hong: states.hong, seul: states.seul },
@@ -6397,6 +6529,9 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
       }
       if(data.theme && typeof data.theme === 'object' && typeof data.theme.length !== 'number'){
         keys.push([THEME_KEY, JSON.stringify(data.theme)]);
+      }
+      if(data.noschool && typeof data.noschool === 'object' && typeof data.noschool.length !== 'number'){
+        keys.push([NOSCHOOL_KEY, JSON.stringify(normalizeNoSchool(data.noschool))]);
       }
       if(data.points && typeof data.points === 'object'){
         keys.push([PTS_KEY, JSON.stringify(data.points)]);
@@ -6442,12 +6577,16 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
     reading = { hong: loadReading('hong'), seul: loadReading('seul') };
     hist = loadHist();
     POINTS = loadPoints();
+    var nsIn = loadNoSchoolState();
+    noSchool = nsIn || { hong: '', seul: '' };
     applyThemeNow();
     renderThemeGrid();
     paintThemeNote();
     applyPointsConfig();
     paintPointsEditor();
+    paintNoSchoolUI();
     prevDone = { hong: 0, seul: 0 };
+    applyLatePenalty();      /* 등교 안 함으로 받은 상태면 이미 깎인 몫을 바로 돌려준다 */
     paintAll();
     paintShop();
     /* 받아 온 상태가 오늘 체크를 담고 있으니, 오늘(상태 날짜) 기록의 항목도 그 상태로 맞춘다 */
@@ -7470,6 +7609,11 @@ body.theme-duolingo #pet-room .pet-price{background:#26381C;color:#A5F05B}
     if(dateKey(d) === TODAY) return false;
     TODAY = dateKey(d);
     paintDate(d);
+    /* 어제 켜 둔 '오늘 등교 안 함'은 날짜가 지나면 저절로 풀린다 (지난 날짜는 지운다) */
+    var staleNs = false;
+    ['hong', 'seul'].forEach(function(k){ if(noSchool[k] && noSchool[k] !== TODAY){ noSchool[k] = ''; staleNs = true; } });
+    if(staleNs) noSchool = writeNoSchool(noSchool);
+    paintNoSchoolUI();
     states.hong = load('hong');      /* load() 가 날짜가 다르면 오늘 것만 비우고 total 은 살린다 */
     states.seul = load('seul');
     prevDone = { hong: 0, seul: 0 };
